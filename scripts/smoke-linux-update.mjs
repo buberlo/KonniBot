@@ -1,4 +1,4 @@
-// End-to-end proof that an AppImage update from the real release feed lands on
+// End-to-end proof that an AppImage update using the upstream release fixture lands on
 // the path the user launches, using the shipped bundle. Runs under Electron
 // (electron-updater needs its net stack):
 //   xvfb-run -a pnpm exec electron scripts/smoke-linux-update.mjs
@@ -62,7 +62,7 @@ async function main() {
   const desktopEntry = path.join(applications, "com.openmausbot.app.desktop");
   writeFileSync(
     desktopEntry,
-    `[Desktop Entry]\nName=OpenMausBot\nExec=${launched} %U\nType=Application\n`,
+    `[Desktop Entry]\nName=KonniBot\nExec=${launched} %U\nType=Application\n`,
   );
 
   // Isolate every path the updater writes to.
@@ -88,6 +88,7 @@ async function main() {
 
   const updater = new AppImageUpdater();
   updater.updateConfigPath = updateConfig;
+  updater.setFeedURL({ provider: "github", owner: "milind-soni", repo: "OpenMausBot" });
   updater.forceDevUpdateConfig = true;
   updater.autoDownload = false;
   updater.logger = { info: log, warn: log, error: log, debug: () => {} };

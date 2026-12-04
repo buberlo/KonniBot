@@ -21,6 +21,8 @@ import { useFestivalDress, wornBody } from "@/lib/festival-dress";
 import { t } from "@/lib/i18n";
 import { CarvedAvatar, vivid } from "./CarvedAvatar";
 import { ObjectAvatar } from "./ObjectAvatar";
+import { KonniBotPortrait } from "./KonniBotPortrait";
+import { DEFAULT_BOT_COLOR, type DefaultBotMark } from "../../shared/default-bot";
 import { steelBodyImage } from "@/lib/steel-body";
 
 export const EYE_SCALE = 1.12;
@@ -224,6 +226,7 @@ export type BotAvatarProps = Omit<MausAvatarProps, "color" | "gradient"> & {
   bot: {
     name?: string;
     color: MausColor;
+    defaultBot?: DefaultBotMark;
     avatarUrl?: string | null;
     avatarCrop?: BotAvatarCrop;
     avatarZoom?: number;
@@ -265,9 +268,18 @@ export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotPr
   });
 
   if (outcome !== "flatImage") {
+    const bodyId = wornBody(bot.mascotBody, bot.color, festival);
+    if (bot.defaultBot && bot.color === DEFAULT_BOT_COLOR && (bodyId === undefined || bodyId === "cursor")
+      && !bot.mascotBodyColor && !bot.mascotFaceColor && !bot.mascotMaterial) {
+      return (
+        <span {...avatarMarks("bot", "picture")} data-bot-state={mascotProps.state ?? "idle"} className="inline-flex shrink-0">
+          <KonniBotPortrait size={size} label={label ?? bot.name} animated={mascotProps.animated} />
+        </span>
+      );
+    }
     return (
       <MausAvatar
-        bodyId={wornBody(bot.mascotBody, bot.color, festival)}
+        bodyId={bodyId}
         {...mascotProps}
         color={bot.color}
         faceColor={bot.mascotFaceColor}

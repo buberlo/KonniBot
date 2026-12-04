@@ -1,8 +1,8 @@
 <div align="center">
 
-# OpenMausBot
+# KonniBot
 
-**The open-source Grok Bot alternative: your own team of AI bots, in a chat app.**
+**A fork of [OpenMausBot](https://github.com/milind-soni/OpenMausBot) with a custom animated portrait.**
 
 [**openmausbot.com**](https://www.openmausbot.com) &nbsp;·&nbsp; [Download](https://www.openmausbot.com/download) &nbsp;·&nbsp; [Open source Grok Bot alternative, compared](https://www.openmausbot.com/blog/grok-bot-vs-openmausbot)
 
@@ -20,6 +20,8 @@ Talk to them like contacts. Watch them work. Approve what matters.
 ![PRs](https://img.shields.io/badge/PRs-welcome-38d591)
 
 <br>
+
+The installers below are published by upstream OpenMausBot.
 
 <a href="https://github.com/milind-soni/OpenMausBot/releases/latest/download/OpenMausBot.dmg">
   <img src="https://img.shields.io/github/v/release/milind-soni/OpenMausBot?style=for-the-badge&label=%E2%AC%87%EF%B8%8F%20%20Download%20for%20Mac%20%28Apple%20silicon%29&labelColor=070707&color=1084fe&cacheSeconds=300" alt="Download the latest OpenMausBot for Mac with Apple silicon (.dmg)" height="40">

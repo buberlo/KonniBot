@@ -52,8 +52,14 @@ function sidebar() {
 }
 
 describe("MausBot landing in the sidebar", () => {
-  it("glides the rows already there down by its height, flies the avatar into the new top slot and shows the row as it lands", () => {
+  it.each(["svg", "portrait"])("glides the rows down and flies the %s avatar into the new top slot", (kind) => {
     const s = sidebar();
+    if (kind === "portrait") {
+      const avatar = document.createElement("span");
+      avatar.dataset.avatarKind = "bot";
+      s.maus.replaceChildren(avatar);
+      place(avatar, 16, 106, 28, 28);
+    }
     landInSidebar({ from: s.from, botId: "maus", reduced: false, commit: s.commit });
     expect(s.commit).toHaveBeenCalledOnce();
     for (const shifted of [s.ada, s.bea]) {

@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "OpenMausBot",
-  "short_name": "OpenMausBot",
+  "name": "KonniBot",
+  "short_name": "KonniBot",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

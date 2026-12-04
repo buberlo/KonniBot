@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { BotAvatar, MausAvatar } from "@/components/Avatar";
+import { BotAvatar } from "@/components/Avatar";
+import { KonniBotPortrait } from "@/components/KonniBotPortrait";
 import { engineReady } from "@/components/EngineLibrary";
 import { brand, productName } from "@/lib/brand";
 import { ConnectAiPlaceContext, useConnectAiSteps } from "@/lib/connect-ai-events";
-import { DEFAULT_BOT_NAME, myDefaultBot, useViewerEmail } from "@/lib/default-bot";
+import { myDefaultBot, useViewerEmail } from "@/lib/default-bot";
 import { PRIVACY_DOCS_URL } from "@/lib/app-links";
 import { t } from "@/lib/i18n";
 import { aiChoices, aiWorks, firstAis, type FirstAiKind } from "@/lib/onboarding";
@@ -69,7 +70,7 @@ export function FirstAiScreen({ onConnected, onLater, usageData, onUsageData }: 
           ) : maus ? (
             <BotAvatar bot={maus} size={MASCOT_SIZE} />
           ) : (
-            <MausAvatar color="chrome" size={MASCOT_SIZE} label={DEFAULT_BOT_NAME} />
+            <KonniBotPortrait size={MASCOT_SIZE} label={productName()} />
           )}
         </span>
         <h1 id="welcome-title" className="mt-6 max-w-[560px] text-[28px] font-normal leading-[34px] tracking-[-0.02em] text-ink">

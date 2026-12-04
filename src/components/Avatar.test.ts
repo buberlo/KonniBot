@@ -82,6 +82,20 @@ describe("mascot facial feature colors", () => {
 });
 
 describe("BotAvatar's two avatar outcomes", () => {
+  it("uses the portrait for the built-in bot with its default look", () => {
+    const markup = renderBot({ defaultBot: {}, name: "My helper", color: "chrome", mascotBody: "cursor" });
+    expect(markup).toContain("konnibot-portrait");
+    expect(markup).toContain('aria-label="My helper"');
+    expect(markup).toContain('data-animated="false"');
+    expect(renderBot({ color: "chrome", mascotBody: "cursor" })).not.toContain("konnibot-portrait");
+  });
+
+  it("uses a built-in bot's selected body or photo", () => {
+    const bot = { defaultBot: {}, color: "chrome" } as const;
+    expect(renderBot({ ...bot, mascotBody: "star" })).toContain('data-object-body="star"');
+    expect(renderBot({ ...bot, avatarUrl: "/api/attachments/custom.webp", avatarCrop: "circle" })).toContain("/api/attachments/custom.webp");
+  });
+
   it("zooms and positions a custom image inside its crop", () => {
     const markup = renderBot({
       avatarUrl: "/api/attachments/cat.webp",

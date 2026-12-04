@@ -51,7 +51,7 @@ export function landInSidebar({ from, botId, reduced, commit, root = document }:
     else if (Math.abs(top - now.top) >= 0.5) other.animate([{ transform: `translateY(${top - now.top}px)` }, { transform: "translateY(0)" }], { duration: LANDING_MS, easing: EASE });
   }
   row.animate([{ opacity: 0 }, { opacity: 0, offset: 0.72 }, { opacity: 1 }], arriving);
-  const end = (row.querySelector("svg, img") ?? row).getBoundingClientRect();
+  const end = (row.querySelector('[data-avatar-kind="bot"]') ?? row.querySelector("svg, img") ?? row).getBoundingClientRect();
   const ghost = from.cloneNode(true) as HTMLElement;
   Object.assign(ghost.style, {
     position: "fixed", left: `${start.left}px`, top: `${start.top}px`, width: `${start.width}px`, height: `${start.height}px`,

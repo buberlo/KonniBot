@@ -9,6 +9,7 @@ import { setAdvancedMode, useAdvancedMode } from "@/lib/interface-mode";
 import { SIMPLE_ONLY } from "@/lib/simple-only";
 import { useStoreSelector } from "@/state/store-select";
 import { InitialsAvatar } from "../Avatar";
+import { KonniBotPortrait } from "../KonniBotPortrait";
 import { PlaceMark } from "../PlacesRail";
 import { profileInitials } from "../SidebarProfileMenu";
 import { Switch, SettingsTag } from "../SettingsPrimitives";
@@ -41,10 +42,9 @@ export function PlaceBadge({ place, size }: { place: Pick<SettingsPlace, "kind" 
 }
 
 export function AppIcon({ size }: { size: number }) {
-  // A 0.5 px edge keeps the tile's shape on a dark sheet, where its own black would melt into Midnight's.
   return (
-    <span className="relative shrink-0" style={{ width: size, height: size }}>
-      <img src="/app-icon.svg" alt="" width={size} height={size} className="rounded-[6px]" style={{ width: size, height: size }} />
+    <span className="relative inline-flex shrink-0 rounded-[6px] bg-raised">
+      <KonniBotPortrait size={size} />
       <span aria-hidden="true" className="absolute inset-0 rounded-[6px] shadow-[inset_0_0_0_0.5px_var(--settings-edge)]" />
     </span>
   );
