@@ -11,8 +11,9 @@ import { createGalleryBot } from "@/lib/template-gallery-create";
 import {
   loadGalleryAdapters, loadGalleryDetail, loadGalleryDomains, loadGalleryIndex, loadGalleryPacks, loadGalleryUseCases, loadMcpCatalog, loadSourceUrls,
 } from "@/lib/template-gallery-client";
-import { useStore } from "@/state/store";
 import type { Bot } from "@/state/store";
+import { sameItems, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { Select } from "../Select";
 import { boostedTemplateIds, rankTemplates } from "../../../shared/template-gallery-rank.ts";
 import { exportPreview, instructionsFor, type GalleryBotDraft } from "../../../shared/template-gallery-package.ts";
 import type { GalleryAdapter, GalleryDetail, GalleryDomain, GalleryIndexEntry, GalleryPack, GalleryRisk, GalleryTool, GalleryUseCase, McpServerRecord } from "../../../shared/template-gallery.ts";
@@ -39,7 +40,8 @@ export function TemplateGallery(props: { onClose: () => void; initialQuery?: str
 }
 
 function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onClose: () => void; initialQuery?: string; initialId?: string; onCreated?: (bot: Bot) => void }) {
-  const parent = useStore();
+  const dispatch = useStoreDispatch();
+  const bots = useStoreSelector((state) => state.bots, sameItems);
   const showThreads = useShowThreads();
   const [query, setQuery] = useState(initialQuery);
   const [domain, setDomain] = useState("");
@@ -133,7 +135,7 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
 
   async function createOne(draft: GalleryBotDraft, names: Bot[]): Promise<Bot | null> {
     const { bot, warnings, paused } = await createGalleryBot(draft, names);
-    announceNewBot(parent.dispatch, bot, warnings, { showThreads, source: "preset", paused });
+    announceNewBot(dispatch, bot, warnings, { showThreads, source: "preset", paused });
     names.push(bot);
     return bot;
   }
@@ -143,7 +145,7 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
     setBusy(true);
     setError("");
     try {
-      const bot = await createOne(draftFrom(detail, name, description, instructions, tools, includeGuide ? guide : undefined), [...parent.state.bots]);
+      const bot = await createOne(draftFrom(detail, name, description, instructions, tools, includeGuide ? guide : undefined), [...bots]);
       if (bot) { onCreated?.(bot); onClose(); }
     } catch (cause) {
       setError(t("gallery.error", { error: cause instanceof Error ? cause.message : String(cause) }));
@@ -156,7 +158,7 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
     if (!pack || busy) return;
     setBusy(true);
     setError("");
-    const names = [...parent.state.bots];
+    const names = [...bots];
     try {
       let last: Bot | null = null;
       for (const id of pack.templateIds) {
@@ -286,10 +288,10 @@ function Home(props: {
 }
 
 function Filter({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: Array<[string, string]> }) {
-  return <select className="rounded-lg border border-hairline/40 bg-inset px-2 py-1.5 text-[13px] text-ink" value={value} onChange={(event) => onChange(event.target.value)} aria-label={label}>
+  return <Select size="sm" className="w-auto" value={value} onChange={(event) => onChange(event.target.value)} aria-label={label}>
     <option value="">{label}</option>
     {options.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
-  </select>;
+  </Select>;
 }
 
 function TemplateCard({ entry, domain, onOpen }: { entry: GalleryIndexEntry; domain: string; onOpen: () => void }) {
@@ -393,16 +395,16 @@ function Detail(props: {
         <input type="checkbox" checked={props.includeGuide} onChange={(event) => props.setIncludeGuide(event.target.checked)} />
         {t("gallery.includeGuide")}
       </label>
-      {props.includeGuide && <select className="rounded-lg border border-hairline/40 bg-inset px-2 py-1.5 text-[13px] text-ink" value={props.guideId} onChange={(event) => props.setGuideId(event.target.value)} aria-label={t("gallery.guides")}>
+      {props.includeGuide && <Select size="sm" className="w-auto" value={props.guideId} onChange={(event) => props.setGuideId(event.target.value)} aria-label={t("gallery.guides")}>
         {props.adapters.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-      </select>}
+      </Select>}
       <div className="flex flex-wrap items-center gap-2">
         <label className="text-[13px] text-ink-secondary">{t("gallery.copyFor")}
-          <select className="ml-2 rounded-lg border border-hairline/40 bg-inset px-2 py-1.5 text-[13px] text-ink" value={props.exportKind} onChange={(event) => props.setExportKind(event.target.value as "generic" | "claude" | "cursor")}>
+          <Select size="sm" className="ml-2 w-auto" value={props.exportKind} onChange={(event) => props.setExportKind(event.target.value as "generic" | "claude" | "cursor")}>
             <option value="generic">Generic</option>
             <option value="claude">Claude</option>
             <option value="cursor">Cursor</option>
-          </select>
+          </Select>
         </label>
         <button type="button" className="rounded-lg px-2 py-1 text-[13px] text-ink-secondary hover:bg-ink/[0.06]" onClick={props.onCopy}>{props.copied ? t("gallery.copied") : t("gallery.copyFor")}</button>
       </div>
