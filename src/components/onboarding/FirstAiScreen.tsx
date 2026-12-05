@@ -70,7 +70,7 @@ export function FirstAiScreen({ onConnected, onLater, usageData, onUsageData }: 
           ) : maus ? (
             <BotAvatar bot={maus} size={MASCOT_SIZE} />
           ) : (
-            <KonniBotPortrait size={MASCOT_SIZE} label={productName()} />
+            <KonniBotPortrait size={MASCOT_SIZE} label={productName()} pose="happy_formal" />
           )}
         </span>
         <h1 id="welcome-title" className="mt-6 max-w-[560px] text-[28px] font-normal leading-[34px] tracking-[-0.02em] text-ink">

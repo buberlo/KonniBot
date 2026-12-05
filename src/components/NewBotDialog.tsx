@@ -261,7 +261,7 @@ function DraftSection({ active, draft, defaultsMode, owner, onClose }: { active:
   const initialOrgSoulRef = useRef<string>(bot.soul ?? "");
   const inheritedSoulRef = useRef<string | null>(bot.soul?.trim() ? (bot.soul ?? "") : null);
   if (active === "Identity") return <div className="space-y-4">
-    {!defaultsMode && <TemplateTaskSuggest onOpen={(query, id) => setGallery({ query, id })} />}
+    {!defaultsMode && <TemplateTaskSuggest onOpen={(query, id) => setGallery({ query, id })} onDone={onClose} />}
     <StartingRole draft={draft} defaultsMode={defaultsMode} />
     {gallery && <TemplateGallery initialQuery={gallery.query} initialId={gallery.id} onClose={() => setGallery(null)} onCreated={onClose} />}
     <IdentitySection bot={bot} patch={derived.patch} activeState={derived.activeState} mascotMotion={null}

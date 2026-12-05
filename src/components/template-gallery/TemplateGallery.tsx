@@ -7,16 +7,21 @@ import { copyText } from "@/lib/copy-text";
 import { openExternalLink } from "@/lib/app-links";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { announceNewBot } from "@/lib/new-bot";
-import { createGalleryBot } from "@/lib/template-gallery-create";
+import { createGalleryBot, galleryDraft } from "@/lib/template-gallery-create";
+import { prefillDraft } from "@/lib/drafts";
+import { loadSavedTemplates, loadSeenCatalog, newSavedId, removeSavedTemplate, saveTemplate, savedFromPackage, storeSeenCatalog, type SavedTemplate } from "@/lib/gallery-library";
 import {
-  loadGalleryAdapters, loadGalleryDetail, loadGalleryDomains, loadGalleryIndex, loadGalleryPacks, loadGalleryUseCases, loadMcpCatalog, loadSourceUrls,
+  loadGalleryAdapters, loadGalleryDetail, loadGalleryDomains, loadGalleryIndex, loadGalleryManifest, loadGalleryPacks, loadGalleryUseCases, loadMcpCatalog, loadSourceUrls,
 } from "@/lib/template-gallery-client";
 import type { Bot } from "@/state/store";
 import { sameItems, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { Select } from "../Select";
-import { boostedTemplateIds, rankTemplates } from "../../../shared/template-gallery-rank.ts";
-import { exportPreview, instructionsFor, type GalleryBotDraft } from "../../../shared/template-gallery-package.ts";
+import { boostedTemplateIds, rankTemplates, staffPicks, type GalleryGoal } from "../../../shared/template-gallery-rank.ts";
+import { exportPreview, instructionsFor, templatePackage, type GalleryBotDraft } from "../../../shared/template-gallery-package.ts";
+import type { GalleryLanguage, GalleryTone } from "../../../shared/template-gallery-edit.ts";
+import { catalogChanged, freshTemplateIds, versionNote, type SeenCatalog } from "../../../shared/template-gallery-show.ts";
 import type { GalleryAdapter, GalleryDetail, GalleryDomain, GalleryIndexEntry, GalleryPack, GalleryRisk, GalleryTool, GalleryUseCase, McpServerRecord } from "../../../shared/template-gallery.ts";
+import { ExampleList, GoalBar, SetupList, TemplateEditor, TraitFilters, WindowedCards } from "./GalleryPanels";
 import { Layer } from "../Layer";
 import { inputCls } from "../bot-settings/field";
 
@@ -47,6 +52,16 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
   const [domain, setDomain] = useState("");
   const [category, setCategory] = useState("");
   const [risk, setRisk] = useState<GalleryRisk | "">("");
+  const [goal, setGoal] = useState<GalleryGoal | "">("");
+  const [noAccount, setNoAccount] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [freeOnly, setFreeOnly] = useState(false);
+  const [tone, setTone] = useState<GalleryTone>("plain");
+  const [language, setLanguage] = useState<GalleryLanguage>("follow");
+  const [saved, setSaved] = useState(false);
+  const [mine, setMine] = useState<SavedTemplate[]>([]);
+  const [seen, setSeen] = useState<SeenCatalog | null>(null);
+  const [pin, setPin] = useState("");
   const [shown, setShown] = useState(8);
   const [entries, setEntries] = useState<GalleryIndexEntry[] | null>(null);
   const [domains, setDomains] = useState<GalleryDomain[]>([]);
@@ -66,15 +81,16 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
   const [instructions, setInstructions] = useState("");
   const [tools, setTools] = useState<GalleryTool[]>([]);
   const [includeGuide, setIncludeGuide] = useState(true);
-  const [toolQuery, setToolQuery] = useState("");
   const [exportKind, setExportKind] = useState<"generic" | "claude" | "cursor">("generic");
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let live = true;
-    void Promise.all([loadGalleryIndex(), loadGalleryDomains(), loadGalleryPacks(), loadGalleryUseCases(), loadGalleryAdapters(), loadMcpCatalog()])
-      .then(([nextEntries, nextDomains, nextPacks, nextCases, nextAdapters, nextServers]) => {
+    setMine(loadSavedTemplates());
+    setSeen(loadSeenCatalog());
+    void Promise.all([loadGalleryIndex(), loadGalleryDomains(), loadGalleryPacks(), loadGalleryUseCases(), loadGalleryAdapters(), loadMcpCatalog(), loadGalleryManifest()])
+      .then(([nextEntries, nextDomains, nextPacks, nextCases, nextAdapters, nextServers, manifest]) => {
         if (!live) return;
         setEntries(nextEntries);
         setDomains(nextDomains);
@@ -82,6 +98,7 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
         setCases(nextCases);
         setAdapters(nextAdapters);
         setServers(nextServers);
+        setPin(manifest.pin.templates);
       })
       .catch((cause: unknown) => { if (live) setError(cause instanceof Error ? cause.message : t("gallery.loadError")); });
     return () => { live = false; };
@@ -97,6 +114,9 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
       setDescription(next.purpose);
       setInstructions(instructionsFor(next));
       setTools(next.tools);
+      setTone("plain");
+      setLanguage("follow");
+      setSaved(false);
       setIncludeGuide(true);
       setGuideId(next.targets.includes("grokbot") ? "grokbot" : "generic");
       setView("detail");
@@ -106,11 +126,16 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
     return () => { live = false; };
   }, [initialId]);
 
+  function close() {
+    if (entries && pin) storeSeenCatalog({ pin, versions: Object.fromEntries(entries.map((entry) => [entry.id, entry.version])) });
+    onClose();
+  }
+
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { event.preventDefault(); onClose(); } };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { event.preventDefault(); close(); } };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, entries, pin]);
 
   function openDetail(next: GalleryDetail) {
     setDetail(next);
@@ -118,6 +143,9 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
     setDescription(next.purpose);
     setInstructions(instructionsFor(next));
     setTools(next.tools);
+    setTone("plain");
+    setLanguage("follow");
+    setSaved(false);
     setIncludeGuide(true);
     setGuideId(next.targets.includes("grokbot") ? "grokbot" : "generic");
     setView("detail");
@@ -125,9 +153,11 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
   }
 
   const boosted = useMemo(() => boostedTemplateIds(cases, query), [cases, query]);
-  const results = useMemo(() => entries ? rankTemplates(entries, { text: query, domain, category, risk, boostedIds: boosted, limit: shown + 1 }) : [], [entries, query, domain, category, risk, boosted, shown]);
-  const visible = results.slice(0, shown);
-  const browsing = !query.trim() && !domain && !category && !risk;
+  const fresh = useMemo(() => entries ? freshTemplateIds(entries, seen) : new Set<string>(), [entries, seen]);
+  const narrowed = Boolean(query.trim() || domain || category || risk || goal || noAccount || offline || freeOnly);
+  const results = useMemo(() => entries ? rankTemplates(entries, { text: query, domain, category, risk, goal, boostedIds: boosted, noAccount, offline, freeOnly, limit: narrowed ? 200 : shown + 1 }) : [], [entries, query, domain, category, risk, goal, boosted, noAccount, offline, freeOnly, shown, narrowed]);
+  const visible = narrowed ? results : results.slice(0, shown);
+  const browsing = !narrowed;
   const categories = domains.find((item) => item.slug === domain)?.categories ?? [];
   const server = servers.find((item) => item.id === serverId);
   const pack = packs.find((item) => item.slug === packSlug);
@@ -145,8 +175,8 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
     setBusy(true);
     setError("");
     try {
-      const bot = await createOne(draftFrom(detail, name, description, instructions, tools, includeGuide ? guide : undefined), [...bots]);
-      if (bot) { onCreated?.(bot); onClose(); }
+      const bot = await createOne(galleryDraft(detail, { name, description, instructions, tools, voice: { tone, language }, guide: includeGuide ? guide : undefined }), [...bots]);
+      if (bot) { dispatch({ type: "select", id: bot.id }); onCreated?.(bot); close(); }
     } catch (cause) {
       setError(t("gallery.error", { error: cause instanceof Error ? cause.message : String(cause) }));
     } finally {
@@ -164,10 +194,10 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
       for (const id of pack.templateIds) {
         const full = await loadGalleryDetail(id);
         const adapter = adapters.find((entry) => entry.id === "grokbot");
-        last = await createOne(draftFrom(full, full.title, full.purpose, instructionsFor(full), full.tools, adapter), names);
+        last = await createOne(galleryDraft(full, { name: full.title, description: full.purpose, instructions: instructionsFor(full), tools: full.tools, guide: adapter }), names);
       }
-      if (last) onCreated?.(last);
-      onClose();
+      if (last) { dispatch({ type: "select", id: last.id }); onCreated?.(last); }
+      close();
     } catch (cause) {
       setError(t("gallery.error", { error: cause instanceof Error ? cause.message : String(cause) }));
     } finally {
@@ -175,12 +205,79 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
     }
   }
 
+  async function tryPrompt(prompt: string) {
+    if (!detail || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const bot = await createOne(galleryDraft(detail, { name, description, instructions, tools, voice: { tone, language }, guide: includeGuide ? guide : undefined }), [...bots]);
+      if (bot) {
+        prefillDraft(`bot:${bot.id}:${bot.threadId}`, prompt);
+        dispatch({ type: "select", id: bot.id });
+        onCreated?.(bot);
+        close();
+      }
+    } catch (cause) {
+      setError(t("gallery.error", { error: cause instanceof Error ? cause.message : String(cause) }));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function remember() {
+    if (!detail) return;
+    setMine(saveTemplate({ id: newSavedId(), sourceId: detail.id, version: detail.version, title: detail.title, name, description, instructions, toolNames: tools.map((tool) => tool.name), tone, language, savedAt: new Date().toISOString() }));
+    setSaved(true);
+  }
+
+  function downloadPackage() {
+    if (!detail) return;
+    const document = templatePackage(galleryDraft(detail, { name, description, instructions, tools, voice: { tone, language }, guide: includeGuide ? guide : undefined }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify(document, null, 2)], { type: "application/json" }));
+    const link = window.document.createElement("a");
+    link.href = url;
+    link.download = `${detail.id}.openmaus.package.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function importPackage(file: File) {
+    try {
+      const next = savedFromPackage(JSON.parse(await file.text()));
+      if (!next) throw new Error("empty");
+      setMine(saveTemplate(next));
+      setError("");
+    } catch {
+      setError(t("gallery.importFailed"));
+    }
+  }
+
+  async function useSaved(item: SavedTemplate) {
+    setBusy(true);
+    setError("");
+    try {
+      const bot = await createOne({
+        id: item.id, version: /^\d+\.\d+\.\d+$/.test(item.version) ? item.version : "1.0.0", title: item.title, name: item.name, description: item.description,
+        instructions: item.instructions, domain: "personal-lifestyle", category: "saved", risk: "low", outputs: [], workflow: "",
+        tools: item.toolNames.map((tool) => ({ name: tool, install: "", versionNotes: "" })),
+      }, [...bots]);
+      if (bot) { dispatch({ type: "select", id: bot.id }); onCreated?.(bot); close(); }
+    } catch (cause) {
+      setError(t("gallery.error", { error: cause instanceof Error ? cause.message : String(cause) }));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const picks = entries ? staffPicks(entries) : [];
+  const updated = catalogChanged(seen, pin);
+
   return <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-3 sm:p-5">
     <div role="dialog" aria-modal="true" aria-label={t("gallery.title")} data-template-gallery="" className="flex h-[min(820px,94dvh)] w-full max-w-[980px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl">
       <header className="flex shrink-0 items-center gap-3 border-b border-hairline/40 px-5 py-4">
         {view !== "home" && <button type="button" aria-label={t("gallery.back")} className="flex size-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-ink/[0.06] hover:text-ink" onClick={() => setView("home")}><ArrowLeft size={18} /></button>}
         <h2 className="min-w-0 flex-1 text-[17px] font-semibold tracking-[-0.01em] text-ink">{t("gallery.title")}</h2>
-        <button type="button" aria-label={t("gallery.close")} className="flex size-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-ink/[0.06] hover:text-ink" onClick={onClose}><X size={18} /></button>
+        <button type="button" aria-label={t("gallery.close")} className="flex size-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-ink/[0.06] hover:text-ink" onClick={close}><X size={18} /></button>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         {entries === null && !error && <p role="status" className="flex items-center gap-2 text-[13px] text-ink-secondary"><Loader2 size={16} className="animate-spin" />{t("gallery.loading")}</p>}
@@ -191,20 +288,28 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
           onDomain={(value) => { setDomain(value); setCategory(""); setShown(12); }}
           onCategory={(value) => { setCategory(value); setShown(12); }}
           onRisk={(value) => { setRisk(value); setShown(12); }}
-          browsing={browsing} visible={visible} more={results.length > shown} onMore={() => setShown((count) => count + 12)}
+          browsing={browsing} visible={visible} more={!narrowed && results.length > shown} onMore={() => setShown((count) => count + 12)}
+          goal={goal} onGoal={(value) => { setGoal(value); setShown(12); }}
+          noAccount={noAccount} offline={offline} freeOnly={freeOnly}
+          onNoAccount={(value) => { setNoAccount(value); setShown(12); }} onOffline={(value) => { setOffline(value); setShown(12); }} onFree={(value) => { setFreeOnly(value); setShown(12); }}
+          picks={picks} fresh={fresh} updated={updated} mine={mine} onUseSaved={(item) => void useSaved(item)} onRemoveSaved={(id) => setMine(removeSavedTemplate(id))}
           packs={packs} cases={cases} onOpen={(id) => void loadGalleryDetail(id).then(openDetail).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : t("gallery.detailMissing")))}
           onPack={(slug) => { setPackSlug(slug); setView("pack"); }}
           onMcp={() => setView("mcp")} onGuides={() => setView("guides")} onSources={() => { setView("sources"); if (!sources) void loadSourceUrls().then(setSources).catch(() => setSources([])); }}
         />}
         {view === "detail" && detail && <Detail
-          detail={detail} domains={domains} servers={servers} adapters={adapters}
+          detail={detail} domains={domains} servers={servers} adapters={adapters} seen={seen}
           name={name} setName={setName} description={description} setDescription={setDescription}
           instructions={instructions} setInstructions={setInstructions} tools={tools} setTools={setTools}
+          tone={tone} setTone={setTone} language={language} setLanguage={setLanguage}
           includeGuide={includeGuide} setIncludeGuide={setIncludeGuide} guideId={guideId} setGuideId={setGuideId}
-          toolQuery={toolQuery} setToolQuery={setToolQuery} exportKind={exportKind} setExportKind={setExportKind}
+          exportKind={exportKind} setExportKind={setExportKind}
           copied={copied} onCopy={() => { void copyText(exportPreview(exportKind, detail, tools)).then((result) => setCopied(result === "copied")); }}
           onServer={(id) => { setServerId(id); setView("mcp"); }}
-          busy={busy} onUse={() => void useTemplate()}
+          onConnect={() => { dispatch({ type: "togglePlugins", open: true, surface: "apps" }); close(); }}
+          busy={busy} saved={saved} onUse={() => void useTemplate()} onTry={(prompt) => void tryPrompt(prompt)}
+          onSave={remember} onDuplicate={() => { setName(t("gallery.copyName", { name })); setSaved(false); }}
+          onExport={downloadPackage} onImport={(file) => void importPackage(file)}
         />}
         {view === "mcp" && <McpList servers={server ? [server] : servers} query={query} onQuery={setQuery} selected={server} onSelect={setServerId} onClear={() => setServerId("")} />}
         {view === "pack" && pack && <PackView pack={pack} entries={entries ?? []} busy={busy} onOpen={(id) => void loadGalleryDetail(id).then(openDetail)} onCreate={() => void usePack()} />}
@@ -216,21 +321,17 @@ function GalleryBody({ onClose, initialQuery = "", initialId, onCreated }: { onC
   </div>;
 }
 
-function draftFrom(detail: GalleryDetail, name: string, description: string, instructions: string, tools: GalleryTool[], guide: GalleryAdapter | undefined): GalleryBotDraft {
-  return {
-    id: detail.id, version: detail.version, title: detail.title, name, description, instructions,
-    domain: detail.domain, category: detail.category, risk: detail.risk, outputs: detail.outputs, tools, workflow: detail.workflow,
-    ...(guide ? { guide: { key: "guide", name: guide.title, summary: guide.title, instructions: guide.body } } : {}),
-    sourceNote: `https://github.com/buberlo/agent-templates/blob/e5c1be58f184da0daa00bfdd3ff4376e7b347600/${detail.sourcePath}`,
-  };
-}
-
 function Home(props: {
   entries: GalleryIndexEntry[];
   query: string; setQuery: (value: string) => void;
   domain: string; category: string; risk: GalleryRisk | ""; domains: GalleryDomain[]; categories: GalleryDomain["categories"];
   onDomain: (value: string) => void; onCategory: (value: string) => void; onRisk: (value: GalleryRisk | "") => void;
   browsing: boolean; visible: GalleryIndexEntry[]; more: boolean; onMore: () => void;
+  goal: GalleryGoal | ""; onGoal: (goal: GalleryGoal | "") => void;
+  noAccount: boolean; offline: boolean; freeOnly: boolean;
+  onNoAccount: (value: boolean) => void; onOffline: (value: boolean) => void; onFree: (value: boolean) => void;
+  picks: GalleryIndexEntry[]; fresh: ReadonlySet<string>; updated: boolean; mine: SavedTemplate[];
+  onUseSaved: (item: SavedTemplate) => void; onRemoveSaved: (id: string) => void;
   packs: GalleryPack[]; cases: GalleryUseCase[];
   onOpen: (id: string) => void; onPack: (slug: string) => void; onMcp: () => void; onGuides: () => void; onSources: () => void;
 }) {
@@ -241,19 +342,34 @@ function Home(props: {
         <input autoFocus className={cn(inputCls, "pl-9")} value={props.query} placeholder={t("gallery.searchPlaceholder")} onChange={(event) => props.setQuery(event.target.value)} />
       </span>
     </label>
+    <GoalBar goal={props.goal} onGoal={props.onGoal} />
     <div className="flex flex-wrap gap-2" role="group" aria-label={t("gallery.filters")}>
       <Filter label={t("gallery.allDomains")} value={props.domain} onChange={props.onDomain} options={props.domains.map((item) => [item.slug, item.title])} />
       <Filter label={t("gallery.allCategories")} value={props.category} onChange={props.onCategory} options={props.categories.map((item) => [item.slug, item.title])} />
       <Filter label={t("gallery.allRisks")} value={props.risk} onChange={(value) => props.onRisk(value as GalleryRisk | "")} options={RISKS.map((item) => [item, t(RISK_KEY[item])])} />
     </div>
+    <TraitFilters noAccount={props.noAccount} offline={props.offline} freeOnly={props.freeOnly} onNoAccount={props.onNoAccount} onOffline={props.onOffline} onFree={props.onFree} />
+    {props.updated && <p role="status" className="text-[13px] text-ink-secondary">{t("gallery.freshNote")}</p>}
     <section>
       <h3 className="text-[13px] font-medium text-ink-secondary">{props.browsing ? t("gallery.suggested") : t("gallery.results", { count: props.visible.length })}</h3>
-      {props.visible.length === 0 ? <p className="mt-2 text-[13px] text-ink-tertiary">{t("gallery.noMatches")}</p> : <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-        {props.visible.map((entry) => <li key={entry.id}><TemplateCard entry={entry} domain={domainTitle(props.domains, entry.domain)} onOpen={() => props.onOpen(entry.id)} /></li>)}
-      </ul>}
+      {props.visible.length === 0 ? <p className="mt-2 text-[13px] text-ink-tertiary">{t("gallery.noMatches")}</p> : <WindowedCards items={props.visible} render={(item) => {
+        const entry = item as GalleryIndexEntry;
+        return <TemplateCard entry={entry} domain={domainTitle(props.domains, entry.domain)} fresh={props.fresh.has(entry.id)} onOpen={() => props.onOpen(entry.id)} />;
+      }} />}
       {props.more && <button type="button" className="mt-2 text-[13px] text-accent-text hover:underline" onClick={props.onMore}>{t("gallery.showMore")}</button>}
     </section>
     {props.browsing && <>
+      {props.picks.length > 0 && <section>
+        <h3 className="text-[13px] font-medium text-ink-secondary">{t("gallery.featured")}</h3>
+        <ul className="mt-2 grid gap-2 sm:grid-cols-2">{props.picks.map((entry) => <li key={entry.id}><TemplateCard entry={entry} domain={domainTitle(props.domains, entry.domain)} fresh={props.fresh.has(entry.id)} onOpen={() => props.onOpen(entry.id)} /></li>)}</ul>
+      </section>}
+      <section>
+        <h3 className="text-[13px] font-medium text-ink-secondary">{t("gallery.mine")}</h3>
+        {props.mine.length === 0 ? <p className="mt-2 text-[13px] text-ink-tertiary">{t("gallery.mineEmpty")}</p> : <ul className="mt-2 space-y-1">{props.mine.map((item) => <li key={item.id} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 hover:bg-ink/[0.04]">
+          <button type="button" className="min-w-0 text-left text-[13px] text-ink" onClick={() => props.onUseSaved(item)}>{item.name}</button>
+          <button type="button" className="text-[12px] text-ink-tertiary hover:text-ink" onClick={() => props.onRemoveSaved(item.id)}>{t("gallery.removeTool", { name: item.name })}</button>
+        </li>)}</ul>}
+      </section>
       <section>
         <h3 className="text-[13px] font-medium text-ink-secondary">{t("gallery.jobs")}</h3>
         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -294,12 +410,13 @@ function Filter({ label, value, onChange, options }: { label: string; value: str
   </Select>;
 }
 
-function TemplateCard({ entry, domain, onOpen }: { entry: GalleryIndexEntry; domain: string; onOpen: () => void }) {
-  return <button type="button" data-gallery-result={entry.id} className="flex w-full gap-3 rounded-xl border border-hairline/40 bg-card p-3 text-left hover:bg-ink/[0.04]" onClick={onOpen}>
+function TemplateCard({ entry, domain, fresh, onOpen }: { entry: GalleryIndexEntry; domain: string; fresh?: boolean; onOpen: () => void }) {
+  return <button type="button" data-gallery-result={entry.id} className="flex h-full w-full gap-3 rounded-xl border border-hairline/40 bg-card p-3 text-left hover:bg-ink/[0.04]" onClick={onOpen}>
     <img src={entry.screenshot} alt="" className="h-16 w-24 shrink-0 rounded-lg bg-inset object-cover" />
     <span className="min-w-0">
       <span className="flex flex-wrap items-center gap-2">
         <span className="text-[14px] font-medium text-ink">{entry.title}</span>
+        {fresh && <span className="text-[11px] text-ink-tertiary">{t("gallery.badgeUpdated")}</span>}
         <span className={cn("rounded-full border px-1.5 py-0.5 text-[11px]", riskClass(entry.risk))}>{t(RISK_KEY[entry.risk])}</span>
       </span>
       <span className="mt-1 block text-[12px] text-ink-tertiary">{domain}</span>
@@ -309,109 +426,65 @@ function TemplateCard({ entry, domain, onOpen }: { entry: GalleryIndexEntry; dom
 }
 
 function Detail(props: {
-  detail: GalleryDetail; domains: GalleryDomain[]; servers: McpServerRecord[]; adapters: GalleryAdapter[];
+  detail: GalleryDetail; domains: GalleryDomain[]; servers: McpServerRecord[]; adapters: GalleryAdapter[]; seen: SeenCatalog | null;
   name: string; setName: (value: string) => void; description: string; setDescription: (value: string) => void;
   instructions: string; setInstructions: (value: string) => void; tools: GalleryTool[]; setTools: (value: GalleryTool[]) => void;
+  tone: GalleryTone; setTone: (value: GalleryTone) => void; language: GalleryLanguage; setLanguage: (value: GalleryLanguage) => void;
   includeGuide: boolean; setIncludeGuide: (value: boolean) => void; guideId: string; setGuideId: (value: string) => void;
-  toolQuery: string; setToolQuery: (value: string) => void; exportKind: "generic" | "claude" | "cursor"; setExportKind: (value: "generic" | "claude" | "cursor") => void;
-  copied: boolean; onCopy: () => void; onServer: (id: string) => void; busy: boolean; onUse: () => void;
+  exportKind: "generic" | "claude" | "cursor"; setExportKind: (value: "generic" | "claude" | "cursor") => void;
+  copied: boolean; onCopy: () => void; onServer: (id: string) => void; onConnect: () => void;
+  busy: boolean; saved: boolean; onUse: () => void; onTry: (prompt: string) => void;
+  onSave: () => void; onDuplicate: () => void; onExport: () => void; onImport: (file: File) => void;
 }) {
   const { detail } = props;
   const domain = props.domains.find((item) => item.slug === detail.domain);
   const category = domain?.categories.find((item) => item.slug === detail.category);
-  const matches = props.toolQuery.trim().length < 2 ? [] : props.servers.filter((server) => `${server.name} ${server.type}`.toLowerCase().includes(props.toolQuery.trim().toLowerCase())).slice(0, 6);
+  const note = versionNote(detail, props.seen);
+  const original = { name: detail.title, goal: detail.purpose, instructions: instructionsFor(detail), tools: detail.tools.map((tool) => tool.name) };
   return <div data-gallery-detail={detail.id} className="space-y-5">
     <div className="flex flex-wrap items-center gap-2">
       <h3 className="text-[20px] font-semibold tracking-[-0.01em] text-ink">{detail.title}</h3>
       <span className={cn("rounded-full border px-2 py-0.5 text-[12px]", riskClass(detail.risk))}>{t(RISK_KEY[detail.risk])}</span>
     </div>
     <p className="text-[13px] text-ink-tertiary">{domain?.title ?? detail.domain} · {category?.title ?? detail.category}</p>
+    <p className="text-[12px] text-ink-tertiary">{t("gallery.changelog", { version: note.version, date: note.updated })}{note.previous ? ` ${t("gallery.changelogWas", { version: note.previous })}` : ""}</p>
     <img src={detail.screenshot} alt={detail.title} className="w-full rounded-xl border border-hairline/40 bg-inset" />
     {detail.video?.file && <video controls src={detail.video.file} className="w-full rounded-xl" />}
     {detail.video?.youtubeId && <div className="rounded-xl border border-hairline/40 bg-card px-3 py-3">
       <button type="button" className="text-[14px] font-medium text-accent-text hover:underline" onClick={() => void openExternalLink(`https://www.youtube.com/watch?v=${detail.video!.youtubeId}`)}>{t("gallery.video")}</button>
       <p className="mt-1 text-[12px] text-ink-tertiary">{t("gallery.videoNote")}</p>
     </div>}
-    <section>
-      <h4 className="text-[15px] font-semibold text-ink">{t("gallery.whatItDoes")}</h4>
-      <ul className="mt-2 space-y-3">
-        {detail.examples.map((example) => <li key={example.title} className="rounded-xl bg-card px-3 py-3">
-          <p className="text-[13px] font-medium text-ink">{example.title}</p>
-          {example.label && !example.title.includes(example.label) && <p className="mt-1 text-[12px] text-ink-tertiary">{example.label}</p>}
-          <pre className="mt-2 whitespace-pre-wrap font-sans text-[13px] text-ink-secondary">{example.body.replace(/^###[^\n]*\n?/, "")}</pre>
-          {example.sourceUrl && <button type="button" className="mt-2 text-[12px] text-accent-text hover:underline" onClick={() => void openExternalLink(example.sourceUrl!)}>{t("gallery.source")}: {example.sourceUrl}</button>}
-        </li>)}
-      </ul>
-    </section>
+    <ExampleList examples={detail.examples} onTry={props.onTry} />
     <Block title={t("gallery.purpose")} text={detail.purpose} />
     <Block title={t("gallery.when")} text={detail.whenToUse} />
-    <section>
-      <h4 className="text-[15px] font-semibold text-ink">{t("gallery.tools")}</h4>
-      <p className="mt-1 text-[12px] text-ink-tertiary">{t("gallery.toolsNote")}</p>
-      <ul className="mt-2 space-y-2">
-        {props.tools.map((tool) => <li key={tool.name} className="rounded-lg border border-hairline/40 px-3 py-2">
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-[13px] font-medium text-ink">{tool.name}</p>
-            <button type="button" className="shrink-0 text-[12px] text-ink-tertiary hover:text-ink" aria-label={t("gallery.removeTool", { name: tool.name })} onClick={() => props.setTools(props.tools.filter((item) => item.name !== tool.name))}>{t("gallery.removeTool", { name: tool.name })}</button>
-          </div>
-          <p className="mt-1 text-[12px] text-ink-secondary">{tool.why || tool.install}</p>
-          {tool.catalogId && <button type="button" className="mt-1 text-[12px] text-accent-text hover:underline" onClick={() => props.onServer(tool.catalogId!)}>{t("gallery.mcp")}</button>}
-        </li>)}
-      </ul>
-      {props.tools.length === 0 && <p className="mt-2 text-[13px] text-ink-tertiary">{t("gallery.emptyTools")}</p>}
-      <label className="mt-3 block text-[13px] text-ink-secondary">{t("gallery.addTool")}
-        <input className={cn(inputCls, "mt-1.5")} value={props.toolQuery} placeholder={t("gallery.toolSearch")} onChange={(event) => props.setToolQuery(event.target.value)} />
-      </label>
-      {matches.length > 0 && <ul className="mt-1">
-        {matches.map((item) => <li key={item.id}><button type="button" className="w-full rounded-lg px-2 py-1.5 text-left text-[13px] hover:bg-ink/[0.06]" onClick={() => {
-          if (!props.tools.some((tool) => tool.catalogId === item.id)) props.setTools([...props.tools, { name: item.name, install: item.url, versionNotes: item.riskNotes, why: item.riskNotes, catalogId: item.id }]);
-          props.setToolQuery("");
-        }}>{item.name}</button></li>)}
-      </ul>}
-    </section>
-    {detail.recommendedMcpIds.length > 0 && <section>
-      <h4 className="text-[15px] font-semibold text-ink">{t("gallery.recommended")}</h4>
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        {detail.recommendedMcpIds.map((id) => {
-          const item = props.servers.find((server) => server.id === id);
-          return item ? <button key={id} type="button" className="rounded-full border border-hairline/40 px-2.5 py-1 text-[12px] text-ink hover:bg-ink/[0.06]" onClick={() => props.onServer(id)}>{item.name}</button> : null;
-        })}
-      </div>
-    </section>}
+    <SetupList detail={detail} domain={domain} servers={props.servers} tools={props.tools} setTools={props.setTools} onConnect={props.onConnect} onServer={props.onServer} />
     <Block title={t("gallery.workflow")} text={detail.workflow} />
     <Block title={t("gallery.security")} text={detail.security} />
-    <section className="space-y-3 rounded-xl border border-hairline/40 px-3 py-3">
-      <h4 className="text-[15px] font-semibold text-ink">{t("gallery.use")}</h4>
-      <label className="block text-[13px] text-ink-secondary">{t("gallery.editName")}
-        <input className={cn(inputCls, "mt-1.5")} value={props.name} onChange={(event) => props.setName(event.target.value)} />
+    <TemplateEditor
+      original={original}
+      name={props.name} setName={props.setName} goal={props.description} setGoal={props.setDescription}
+      instructions={props.instructions} setInstructions={props.setInstructions} tools={props.tools.map((tool) => tool.name)}
+      tone={props.tone} setTone={props.setTone} language={props.language} setLanguage={props.setLanguage}
+      busy={props.busy} onUse={props.onUse} onSave={props.onSave} saved={props.saved}
+      onDuplicate={props.onDuplicate} onExport={props.onExport} onImport={props.onImport}
+    />
+    <label className="flex items-center gap-2 text-[13px] text-ink">
+      <input type="checkbox" checked={props.includeGuide} onChange={(event) => props.setIncludeGuide(event.target.checked)} />
+      {t("gallery.includeGuide")}
+    </label>
+    {props.includeGuide && <Select size="sm" className="w-auto" value={props.guideId} onChange={(event) => props.setGuideId(event.target.value)} aria-label={t("gallery.guides")}>
+      {props.adapters.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+    </Select>}
+    <div className="flex flex-wrap items-center gap-2">
+      <label className="text-[13px] text-ink-secondary">{t("gallery.copyFor")}
+        <Select size="sm" className="ml-2 w-auto" value={props.exportKind} onChange={(event) => props.setExportKind(event.target.value as "generic" | "claude" | "cursor")}>
+          <option value="generic">Generic</option>
+          <option value="claude">Claude</option>
+          <option value="cursor">Cursor</option>
+        </Select>
       </label>
-      <label className="block text-[13px] text-ink-secondary">{t("gallery.editDescription")}
-        <textarea className={cn(inputCls, "mt-1.5 min-h-20")} value={props.description} onChange={(event) => props.setDescription(event.target.value)} />
-      </label>
-      <label className="block text-[13px] text-ink-secondary">{t("gallery.editInstructions")}
-        <textarea className={cn(inputCls, "mt-1.5 min-h-48 font-mono text-[13px]")} value={props.instructions} onChange={(event) => props.setInstructions(event.target.value)} />
-      </label>
-      <label className="flex items-center gap-2 text-[13px] text-ink">
-        <input type="checkbox" checked={props.includeGuide} onChange={(event) => props.setIncludeGuide(event.target.checked)} />
-        {t("gallery.includeGuide")}
-      </label>
-      {props.includeGuide && <Select size="sm" className="w-auto" value={props.guideId} onChange={(event) => props.setGuideId(event.target.value)} aria-label={t("gallery.guides")}>
-        {props.adapters.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-      </Select>}
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="text-[13px] text-ink-secondary">{t("gallery.copyFor")}
-          <Select size="sm" className="ml-2 w-auto" value={props.exportKind} onChange={(event) => props.setExportKind(event.target.value as "generic" | "claude" | "cursor")}>
-            <option value="generic">Generic</option>
-            <option value="claude">Claude</option>
-            <option value="cursor">Cursor</option>
-          </Select>
-        </label>
-        <button type="button" className="rounded-lg px-2 py-1 text-[13px] text-ink-secondary hover:bg-ink/[0.06]" onClick={props.onCopy}>{props.copied ? t("gallery.copied") : t("gallery.copyFor")}</button>
-      </div>
-      <button type="button" disabled={props.busy || !props.name.trim()} className="ui-button-primary rounded-lg bg-accent px-4 py-2 text-[13px] font-medium text-white hover:brightness-110 disabled:opacity-40" onClick={props.onUse}>
-        {props.busy ? t("gallery.creating") : t("gallery.use")}
-      </button>
-    </section>
+      <button type="button" className="rounded-lg px-2 py-1 text-[13px] text-ink-secondary hover:bg-ink/[0.06]" onClick={props.onCopy}>{props.copied ? t("gallery.copied") : t("gallery.copyFor")}</button>
+    </div>
   </div>;
 }
 

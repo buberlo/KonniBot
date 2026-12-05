@@ -1,7 +1,7 @@
 import { serverFetch } from "@/lib/relay-server";
 import {
-  galleryAdapterSchema, galleryDetailSchema, galleryDomainSchema, galleryIndexSchema, galleryPackSchema, galleryUseCaseSchema, mcpServerSchema,
-  type GalleryAdapter, type GalleryDetail, type GalleryDomain, type GalleryIndexEntry, type GalleryPack, type GalleryUseCase, type McpServerRecord,
+  galleryAdapterSchema, galleryDetailSchema, galleryDomainSchema, galleryIndexSchema, galleryManifestSchema, galleryPackSchema, galleryUseCaseSchema, mcpServerSchema,
+  type GalleryAdapter, type GalleryDetail, type GalleryDomain, type GalleryIndexEntry, type GalleryManifest, type GalleryPack, type GalleryUseCase, type McpServerRecord,
 } from "../../shared/template-gallery.ts";
 
 async function loadJson(path: string): Promise<unknown> {
@@ -50,6 +50,10 @@ export function loadMcpCatalog(): Promise<McpServerRecord[]> {
 export function loadGalleryDetail(id: string): Promise<GalleryDetail> {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) return Promise.reject(new Error("Unknown template"));
   return loadJson(`/template-gallery/templates/${id}.json`).then((body) => galleryDetailSchema.parse(body));
+}
+
+export function loadGalleryManifest(): Promise<GalleryManifest> {
+  return loadJson("/template-gallery/manifest.json").then((body) => galleryManifestSchema.parse(body));
 }
 
 export function loadSourceUrls(): Promise<string[]> {

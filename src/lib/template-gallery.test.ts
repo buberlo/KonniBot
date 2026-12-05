@@ -2,7 +2,9 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { boostedTemplateIds, rankTemplates } from "../../shared/template-gallery-rank.ts";
+import { boostedTemplateIds, looksLikeTask, rankMatches, rankTemplates, templateTraits } from "../../shared/template-gallery-rank.ts";
+import { galleryDiff, galleryPreview, withVoice } from "../../shared/template-gallery-edit.ts";
+import { catalogChanged, exampleCards, freshTemplateIds, setupItems } from "../../shared/template-gallery-show.ts";
 import { composeSoul, templatePackage } from "../../shared/template-gallery-package.ts";
 import { galleryDetailSchema, galleryIndexSchema, galleryManifestSchema } from "../../shared/template-gallery.ts";
 import pin from "../../template-gallery/pin.json";
@@ -55,6 +57,22 @@ describe("template ranking", () => {
     expect(rankTemplates(entries, { risk: "low", limit: 5 }).every((entry) => entry.risk === "low")).toBe(true);
   });
 
+  it("matches a German job to the English catalog and says why", () => {
+    const ranked = rankMatches(entries, { text: "Newsletter schreiben", limit: 3 });
+    expect(ranked[0]?.entry.id).toBe("newsletter");
+    expect(ranked[0]?.why.toLowerCase()).toContain("newsletter");
+    expect(looksLikeTask("Schreib mir einen Newsletter")).toBe(true);
+    expect(looksLikeTask("hi")).toBe(false);
+  });
+
+  it("filters by goal and by tools that need no account", () => {
+    expect(rankTemplates(entries, { goal: "coding", limit: 5 }).map((entry) => entry.id)).toEqual(["review"]);
+    expect(rankTemplates(entries, { goal: "creating", limit: 5 })[0]?.id).toBe("newsletter");
+    expect(templateTraits({ toolNames: ["git"] }).noAccount).toBe(true);
+    expect(templateTraits({ toolNames: ["github"] }).noAccount).toBe(false);
+    expect(templateTraits({ toolNames: ["git"] }).offline).toBe(true);
+  });
+
   it("boosts templates a matching job already names", () => {
     const boosted = boostedTemplateIds([{ title: "Newsletter for content", domain: "content-marketing", templateIds: ["review"] }], "newsletter");
     expect(rankTemplates(entries, { text: "newsletter", boostedIds: boosted, limit: 5 })[0]?.id).toBe("newsletter");
@@ -86,5 +104,43 @@ describe("template packages", () => {
   it("keeps the soul inside the standing-instruction budget", () => {
     const soul = composeSoul("x".repeat(30_000), draft.tools);
     expect(Buffer.byteLength(soul)).toBeLessThanOrEqual(24_000);
+  });
+
+  it("previews a plain-language bot and shows an instruction diff", () => {
+    const preview = galleryPreview({ name: "Ada", goal: "Draft the newsletter", tools: ["email"], tone: "friendly", language: "de" });
+    expect(preview).toMatchObject({ name: "Ada", tone: "friendly", language: "de" });
+    const voiced = withVoice("Read the brief.", { tone: "direct", language: "en" });
+    expect(voiced).toContain("Be direct and brief.");
+    expect(voiced).toContain("Answer in English.");
+    expect(galleryDiff("Read the brief.", "Read the brief.")).toEqual([]);
+    expect(galleryDiff("Read the brief.", "Read the brief.\nAsk first.").some((line) => line.kind === "add" && line.text.includes("Ask first"))).toBe(true);
+  });
+});
+
+describe("template examples and setup", () => {
+  it("keeps the example label and splits the prompt from the answer", () => {
+    const detail = galleryDetailSchema.parse(read("public/template-gallery/templates/coding-workflow.json"));
+    const [card] = exampleCards(detail.examples);
+    expect(card?.generated).toBe(true);
+    expect(card?.label).toContain("Example data");
+    expect(card?.prompt).toContain("Fix retry logic");
+    expect(card?.output).toContain("PASS");
+  });
+
+  it("lists a recommended tool and an alternative without connecting either", () => {
+    const items = setupItems(
+      [{ name: "git", install: "version control", versionNotes: "branches", why: "traceability" }],
+      ["github"],
+      [{ id: "github", name: "GitHub", url: "https://github.com", auth: "OAuth", riskNotes: "Reads repositories you allow." }],
+      [{ name: "GitLab", url: "https://gitlab.com", use: "Another place for the same reviews." }],
+    );
+    expect(items.map((item) => [item.name, item.recommended])).toEqual([["git", true], ["GitHub", true], ["GitLab", false]]);
+    expect(JSON.stringify(items)).not.toContain("connected");
+  });
+
+  it("marks a template new only after a catalog has been seen", () => {
+    expect(freshTemplateIds([{ id: "a", version: "1.1.0" }], null).size).toBe(0);
+    expect([...freshTemplateIds([{ id: "a", version: "1.1.0" }, { id: "b", version: "1.0.0" }], { pin: "old", versions: { a: "1.0.0" } })]).toEqual(["a", "b"]);
+    expect(catalogChanged({ pin: "old", versions: {} }, "new")).toBe(true);
   });
 });

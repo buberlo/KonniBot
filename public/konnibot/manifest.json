@@ -1,0 +1,443 @@
+{
+ "app": "KonniBot",
+ "version": "v2",
+ "created": "2026-12-05",
+ "timezone": "Europe/Prague (UTC+1)",
+ "description": "Head-only cut-outs (face, hair, ears, beard, hats/glasses; no neck, shoulders or clothing) with eye and mouth animation states.",
+ "canvas": {
+  "master_size": 1024,
+  "frame_sizes": [
+   1024,
+   512
+  ],
+  "alignment": "Same transform for all 4 frames of a pose. Eyes at y=460/1024 (0.449); eye-to-mouth distance 205/1024 (0.2) unless the head had to be shrunk to fit (scale_rel<1). Horizontally centred on the head.",
+  "background": "transparent",
+  "colour": "Skin brightness and tone normalised toward the neutral pose (LAB)."
+ },
+ "states": {
+  "eyes_open__mouth_closed": "default / idle",
+  "eyes_closed__mouth_closed": "blink (show ~120 ms)",
+  "eyes_open__mouth_open": "talk (alternate with mouth_closed)",
+  "eyes_closed__mouth_open": "blink while talking"
+ },
+ "state_keys": [
+  "eyes_open__mouth_closed",
+  "eyes_closed__mouth_closed",
+  "eyes_open__mouth_open",
+  "eyes_closed__mouth_open"
+ ],
+ "usage": {
+  "idle": "Show eyes_open__mouth_closed; switch to eyes_closed__mouth_closed for ~120 ms every 2-5 s at random.",
+  "talking": "Alternate mouth_open/mouth_closed every 80-160 ms, with short pauses; blink the same way using the eyes_closed__* variants."
+ },
+ "poses": {
+  "neutral": {
+   "label": "Neutral (suit selfie)",
+   "suggested_bot_state": "idle",
+   "source_photo": "photo_03.jpg",
+   "source_original_filename": "2e0285b04cc7d4744ff6688ae8c0d6d5e5195be97b5e201425ebb5151d8c91da.jpg",
+   "master_1024": "masters_1024/neutral.png",
+   "scale_rel": 1.0,
+   "natural_mouth_state": "closed",
+   "blink_available": true,
+   "frames": {
+    "eyes_open__mouth_closed": {
+     "png_512": "frames_512/neutral__eyes_open__mouth_closed.png",
+     "webp_512": "frames_512/neutral__eyes_open__mouth_closed.webp",
+     "webp_1024": "frames_1024/neutral__eyes_open__mouth_closed.webp",
+     "origin": "real photo"
+    },
+    "eyes_closed__mouth_closed": {
+     "png_512": "frames_512/neutral__eyes_closed__mouth_closed.png",
+     "webp_512": "frames_512/neutral__eyes_closed__mouth_closed.webp",
+     "webp_1024": "frames_1024/neutral__eyes_closed__mouth_closed.webp",
+     "origin": "eyes AI-edited"
+    },
+    "eyes_open__mouth_open": {
+     "png_512": "frames_512/neutral__eyes_open__mouth_open.png",
+     "webp_512": "frames_512/neutral__eyes_open__mouth_open.webp",
+     "webp_1024": "frames_1024/neutral__eyes_open__mouth_open.webp",
+     "origin": "mouth AI-edited"
+    },
+    "eyes_closed__mouth_open": {
+     "png_512": "frames_512/neutral__eyes_closed__mouth_open.png",
+     "webp_512": "frames_512/neutral__eyes_closed__mouth_open.webp",
+     "webp_1024": "frames_1024/neutral__eyes_closed__mouth_open.webp",
+     "origin": "eyes AI-edited, mouth AI-edited"
+    }
+   },
+   "quality": "Best pose. All 4 frames are clean and aligned; blink and talk look natural. Small straight edge on the left beard."
+  },
+  "happy": {
+   "label": "Happy / laughing (bucket-hat grin)",
+   "suggested_bot_state": "happy",
+   "source_photo": "photo_06.jpg",
+   "source_original_filename": "4ac37376c12f303dbb5df4713fc3ce38b31fc7c2e58df98e84db99ea8406a086.jpg",
+   "master_1024": "masters_1024/happy.png",
+   "scale_rel": 1.0,
+   "natural_mouth_state": "open",
+   "blink_available": true,
+   "frames": {
+    "eyes_open__mouth_closed": {
+     "png_512": "frames_512/happy__eyes_open__mouth_closed.png",
+     "webp_512": "frames_512/happy__eyes_open__mouth_closed.webp",
+     "webp_1024": "frames_1024/happy__eyes_open__mouth_closed.webp",
+     "origin": "mouth AI-edited"
+    },
+    "eyes_closed__mouth_closed": {
+     "png_512": "frames_512/happy__eyes_closed__mouth_closed.png",
+     "webp_512": "frames_512/happy__eyes_closed__mouth_closed.webp",
+     "webp_1024": "frames_1024/happy__eyes_closed__mouth_closed.webp",
+     "origin": "eyes AI-edited, mouth AI-edited"
+    },
+    "eyes_open__mouth_open": {
+     "png_512": "frames_512/happy__eyes_open__mouth_open.png",
+     "webp_512": "frames_512/happy__eyes_open__mouth_open.webp",
+     "webp_1024": "frames_1024/happy__eyes_open__mouth_open.webp",
+     "origin": "real photo"
+    },
+    "eyes_closed__mouth_open": {
+     "png_512": "frames_512/happy__eyes_closed__mouth_open.png",
+     "webp_512": "frames_512/happy__eyes_closed__mouth_open.webp",
+     "webp_1024": "frames_1024/happy__eyes_closed__mouth_open.webp",
+     "origin": "eyes AI-edited"
+    }
+   },
+   "quality": "Good. Base photo is an open grin; closed-mouth frame is an AI edit and looks natural. Blink is good."
+  },
+  "thinking": {
+   "label": "Skeptical / thinking (raised brows, wide eyes)",
+   "suggested_bot_state": "thinking",
+   "source_photo": "photo_05.jpg",
+   "source_original_filename": "40654d33b983e7ecd392331cd2b18d14bdf58173f99a09d93718ae38b9d37b16.jpg",
+   "master_1024": "masters_1024/thinking.png",
+   "scale_rel": 1.0,
+   "natural_mouth_state": "closed",
+   "blink_available": true,
+   "frames": {
+    "eyes_open__mouth_closed": {
+     "png_512": "frames_512/thinking__eyes_open__mouth_closed.png",
+     "webp_512": "frames_512/thinking__eyes_open__mouth_closed.webp",
+     "webp_1024": "frames_1024/thinking__eyes_open__mouth_closed.webp",
+     "origin": "real photo"
+    },
+    "eyes_closed__mouth_closed": {
+     "png_512": "frames_512/thinking__eyes_closed__mouth_closed.png",
+     "webp_512": "frames_512/thinking__eyes_closed__mouth_closed.webp",
+     "webp_1024": "frames_1024/thinking__eyes_closed__mouth_closed.webp",
+     "origin": "eyes AI-edited"
+    },
+    "eyes_open__mouth_open": {
+     "png_512": "frames_512/thinking__eyes_open__mouth_open.png",
+     "webp_512": "frames_512/thinking__eyes_open__mouth_open.webp",
+     "webp_1024": "frames_1024/thinking__eyes_open__mouth_open.webp",
+     "origin": "mouth AI-edited"
+    },
+    "eyes_closed__mouth_open": {
+     "png_512": "frames_512/thinking__eyes_closed__mouth_open.png",
+     "webp_512": "frames_512/thinking__eyes_closed__mouth_open.webp",
+     "webp_1024": "frames_1024/thinking__eyes_closed__mouth_open.webp",
+     "origin": "eyes AI-edited, mouth AI-edited"
+    }
+   },
+   "quality": "Good. Blink and talk look natural."
+  },
+  "surprised": {
+   "label": "Surprised / wide-eyed (olive hat)",
+   "suggested_bot_state": "surprised",
+   "source_photo": "photo_18.jpg",
+   "source_original_filename": "c3e66cd6f2e497f6eb40ed86c577efb5bfa7558e7a1ee995e3b24f4dafd0ef66.jpg",
+   "master_1024": "masters_1024/surprised.png",
+   "scale_rel": 1.0,
+   "natural_mouth_state": "closed",
+   "blink_available": true,
+   "frames": {
+    "eyes_open__mouth_closed": {
+     "png_512": "frames_512/surprised__eyes_open__mouth_closed.png",
+     "webp_512": "frames_512/surprised__eyes_open__mouth_closed.webp",
+     "webp_1024": "frames_1024/surprised__eyes_open__mouth_closed.webp",
+     "origin": "real photo"
+    },
+    "eyes_closed__mouth_closed": {
+     "png_512": "frames_512/surprised__eyes_closed__mouth_closed.png",
+     "webp_512": "frames_512/surprised__eyes_closed__mouth_closed.webp",
+     "webp_1024": "frames_1024/surprised__eyes_closed__mouth_closed.webp",
+     "origin": "eyes AI-edited"
+    },
+    "eyes_open__mouth_open": {
+     "png_512": "frames_512/surprised__eyes_open__mouth_open.png",
+     "webp_512": "frames_512/surprised__eyes_open__mouth_open.webp",
+     "webp_1024": "frames_1024/surprised__eyes_open__mouth_open.webp",
+     "origin": "mouth AI-edited"
+    },
+    "eyes_closed__mouth_open": {
+     "png_512": "frames_512/surprised__eyes_closed__mouth_open.png",
+     "webp_512": "frames_512/surprised__eyes_closed__mouth_open.webp",
+     "webp_1024": "frames_1024/surprised__eyes_closed__mouth_open.webp",
+     "origin": "eyes AI-edited, mouth AI-edited"
+    }
+   },
+   "quality": "Good. Wide hat brim; blink and talk look natural."
+  },
+  "cool": {
+   "label": "Cool (sunglasses)",
+   "suggested_bot_state": "idle",
+   "source_photo": "photo_08.jpg",
+   "source_original_filename": "5d962ba3754fc65ce11ca97de557197ab0d943660560af72bd691f0925c7c179.jpg",
+   "master_1024": "masters_1024/cool.png",
+   "scale_rel": 1.0,
+   "natural_mouth_state": "closed",
+   "blink_available": false,
+   "frames": {
+    "eyes_open__mouth_closed": {
+     "png_512": "frames_512/cool__eyes_open__mouth_closed.png",
+     "webp_512": "frames_512/cool__eyes_open__mouth_closed.webp",
+     "webp_1024": "frames_1024/cool__eyes_open__mouth_closed.webp",
+     "origin": "real photo"
+    },
+    "eyes_closed__mouth_closed": {
+     "png_512": "frames_512/cool__eyes_closed__mouth_closed.png",
+     "webp_512": "frames_512/cool__eyes_closed__mouth_closed.webp",
+     "webp_1024": "frames_1024/cool__eyes_closed__mouth_closed.webp",
+     "origin": "eyes = open (sunglasses)"
+    },
+    "eyes_open__mouth_open": {
+     "png_512": "frames_512/cool__eyes_open__mouth_open.png",
+     "webp_512": "frames_512/cool__eyes_open__mouth_open.webp",
+     "webp_1024": "frames_1024/cool__eyes_open__mouth_open.webp",
+     "origin": "mouth AI-edited"
+    },
+    "eyes_closed__mouth_open": {
+     "png_512": "frames_512/cool__eyes_closed__mouth_open.png",
+     "webp_512": "frames_512/cool__eyes_closed__mouth_open.webp",
+     "webp_1024": "frames_1024/cool__eyes_closed__mouth_open.webp",
+     "origin": "eyes = open (sunglasses), mouth AI-edited"
+    }
+   },
+   "quality": "Talk is good. No blink possible (sunglasses), so eyes_closed frames equal eyes_open. Flat left edge from the original photo crop."
+  },
+  "funny": {
+   "label": "Funny (blond wig + sunglasses)",
+   "suggested_bot_state": "happy",
+   "source_photo": "photo_09.jpg",
+   "source_original_filename": "6cf8c2bf5c7cb06a7f50f48b844b39a09c0db64da49cab2ec27dfcaabde3f68b.jpg",
+   "master_1024": "masters_1024/funny.png",
+   "scale_rel": 0.785,
+   "natural_mouth_state": "closed",
+   "blink_available": false,
+   "frames": {
+    "eyes_open__mouth_closed": {
+     "png_512": "frames_512/funny__eyes_open__mouth_closed.png",
+     "webp_512": "frames_512/funny__eyes_open__mouth_closed.webp",
+     "webp_1024": "frames_1024/funny__eyes_open__mouth_closed.webp",
+     "origin": "real photo"
+    },
+    "eyes_closed__mouth_closed": {
+     "png_512": "frames_512/funny__eyes_closed__mouth_closed.png",
+     "webp_512": "frames_512/funny__eyes_closed__mouth_closed.webp",
+     "webp_1024": "frames_1024/funny__eyes_closed__mouth_closed.webp",
+     "origin": "eyes = open (sunglasses)"
+    },
+    "eyes_open__mouth_open": {
+     "png_512": "frames_512/funny__eyes_open__mouth_open.png",
+     "webp_512": "frames_512/funny__eyes_open__mouth_open.webp",
+     "webp_1024": "frames_1024/funny__eyes_open__mouth_open.webp",
+     "origin": "mouth AI-edited"
+    },
+    "eyes_closed__mouth_open": {
+     "png_512": "frames_512/funny__eyes_closed__mouth_open.png",
+     "webp_512": "frames_512/funny__eyes_closed__mouth_open.webp",
+     "webp_1024": "frames_1024/funny__eyes_closed__mouth_open.webp",
+     "origin": "eyes = open (sunglasses), mouth AI-edited"
+    }
+   },
+   "quality": "Talk OK. No blink (sunglasses). Weakest cut-out: black shirt at the bottom, a few background specks in the wig strands; smaller head scale (0.785)."
+  },
+  "happy_formal": {
+   "label": "Happy formal (suit, three-quarter)",
+   "suggested_bot_state": "happy",
+   "source_photo": "photo_15.jpg",
+   "source_original_filename": "b0549463587ccd07de83458047eddcfa5bab0fc2876b7ccb815d03499f384f9a.jpg",
+   "master_1024": "masters_1024/happy_formal.png",
+   "scale_rel": 1.0,
+   "natural_mouth_state": "open",
+   "blink_available": true,
+   "frames": {
+    "eyes_open__mouth_closed": {
+     "png_512": "frames_512/happy_formal__eyes_open__mouth_closed.png",
+     "webp_512": "frames_512/happy_formal__eyes_open__mouth_closed.webp",
+     "webp_1024": "frames_1024/happy_formal__eyes_open__mouth_closed.webp",
+     "origin": "mouth AI-edited"
+    },
+    "eyes_closed__mouth_closed": {
+     "png_512": "frames_512/happy_formal__eyes_closed__mouth_closed.png",
+     "webp_512": "frames_512/happy_formal__eyes_closed__mouth_closed.webp",
+     "webp_1024": "frames_1024/happy_formal__eyes_closed__mouth_closed.webp",
+     "origin": "eyes AI-edited, mouth AI-edited"
+    },
+    "eyes_open__mouth_open": {
+     "png_512": "frames_512/happy_formal__eyes_open__mouth_open.png",
+     "webp_512": "frames_512/happy_formal__eyes_open__mouth_open.webp",
+     "webp_1024": "frames_1024/happy_formal__eyes_open__mouth_open.webp",
+     "origin": "real photo"
+    },
+    "eyes_closed__mouth_open": {
+     "png_512": "frames_512/happy_formal__eyes_closed__mouth_open.png",
+     "webp_512": "frames_512/happy_formal__eyes_closed__mouth_open.webp",
+     "webp_1024": "frames_1024/happy_formal__eyes_closed__mouth_open.webp",
+     "origin": "eyes AI-edited"
+    }
+   },
+   "quality": "OK. 3/4 view; blink shows only the near eye clearly. Closed-mouth frame is an AI edit and looks plausible."
+  },
+  "calm": {
+   "label": "Calm / soft smile (beach)",
+   "suggested_bot_state": "idle",
+   "source_photo": "photo_07.jpg",
+   "source_original_filename": "50730b8db33a6cc5e20613bbdf25fbc2914e8dc05bef71d1aecd3eed7eeea7a9.jpg",
+   "master_1024": "masters_1024/calm.png",
+   "scale_rel": 1.0,
+   "natural_mouth_state": "closed",
+   "blink_available": true,
+   "frames": {
+    "eyes_open__mouth_closed": {
+     "png_512": "frames_512/calm__eyes_open__mouth_closed.png",
+     "webp_512": "frames_512/calm__eyes_open__mouth_closed.webp",
+     "webp_1024": "frames_1024/calm__eyes_open__mouth_closed.webp",
+     "origin": "real photo"
+    },
+    "eyes_closed__mouth_closed": {
+     "png_512": "frames_512/calm__eyes_closed__mouth_closed.png",
+     "webp_512": "frames_512/calm__eyes_closed__mouth_closed.webp",
+     "webp_1024": "frames_1024/calm__eyes_closed__mouth_closed.webp",
+     "origin": "eyes AI-edited"
+    },
+    "eyes_open__mouth_open": {
+     "png_512": "frames_512/calm__eyes_open__mouth_open.png",
+     "webp_512": "frames_512/calm__eyes_open__mouth_open.webp",
+     "webp_1024": "frames_1024/calm__eyes_open__mouth_open.webp",
+     "origin": "mouth AI-edited"
+    },
+    "eyes_closed__mouth_open": {
+     "png_512": "frames_512/calm__eyes_closed__mouth_open.png",
+     "webp_512": "frames_512/calm__eyes_closed__mouth_open.webp",
+     "webp_1024": "frames_1024/calm__eyes_closed__mouth_open.webp",
+     "origin": "eyes AI-edited, mouth AI-edited"
+    }
+   },
+   "quality": "Weakest look: backlit sunset photo is hazy and low-contrast, beard bottom soft. Blink and talk work but are low-contrast."
+  }
+ },
+ "sprites": {
+  "sprite_sheet_256": {
+   "png": "sprites/sprite_sheet_256.png",
+   "webp": "sprites/sprite_sheet_256.webp",
+   "cell": 256,
+   "columns": [
+    "eyes_open__mouth_closed",
+    "eyes_closed__mouth_closed",
+    "eyes_open__mouth_open",
+    "eyes_closed__mouth_open"
+   ],
+   "rows": [
+    "neutral",
+    "happy",
+    "thinking",
+    "surprised",
+    "cool",
+    "funny",
+    "happy_formal",
+    "calm"
+   ]
+  },
+  "sprite_sheet_neutral_512": {
+   "png": "sprites/sprite_sheet_neutral_512.png",
+   "cell": 512,
+   "columns": [
+    "eyes_open__mouth_closed",
+    "eyes_closed__mouth_closed",
+    "eyes_open__mouth_open",
+    "eyes_closed__mouth_open"
+   ],
+   "rows": [
+    "neutral"
+   ]
+  }
+ },
+ "animations": {
+  "idle_neutral": {
+   "webp": "animations/idle_neutral.webp",
+   "gif": "animations/idle_neutral.gif",
+   "size_webp": 512,
+   "size_gif": 320,
+   "fps": 25,
+   "loop_seconds": 7.7,
+   "content": "eyes open, blinks for 120 ms (includes a double blink)"
+  },
+  "talking_neutral": {
+   "webp": "animations/talking_neutral.webp",
+   "gif": "animations/talking_neutral.gif",
+   "size_webp": 512,
+   "size_gif": 320,
+   "fps": 25,
+   "loop_seconds": 6.0,
+   "content": "mouth flapping with pauses plus 2 blinks"
+  },
+  "per_pose": {
+   "happy": {
+    "idle": "animations/poses/idle_happy.webp",
+    "talking": "animations/poses/talking_happy.webp",
+    "size": 384
+   },
+   "thinking": {
+    "idle": "animations/poses/idle_thinking.webp",
+    "talking": "animations/poses/talking_thinking.webp",
+    "size": 384
+   },
+   "surprised": {
+    "idle": "animations/poses/idle_surprised.webp",
+    "talking": "animations/poses/talking_surprised.webp",
+    "size": 384
+   },
+   "cool": {
+    "idle": "animations/poses/idle_cool.webp",
+    "talking": "animations/poses/talking_cool.webp",
+    "size": 384
+   },
+   "funny": {
+    "idle": "animations/poses/idle_funny.webp",
+    "talking": "animations/poses/talking_funny.webp",
+    "size": 384
+   },
+   "happy_formal": {
+    "idle": "animations/poses/idle_happy_formal.webp",
+    "talking": "animations/poses/talking_happy_formal.webp",
+    "size": 384
+   },
+   "calm": {
+    "idle": "animations/poses/idle_calm.webp",
+    "talking": "animations/poses/talking_calm.webp",
+    "size": 384
+   }
+  },
+  "notes": "Idle animations for cool/funny are static (sunglasses, no blink). GIFs have hard 1-bit alpha edges; prefer WebP."
+ },
+ "icons": {
+  "app_icon": {
+   "1024": "icons/app_icon_1024.png",
+   "1024_webp": "icons/app_icon_1024.webp",
+   "512": "icons/app_icon_512.png",
+   "256": "icons/app_icon_256.png",
+   "128": "icons/app_icon_128.png"
+  },
+  "logo_mark": "icons/logo_mark.png",
+  "logo_wordmark": {
+   "png": "icons/logo_konnibot.png",
+   "webp": "icons/logo_konnibot.webp"
+  },
+  "head_only_transparent": "icons/head_only_transparent.png",
+  "source": "neutral eyes_open__mouth_closed (real photo)"
+ },
+ "contact_sheet": "contact_sheet.jpg",
+ "generation_method": "Real photos give one state per pose. Missing eye/mouth states were made by AI image edits of the same photo, aligned back with face landmarks; only a feathered eye or mouth region is pasted onto the real photo, so everything else stays pixel-identical across frames."
+}

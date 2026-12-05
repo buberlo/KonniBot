@@ -22,6 +22,7 @@ import { t } from "@/lib/i18n";
 import { CarvedAvatar, vivid } from "./CarvedAvatar";
 import { ObjectAvatar } from "./ObjectAvatar";
 import { KonniBotPortrait } from "./KonniBotPortrait";
+import type { KonniPose } from "./konni-poses";
 import { DEFAULT_BOT_COLOR, type DefaultBotMark } from "../../shared/default-bot";
 import { steelBodyImage } from "@/lib/steel-body";
 
@@ -254,7 +255,7 @@ export function resolveBotAvatarOutcome(params: {
   return "flatImage";
 }
 
-export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotProps }: BotAvatarProps) {
+export function BotAvatar({ bot, size = 44, label, readable = false, pose, ...mascotProps }: BotAvatarProps & { pose?: KonniPose }) {
   const profile = botAvatarProfile(bot);
   const festival = useFestivalDress();
   const [imageFailed, setImageFailed] = useState(false);
@@ -273,7 +274,7 @@ export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotPr
       && !bot.mascotBodyColor && !bot.mascotFaceColor && !bot.mascotMaterial) {
       return (
         <span {...avatarMarks("bot", "picture")} data-bot-state={mascotProps.state ?? "idle"} className="inline-flex shrink-0">
-          <KonniBotPortrait size={size} label={label ?? bot.name} animated={mascotProps.animated} />
+          <KonniBotPortrait size={size} label={label ?? bot.name} animated={mascotProps.animated} state={mascotProps.state} pose={pose} />
         </span>
       );
     }
