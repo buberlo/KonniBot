@@ -1,0 +1,5 @@
+node_modules
+.next
+public/search-index.json
+tsconfig.tsbuildinfo
+.vercel
