@@ -1,7 +1,7 @@
 #!/bin/sh
 # MausBot's server as your own user's service, with rootless Podman: no root, no Docker. One line, run as yourself:
 #
-#   curl -fsSL https://raw.githubusercontent.com/buberlo/KonniBot/main/deploy/podman/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/deploy/podman/install.sh | sh
 #   ... | sh -s -- --lan                 also answer other devices on this network (private addresses only)
 #   ... | sh -s -- --uninstall           stops and removes the service; keeps your data
 #
@@ -21,9 +21,9 @@ set -eu
 
 settings() {
   IMAGE_REPO=ghcr.io/milind-soni/openmausbot
-  STABLE_URL=https://raw.githubusercontent.com/buberlo/KonniBot/channels/stable.json
-  RELEASES_URL=https://api.github.com/repos/buberlo/KonniBot/releases/latest
-  REPOSITORY_FILES=https://raw.githubusercontent.com/buberlo/KonniBot
+  STABLE_URL=https://raw.githubusercontent.com/milind-soni/OpenMausBot/channels/stable.json
+  RELEASES_URL=https://api.github.com/repos/milind-soni/OpenMausBot/releases/latest
+  REPOSITORY_FILES=https://raw.githubusercontent.com/milind-soni/OpenMausBot
   PINNED='^ghcr\.io/milind-soni/openmausbot@sha256:[0-9a-f]{64}$'
   # One copy of this repository's files to use instead (https://… or file:///…), as deploy/install.sh takes it.
   SOURCE_ASKED="${OMB_INSTALL_SOURCE:-}"

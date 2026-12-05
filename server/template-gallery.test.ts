@@ -50,7 +50,7 @@ afterEach(async () => {
   if (home) rmSync(home, { recursive: true, force: true });
 });
 
-const detail = (id: string) => galleryDetailSchema.parse(JSON.parse(readFileSync(join(import.meta.dirname, "../public/template-gallery/templates", `${id}.json`), "utf8")));
+const detail = (id: string) => galleryDetailSchema.parse(JSON.parse(readFileSync(join(import.meta.dirname, "..", "public", "template-gallery", "templates", `${id}.json`), "utf8")));
 
 describe("using a gallery template", () => {
   it.each(["coding-workflow", "newsletter-workflow", "incident-response-workflow"])("creates a bot from %s without connecting tools", async (id) => {
