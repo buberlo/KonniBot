@@ -21,6 +21,7 @@ import { exportPreview, instructionsFor, templatePackage, type GalleryBotDraft }
 import type { GalleryLanguage, GalleryTone } from "../../../shared/template-gallery-edit.ts";
 import { catalogChanged, freshTemplateIds, versionNote, type SeenCatalog } from "../../../shared/template-gallery-show.ts";
 import type { GalleryAdapter, GalleryDetail, GalleryDomain, GalleryIndexEntry, GalleryPack, GalleryRisk, GalleryTool, GalleryUseCase, McpServerRecord } from "../../../shared/template-gallery.ts";
+import { KonniHead } from "../KonniHead";
 import { ExampleList, GoalBar, SetupList, TemplateEditor, TraitFilters, WindowedCards } from "./GalleryPanels";
 import { Layer } from "../Layer";
 import { inputCls } from "../bot-settings/field";
@@ -380,6 +381,7 @@ function Home(props: {
         <h3 className="text-[13px] font-medium text-ink-secondary">{t("gallery.starterTeams")}</h3>
         <ul className="mt-2 grid gap-2 sm:grid-cols-2">
           {props.packs.map((item) => <li key={item.slug}><button type="button" className="w-full rounded-xl border border-hairline/40 bg-card px-3 py-3 text-left hover:bg-ink/[0.04]" onClick={() => props.onPack(item.slug)}>
+            <span className="mb-2 flex -space-x-2">{item.templateIds.slice(0, 4).map((id) => <KonniHead key={id} id={id} shape="round" size={28} />)}</span>
             <span className="block text-[14px] font-medium text-ink">{item.title}</span>
             <span className="mt-1 block text-[12px] text-ink-tertiary">{t("gallery.packCount", { count: item.templateIds.length })}</span>
           </button></li>)}
@@ -526,7 +528,7 @@ function PackView({ pack, entries, busy, onOpen, onCreate }: { pack: GalleryPack
     <ul className="mt-3 space-y-1">
       {pack.templateIds.map((id) => {
         const entry = entries.find((item) => item.id === id);
-        return <li key={id}><button type="button" className="text-[14px] text-accent-text hover:underline" onClick={() => onOpen(id)}>{entry?.title ?? id}</button></li>;
+        return <li key={id} className="flex items-center gap-2"><KonniHead id={id} shape="round" size={28} /><button type="button" className="text-[14px] text-accent-text hover:underline" onClick={() => onOpen(id)}>{entry?.title ?? id}</button></li>;
       })}
     </ul>
     <button type="button" disabled={busy} className="mt-4 rounded-lg bg-accent px-4 py-2 text-[13px] font-medium text-white disabled:opacity-40" onClick={onCreate}>{busy ? t("gallery.creating") : t("gallery.packCreate")}</button>

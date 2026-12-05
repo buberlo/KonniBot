@@ -11,6 +11,7 @@ import { announceNewBot } from "@/lib/new-bot";
 import { useShowThreads } from "@/lib/thread-preferences";
 import type { Bot } from "@/state/store";
 import { sameItems, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { KonniHead } from "../KonniHead";
 
 const GOAL_KEY: Record<GalleryGoal, LocaleKey> = {
   work: "gallery.goal.work", money: "gallery.goal.money", studying: "gallery.goal.studying",
@@ -60,7 +61,7 @@ export function GalleryStart() {
     <h2 className="text-[15px] font-semibold text-ink">{t("gallery.startTitle")}</h2>
     <p className="mt-1 text-[13px] text-ink-secondary">{t("gallery.startBody")}</p>
     <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t("gallery.goals")}>
-      {GALLERY_GOALS.map((goal) => <button key={goal} type="button" aria-pressed={picked.includes(goal)} data-gallery-goal={goal} className={cn("rounded-full px-3 py-1 text-[13px]", picked.includes(goal) ? "bg-ink/[0.08] text-ink" : "bg-ink/[0.05] text-ink-secondary hover:bg-ink/[0.08]")} onClick={() => toggle(goal)}>{t(GOAL_KEY[goal])}</button>)}
+      {GALLERY_GOALS.map((goal) => <button key={goal} type="button" aria-pressed={picked.includes(goal)} data-gallery-goal={goal} className={cn("inline-flex items-center gap-2 rounded-full px-2 py-1 text-[13px]", picked.includes(goal) ? "bg-ink/[0.08] text-ink" : "bg-ink/[0.05] text-ink-secondary hover:bg-ink/[0.08]")} onClick={() => toggle(goal)}><KonniHead id={goal} shape="round" size={28} />{t(GOAL_KEY[goal])}</button>)}
     </div>
     <p className="mt-2 text-[12px] text-ink-tertiary">{t("gallery.startLimit")}</p>
     {error && <p role="alert" className="mt-2 text-[13px] text-danger">{error}</p>}

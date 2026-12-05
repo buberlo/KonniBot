@@ -85,7 +85,7 @@ describe("the Teams popup", () => {
     expect(faces.map(face => face.dataset.teamsFace)).toEqual(["Ada", "Ben", "Cleo", "Dara"]);
     expect(faces.map(face => face.style.getPropertyValue("--face"))).toEqual(["0", "1", "2", "3"]);
     for (const face of faces) expect(face.className).toContain("teams-face-in");
-    expect(avatars.at(-1)?.animated).toBe(true);
+    expect(popup.querySelector("[data-teams-picture]")?.hasAttribute("data-animated")).toBe(true);
     const css = readFileSync(join(process.cwd(), "src", "styles.css"), "utf8").replace(/\r\n/g, "\n");
     const ms = (pattern: RegExp) => Number(pattern.exec(css)![1]);
     const card = ms(/\.teams-card-in \{ animation: teams-card-in (\d+)ms/), face = ms(/\.teams-face-in \{ animation: teams-face-in (\d+)ms/);
@@ -100,6 +100,6 @@ describe("the Teams popup", () => {
     expect(css).toMatch(/:root\[data-reduced-motion="true"\] \.teams-card-in,\n:root\[data-reduced-motion="true"\] \.teams-face-in \{\n  animation: none !important;/);
     document.documentElement.dataset.reducedMotion = "true";
     await show({ kind: "got-it" });
-    expect(avatars.at(-1)?.animated).toBe(false);
+    expect(document.querySelector("[data-teams-picture]")?.hasAttribute("data-animated")).toBe(false);
   });
 });

@@ -1,13 +1,13 @@
-export const KONNI_POSES = ["neutral", "happy", "thinking", "surprised", "cool", "funny", "happy_formal", "calm"] as const;
+export const KONNI_POSES = ["neutral", "happy", "thinking", "surprised", "cool", "happy_formal"] as const;
 export type KonniPose = (typeof KONNI_POSES)[number];
 
 export const KONNI_FRAMES = ["eyes_open__mouth_closed", "eyes_closed__mouth_closed", "eyes_open__mouth_open", "eyes_closed__mouth_open"] as const;
 export type KonniFrame = (typeof KONNI_FRAMES)[number];
 
-const NO_BLINK = new Set<KonniPose>(["cool", "funny"]);
+const NO_BLINK = new Set<KonniPose>(["cool"]);
 const TALKING = new Set(["working", "thinking", "writing", "sending", "speaking", "searching"]);
 
-/** WebP frames served from public/konnibot. Funny and calm stay on disk and are not chosen for a normal state. */
+/** WebP frames served from public/konnibot. */
 export function konniFrameSrc(pose: KonniPose, frame: KonniFrame): string {
   return `/konnibot/frames/${pose}__${frame}.webp`;
 }
