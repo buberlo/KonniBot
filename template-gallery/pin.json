@@ -1,0 +1,16 @@
+{
+  "templates": {
+    "repo": "buberlo/agent-templates",
+    "sha": "e5c1be58f184da0daa00bfdd3ff4376e7b347600",
+    "templates": 366,
+    "domains": 27,
+    "categories": 199,
+    "mcp": 173,
+    "adapters": 7
+  },
+  "web": {
+    "repo": "buberlo/agent-templates-web",
+    "sha": "87854d04c2f99ac8c50ea440682cb417fd5a006b",
+    "packs": 8
+  }
+}

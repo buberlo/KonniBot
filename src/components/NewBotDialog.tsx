@@ -32,6 +32,8 @@ import { Layer, useIsTopLayer } from "./Layer";
 import { LocalComputerAutoWarning } from "./LocalComputerAutoWarning";
 import { SettingRow, SettingsLinkRow } from "./SettingsPrimitives";
 import { Select } from "./Select";
+import { TemplateGallery } from "./template-gallery/TemplateGallery";
+import { TemplateTaskSuggest } from "./template-gallery/TaskSuggest";
 
 const SECTIONS = ["Identity", "Soul", "Skills", "Memory", "Routines", "Access", "Model", "Permissions", "Voice & alerts"] as const;
 type Section = typeof SECTIONS[number];
@@ -207,7 +209,7 @@ function NewBotEditor({ defaultsMode = false, onClose, onCreated, readyBotId }: 
           {!ready && !error && <div role="status" className="flex items-center gap-2 text-[13px] text-ink-secondary"><Loader2 size={16} className="animate-spin" />{t("newBot.loading")}</div>}
           {ready && <fieldset disabled={saving} className="min-w-0">
             <BotEditorStore value={scopedStore}><BotEditorContext.Provider value={{ request: draft.request, draft: true, uploadAvatar: draft.uploadAvatar }}>
-              <DraftSection active={active} draft={draft} defaultsMode={defaultsMode}
+              <DraftSection active={active} draft={draft} defaultsMode={defaultsMode} onClose={() => closeRef.current()}
                 owner={team && !defaultsMode ? { value: reportsToFor(chosenOwner, bot.section, parent.state.bots, team), choose: setChosenOwner } : undefined} />
             </BotEditorContext.Provider></BotEditorStore>
           </fieldset>}
@@ -249,8 +251,9 @@ function WhoCanUse({ team, department, everyone, disabled, onChange }: { team: s
   </label>;
 }
 
-function DraftSection({ active, draft, defaultsMode, owner }: { active: Section; draft: BotCreationDraft; defaultsMode: boolean;
-  owner?: { value: string | null; choose(email: string): void } }) {
+function DraftSection({ active, draft, defaultsMode, owner, onClose }: { active: Section; draft: BotCreationDraft; defaultsMode: boolean;
+  owner?: { value: string | null; choose(email: string): void }; onClose: () => void }) {
+  const [gallery, setGallery] = useState<{ query: string; id?: string } | null>(null);
   const bot = draft.bot;
   const { state } = useStore();
   const team = useTeamPeople();
@@ -258,7 +261,9 @@ function DraftSection({ active, draft, defaultsMode, owner }: { active: Section;
   const initialOrgSoulRef = useRef<string>(bot.soul ?? "");
   const inheritedSoulRef = useRef<string | null>(bot.soul?.trim() ? (bot.soul ?? "") : null);
   if (active === "Identity") return <div className="space-y-4">
+    {!defaultsMode && <TemplateTaskSuggest onOpen={(query, id) => setGallery({ query, id })} />}
     <StartingRole draft={draft} defaultsMode={defaultsMode} />
+    {gallery && <TemplateGallery initialQuery={gallery.query} initialId={gallery.id} onClose={() => setGallery(null)} onCreated={onClose} />}
     <IdentitySection bot={bot} patch={derived.patch} activeState={derived.activeState} mascotMotion={null}
       namePlaceholder={defaultsMode ? t("newBot.randomName") : undefined} />
     <label className="block text-[13px] text-ink-secondary">{t("newBot.team")}

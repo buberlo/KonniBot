@@ -1,5 +1,5 @@
 // Where a person enters the one-time code that signs an engine's CLI in on
-// the machine running OpenMausBot (`codex login --device-auth`, `kimi login`),
+// the machine running KonniBot (`codex login --device-auth`, `kimi login`),
 // or, for a sign-in that shows no code (Grok Build's SDK login), the one link
 // that finishes it. The server reads the page and
 // the code from the CLI's output with these rules, and the app checks them again

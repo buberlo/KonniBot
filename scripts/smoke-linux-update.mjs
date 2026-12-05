@@ -57,7 +57,7 @@ async function main() {
   mkdirSync(applications);
 
   // The bug shape: a version in the filename, and a launcher pinned to it.
-  const launched = path.join(installDir, "OpenMausBot-0.0.1-x86_64.AppImage");
+  const launched = path.join(installDir, "KonniBot-0.0.1-x86_64.AppImage");
   copyFileSync(packaged, launched);
   const desktopEntry = path.join(applications, "com.openmausbot.app.desktop");
   writeFileSync(
@@ -88,7 +88,7 @@ async function main() {
 
   const updater = new AppImageUpdater();
   updater.updateConfigPath = updateConfig;
-  updater.setFeedURL({ provider: "github", owner: "milind-soni", repo: "OpenMausBot" });
+  updater.setFeedURL({ provider: "github", owner: "milind-soni", repo: "KonniBot" });
   updater.forceDevUpdateConfig = true;
   updater.autoDownload = false;
   updater.logger = { info: log, warn: log, error: log, debug: () => {} };

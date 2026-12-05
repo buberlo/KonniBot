@@ -7,9 +7,9 @@ official `@cursor/sdk` agent. The person-facing page is
 ## Design
 
 The SDK runs in an engine process of its own, `server/drivers/grok-build/bridge.ts`.
-That process speaks ACP on stdio, so OpenMausBot's ACP runtime
+That process speaks ACP on stdio, so KonniBot's ACP runtime
 (`server/drivers/acp/core.ts`) starts and drives it like any other ACP engine:
-the bot box, engine homes, and the mounting of OpenMausBot's own and the
+the bot box, engine homes, and the mounting of KonniBot's own and the
 person's MCP servers all apply. The server starts it with its own executable
 (`process.execPath` with `ELECTRON_RUN_AS_NODE=1`), so nothing is installed.
 
@@ -26,10 +26,10 @@ person's MCP servers all apply. The server starts it with its own executable
 
 - **Sign in** runs `bridge.js login`. The SDK prints one link; the app shows
   it, and the server finishes when the person signs in on any device. The
-  SDK mints an API key named "OpenMausBot" for this sign-in.
+  SDK mints an API key named "KonniBot" for this sign-in.
 - The key is written to `DATA_DIR/providers/grok-build/<sha256 of the
   instance id>/credentials.json`: a 0700 folder and a 0600 file in
-  OpenMausBot's own data folder. It goes to `pending.json` first and is moved
+  KonniBot's own data folder. It goes to `pending.json` first and is moved
   into place only once the login command has finished. It is never in the
   engine's HOME, so the bot box never sees it.
 - `GROK_BUILD_API_KEY` or `CURSOR_API_KEY` in the instance's or the server's

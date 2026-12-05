@@ -7,7 +7,7 @@ change to it on `main` and every install that runs this version or later picks i
 ## How it works
 
 - **One file on `main`.** The app's server downloads
-  `https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/announcements/announcements.json` when a page of the app
+  `https://raw.githubusercontent.com/milind-soni/KonniBot/main/announcements/announcements.json` when a page of the app
   asks for the cards: at launch, then about hourly while the app is in use. Whoever can merge to `main` can publish a card;
   there is no other sign-in and no backend.
 - **The server fetches, the page decides.** The desktop app's own server, a MausBot Cloud and a self-hosted server all
@@ -215,7 +215,7 @@ update's own row never raises it.
 reaches installs within the hour, and a bump that never ships would list a release nobody can get):
 
 ```sh
-gh release view v0.1.176 -R milind-soni/OpenMausBot --json body,publishedAt > /tmp/release.json
+gh release view v0.1.176 -R milind-soni/KonniBot --json body,publishedAt > /tmp/release.json
 jq -r .body /tmp/release.json > /tmp/notes.md
 node scripts/release-notes-feed.mjs 0.1.176 /tmp/notes.md --date "$(jq -r .publishedAt /tmp/release.json)"
 ```
