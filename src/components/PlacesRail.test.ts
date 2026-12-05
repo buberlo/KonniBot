@@ -274,20 +274,20 @@ it("Connect to another computer says how another computer's desktop app is opene
   await click(host.querySelector("[data-rail-add]"));
   await click(document.querySelector('[data-place-add-choice="server"]'));
   const form = document.querySelector('[data-place-add="own-server"]')!;
-  expect(form.querySelector("[data-connect-other-computer]")?.textContent).toBe("For another computer running the MausBot app: on that computer, open Settings → Devices → Add a device and choose Computer, then paste the link it makes here.");
+  expect(form.querySelector("[data-connect-other-computer]")?.textContent).toBe("For another computer running the KonniBot app: on that computer, open Settings → Devices → Add a device and choose Computer, then paste the link it makes here.");
   await type(form.querySelector("[data-own-server-link]"), "192.168.1.30:8799");
   await settle();
   const line = form.querySelector("[data-connect-problem]")?.textContent ?? "";
   expect(line).toContain("192.168.1.30:8799 is a MausBot desktop app. To open it from here, open Settings → Devices → Add a device on it and choose Computer, then paste the link it makes.");
   expect(line).toContain("My Cloud");
-  expect(line).not.toMatch(/can't connect to another|isn't a MausBot server/);
+  expect(line).not.toMatch(/can't connect to another|isn't a KonniBot server/);
   expect((form.querySelector("[data-own-server-connect]") as HTMLButtonElement).disabled).toBe(true);
   await type(form.querySelector("[data-own-server-link]"), "123456");
   await settle();
   const code = form.querySelector("[data-connect-problem]")?.textContent ?? "";
   expect(code).toContain("That code is for the phone app. To open that computer from here, open Settings → Devices → Add a device on it and choose Computer, then paste the link it makes.");
   expect(code).toContain("My Cloud");
-  expect(code).not.toMatch(/can't connect to another|older MausBot/);
+  expect(code).not.toMatch(/can't connect to another|older KonniBot/);
 });
 
 it("an address typed key by key stays in its box; a pasted one moves on to the code", async () => {

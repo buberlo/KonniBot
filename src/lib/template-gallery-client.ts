@@ -1,10 +1,11 @@
+import { serverFetch } from "@/lib/relay-server";
 import {
   galleryAdapterSchema, galleryDetailSchema, galleryDomainSchema, galleryIndexSchema, galleryPackSchema, galleryUseCaseSchema, mcpServerSchema,
   type GalleryAdapter, type GalleryDetail, type GalleryDomain, type GalleryIndexEntry, type GalleryPack, type GalleryUseCase, type McpServerRecord,
 } from "../../shared/template-gallery.ts";
 
 async function loadJson(path: string): Promise<unknown> {
-  const response = await fetch(path);
+  const response = await serverFetch(path);
   if (!response.ok) throw new Error(String(response.status));
   return response.json();
 }
