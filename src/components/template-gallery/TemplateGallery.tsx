@@ -114,6 +114,13 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
   }, [catalogAttempt]);
 
   useEffect(() => {
+    if (!catalogFailed) return;
+    const retry = () => setCatalogAttempt((attempt) => attempt + 1);
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, [catalogFailed]);
+
+  useEffect(() => {
     if (view !== "detail" && view !== "plan" && view !== "pack" && view !== "guides" && view !== "mcp") return;
     let live = true;
     if (view !== "mcp") void loadGalleryAdapters().then((next) => { if (live) setAdapters(next); }).catch(() => {});
