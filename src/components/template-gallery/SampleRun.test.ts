@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, it } from "vitest";
-import { setLocale } from "@/lib/i18n";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { setLocale, t } from "@/lib/i18n";
 import { SampleRun } from "./SampleRun";
 import { TemplateDesk } from "./TemplateDesk";
 import { EMPTY_ACTIVITY } from "../../../shared/template-activity.ts";
@@ -65,4 +65,28 @@ it("shows a quality miss and saves a repeat", async () => {
     [...host.querySelectorAll("button")].find((button) => button.textContent === "Save schedule")!.click();
   });
   expect(saved[0]).toMatchObject({ templateId: detail.id, expression: "0 9 * * 1", enabled: true });
+});
+
+it("labels failed template preparation and lets the user reuse the prompt", async () => {
+  const detail = sampleTemplate();
+  const rerun = vi.fn();
+  await act(async () => {
+    root!.render(createElement(TemplateDesk, {
+      detail,
+      activity: {
+        ...EMPTY_ACTIVITY,
+        runs: [{ id: "failed", templateId: detail.id, title: detail.title, at: "2026-12-06T12:00:00Z",
+          prompt: "Try the brief again", status: "failed", summary: "" }],
+      },
+      onSignal: () => {},
+      onSchedule: () => {},
+      onRerun: rerun,
+      onArm: () => {},
+    }));
+  });
+  expect(host.textContent).toContain("Setup failed");
+  await act(async () => {
+    [...host.querySelectorAll("button")].find((button) => button.textContent === t("gallery.rerun"))!.click();
+  });
+  expect(rerun).toHaveBeenCalledWith("Try the brief again");
 });

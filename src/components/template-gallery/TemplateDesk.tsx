@@ -54,7 +54,7 @@ export function TemplateDesk(props: {
       <h4 className="text-[13px] font-medium text-ink">{t("gallery.runsTitle")}</h4>
       {runs.length === 0 ? <p className="mt-1 text-[13px] text-ink-tertiary">{t("gallery.runsEmpty")}</p> : <ul className="mt-2 space-y-2">
         {runs.slice(0, 5).map((run) => <li key={run.id} className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-secondary">
-          <span>{run.title}</span>
+          <span>{run.title}{run.status === "failed" && <span className="ml-2 text-danger">{t("gallery.setupFailed")}</span>}</span>
           <button type="button" className="ui-button" onClick={() => props.onRerun(run.prompt)}>{t("gallery.rerun")}</button>
         </li>)}
       </ul>}

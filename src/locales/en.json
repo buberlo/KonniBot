@@ -13265,6 +13265,8 @@
   "gallery.mcpIntro": "What each app or MCP server is for. KonniBot does not connect it for you.",
   "gallery.notConnected": "Not connected",
   "gallery.emptyTools": "No tools selected. You can still create the bot.",
+  "gallery.prepareFailed": "Couldn’t prepare this template in chat. Check your connection and try again.",
+  "gallery.setupFailed": "Setup failed",
   "gallery.error": "Could not create the bot: {error}",
   "gallery.copyFor": "Copy for another app",
   "gallery.copied": "Copied",

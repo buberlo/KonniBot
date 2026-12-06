@@ -202,7 +202,7 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
     return bot;
   }
 
-  async function useTemplate() {
+  async function useTemplate(runPrompt = prompt.trim()) {
     if (!detail || busy || !name.trim()) return;
     setBusy(true);
     setError("");
@@ -210,14 +210,15 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
       const bot = await createOne(galleryDraft(detail, { name, description, instructions, tools, voice: { tone, language }, guide: includeGuide ? guide : undefined }), [...bots]);
       if (bot) {
         setRecentIds(rememberTemplate(detail.id));
-        setActivity(recordTemplateRun({ templateId: detail.id, title: name, prompt: prompt.trim(), status: "ok", summary: name }));
-        if (prompt.trim()) prefillDraft(`bot:${bot.id}:${bot.threadId}`, prompt.trim());
+        setActivity(recordTemplateRun({ templateId: detail.id, title: name, prompt: runPrompt, status: "ok", summary: name }));
+        if (runPrompt) prefillDraft(`bot:${bot.id}:${bot.threadId}`, runPrompt);
         dispatch({ type: "select", id: bot.id });
         onCreated?.(bot);
         close();
       }
-    } catch (cause) {
-      setError(t("gallery.error", { error: cause instanceof Error ? cause.message : String(cause) }));
+    } catch {
+      setActivity(recordTemplateRun({ templateId: detail.id, title: name, prompt: runPrompt, status: "failed", summary: "" }));
+      setError(t("gallery.prepareFailed"));
     } finally {
       setBusy(false);
     }
@@ -238,27 +239,6 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
       }
       if (last) { dispatch({ type: "select", id: last.id }); onCreated?.(last); }
       close();
-    } catch (cause) {
-      setError(t("gallery.error", { error: cause instanceof Error ? cause.message : String(cause) }));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function tryPrompt(prompt: string) {
-    if (!detail || busy) return;
-    setBusy(true);
-    setError("");
-    try {
-      const bot = await createOne(galleryDraft(detail, { name, description, instructions, tools, voice: { tone, language }, guide: includeGuide ? guide : undefined }), [...bots]);
-      if (bot) {
-        setRecentIds(rememberTemplate(detail.id));
-        setActivity(recordTemplateRun({ templateId: detail.id, title: name, prompt, status: "ok", summary: name }));
-        prefillDraft(`bot:${bot.id}:${bot.threadId}`, prompt);
-        dispatch({ type: "select", id: bot.id });
-        onCreated?.(bot);
-        close();
-      }
     } catch (cause) {
       setError(t("gallery.error", { error: cause instanceof Error ? cause.message : String(cause) }));
     } finally {
@@ -327,7 +307,7 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
   const favorites = favoriteIds.flatMap((id) => { const entry = byId.get(id); return entry ? [entry] : []; });
   const suggested = entries ? suggestForYou(entries, recentIds) : [];
   const fallback = detail && entries ? fallbackTemplate(entries, detail.id, detail.domain) : null;
-  const run = () => { if (prompt.trim()) void tryPrompt(prompt); else void useTemplate(); };
+  const run = () => void useTemplate();
   const updated = catalogChanged(seen, pin);
 
   return <div className={page ? "flex h-full min-h-0 flex-1 flex-col" : "fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-3 sm:p-5"}>
@@ -389,15 +369,15 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
           copied={copied} onCopy={() => { void copyText(exportPreview(exportKind, detail, tools)).then((result) => setCopied(result === "copied")); }}
           onServer={(id) => { setServerId(id); setView("mcp"); }}
           onConnect={() => { dispatch({ type: "togglePlugins", open: true, surface: "apps" }); close(); }}
-          busy={busy} saved={saved} onUse={() => void useTemplate()} onTry={(prompt) => void tryPrompt(prompt)}
+          busy={busy} saved={saved} onUse={() => void useTemplate()} onTry={(prompt) => void useTemplate(prompt)}
           onSave={remember} onDuplicate={() => { setName(t("gallery.copyName", { name })); setSaved(false); }}
           onExport={downloadPackage} onImport={(file) => void importTemplate(file)}
           onHarness={() => setExporting([detail])}
           activity={activity}
           onSignal={(worksWell) => setActivity(recordTemplateSignal(detail.id, worksWell))}
           onSchedule={(schedule) => setActivity(recordTemplateSchedule(schedule, detail.id))}
-          onRerun={(text) => { setPrompt(text); void tryPrompt(text); }}
-          onArm={() => { setActivity(armSchedule(detail.id)); if (prompt.trim()) void tryPrompt(prompt); else void useTemplate(); }}
+          onRerun={(text) => { setPrompt(text); void useTemplate(text); }}
+          onArm={() => { setActivity(armSchedule(detail.id)); run(); }}
         />}
         {view === "plan" && detail && <PlanCard
           id={detail.id} title={name || detail.title} purpose={description || detail.purpose} risk={detail.risk} security={detail.security} workflow={detail.workflow}
