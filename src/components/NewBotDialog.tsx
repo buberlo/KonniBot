@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { Loader2, Plus, Trash2, X } from "lucide-react";
 import { api, BotEditorStore, useStore, type Bot, type InstanceInfo, type ModelSelection } from "@/state/store";
 import { BotCreationDraft, EMPTY_BOT_DEFAULTS } from "@/lib/bot-creation-draft";
@@ -32,7 +32,6 @@ import { Layer, useIsTopLayer } from "./Layer";
 import { LocalComputerAutoWarning } from "./LocalComputerAutoWarning";
 import { SettingRow, SettingsLinkRow } from "./SettingsPrimitives";
 import { Select } from "./Select";
-import { TemplateGallery } from "./template-gallery/TemplateGallery";
 import { TemplateTaskSuggest } from "./template-gallery/TaskSuggest";
 
 const SECTIONS = ["Identity", "Soul", "Skills", "Memory", "Routines", "Access", "Model", "Permissions", "Voice & alerts"] as const;
@@ -254,6 +253,13 @@ function WhoCanUse({ team, department, everyone, disabled, onChange }: { team: s
 function DraftSection({ active, draft, defaultsMode, owner, onClose }: { active: Section; draft: BotCreationDraft; defaultsMode: boolean;
   owner?: { value: string | null; choose(email: string): void }; onClose: () => void }) {
   const [gallery, setGallery] = useState<{ query: string; id?: string; plan?: boolean } | null>(null);
+  const [Gallery, setGalleryView] = useState<ComponentType<{ initialQuery?: string; initialId?: string; planFirst?: boolean; onClose: () => void; onCreated?: (bot: Bot) => void }> | null>(null);
+  useEffect(() => {
+    if (!gallery || Gallery) return;
+    let current = true;
+    void import("./template-gallery/TemplateGallery").then((mod) => { if (current) setGalleryView(() => mod.TemplateGallery); });
+    return () => { current = false; };
+  }, [gallery, Gallery]);
   const bot = draft.bot;
   const { state } = useStore();
   const team = useTeamPeople();
@@ -263,7 +269,7 @@ function DraftSection({ active, draft, defaultsMode, owner, onClose }: { active:
   if (active === "Identity") return <div className="space-y-4">
     {!defaultsMode && <TemplateTaskSuggest onOpen={(query, id, plan) => setGallery({ query, id, plan })} />}
     <StartingRole draft={draft} defaultsMode={defaultsMode} />
-    {gallery && <TemplateGallery initialQuery={gallery.query} initialId={gallery.id} planFirst={gallery.plan} onClose={() => setGallery(null)} onCreated={onClose} />}
+    {gallery && Gallery && <Gallery initialQuery={gallery.query} initialId={gallery.id} planFirst={gallery.plan} onClose={() => setGallery(null)} onCreated={onClose} />}
     <IdentitySection bot={bot} patch={derived.patch} activeState={derived.activeState} mascotMotion={null}
       namePlaceholder={defaultsMode ? t("newBot.randomName") : undefined} />
     <label className="block text-[13px] text-ink-secondary">{t("newBot.team")}

@@ -198,7 +198,8 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
   const bridge = window.ogb?.remoteClient?.active ? undefined : window.ogb?.cloudAccount;
   const { platform } = useDesktopCapabilities().capabilities.host;
   const [account, setAccount] = useState<CloudAccountState | null>(null);
-  const [busy, setBusy] = useState(false), [error, setError] = useState(false), [confirm, setConfirm] = useState<false | "sign-out" | "other-email">(false);
+  const [error, setError] = useState<"cloudAccount.actionFailed" | "cloudAccount.signinFailed" | null>(null);
+  const [busy, setBusy] = useState(false), [confirm, setConfirm] = useState<false | "sign-out" | "other-email">(false);
   const [addingEmail, setAddingEmail] = useState(false);
   const [homeFailed, setHomeFailed] = useState(false), [phoneFailed] = useState(false);
   const generation = useRef(0), revision = useRef(0), pending = useRef(false);
@@ -207,23 +208,24 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
     const current = ++generation.current, initial = revision.current;
     const accept = (next: CloudAccountState) => {
       if (generation.current !== current) return;
-      revision.current++; setAccount(next); setError(false);
+      revision.current++; setAccount(next); setError(null);
       if (next.status === "signed-out") setConfirm(false);
     };
     const unsubscribe = bridge?.onState(accept);
     void bridge?.state().then(next => { if (revision.current === initial) accept(next); }).catch(() => {
-      if (generation.current === current && revision.current === initial) setError(true);
+      if (generation.current === current && revision.current === initial) setError("cloudAccount.actionFailed");
     });
     return () => { generation.current++; unsubscribe?.(); };
   }, [bridge]);
-  const perform = async (action: () => Promise<CloudAccountState>) => {
+  const perform = async (action: () => Promise<CloudAccountState>, onFailure: NonNullable<typeof error> = "cloudAccount.actionFailed") => {
     if (!bridge || pending.current) return;
-    pending.current = true; setBusy(true); setError(false);
+    pending.current = true; setBusy(true); setError(null);
     const current = generation.current, started = revision.current;
     try { const next = await action(); if (generation.current === current && revision.current === started) setAccount(next); }
-    catch { if (generation.current === current && revision.current === started) setError(true); }
+    catch { if (generation.current === current && revision.current === started) setError(onFailure); }
     finally { pending.current = false; if (generation.current === current) setBusy(false); }
   };
+  const signIn = (action: () => Promise<CloudAccountState>) => perform(action, "cloudAccount.signinFailed");
   const connectHome = () => {
     if (!bridge) return;
     setHomeFailed(false);
@@ -246,7 +248,7 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
     if (account.status === "signed-out" && account.message === "restoring") return;
     const action = cloudLinkAction(account, link.current);
     link.current.arrived = false;
-    if (action === "sign-in") void perform(() => bridge.begin());
+    if (action === "sign-in") void signIn(() => bridge.begin());
     if (action === "connect") { link.current.connected = true; connectHome(); }
   }, [bridge, linkRequest, account, busy]);
   const [moveNotice] = useCloudSendNotice(bridge ? window.ogb?.cloudSendPage : undefined);
@@ -271,9 +273,9 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
   const moneyBack = moneyBackLine(offer);
   const signedOut = view.kind === "signed-out" || view.kind === "removed";
   const startLabel = t(offerTrialDays(offer) !== null ? "cloudIntro.start" : "cloudAccount.upgrade");
-  const errorLine = error && <p role="alert" className="px-4 text-[12px] leading-4 text-danger">{t("cloudAccount.actionFailed")}</p>;
+  const errorLine = error && <p role="alert" className="px-4 text-[12px] leading-4 text-danger">{t(error)}</p>;
   // Clear and sign in again: the saved sign-in goes, then the sign-in starts as Sign in's does.
-  const resetSaved = bridge.resetSaved && account?.reset ? () => void perform(async () => {
+  const resetSaved = bridge.resetSaved && account?.reset ? () => void signIn(async () => {
     const next = await bridge.resetSaved!();
     if (next.status !== "signed-out") return next;
     if (onSignIn) { onSignIn(); return next; }
@@ -291,16 +293,16 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
         <SettingsRows icons>
           {(!account || view.kind === "unknown") && <SettingRow title={t("cloudAccount.loading")} leading={avatar ?? blank}>{!account && <button type="button" disabled={busy} className="ui-button" onClick={() => void perform(() => bridge.state())}>{t("organization.refresh")}</button>}</SettingRow>}
           {signedOut && <SettingRow title={t("settings.account.signInTitle", { app: productName() })} subtitle={t("settings.account.signInBody")} message={message && <p role="status">{message}</p>} leading={avatar ?? blank}>
-            <button type="button" disabled={busy} className="ui-button ui-button-primary" data-account-sign-in="" onClick={() => onSignIn ? onSignIn() : void perform(() => bridge.begin())}>{t("settings.account.signIn")}</button>
+            <button type="button" disabled={busy} className="ui-button ui-button-primary" data-account-sign-in="" onClick={() => onSignIn ? onSignIn() : void signIn(() => bridge.begin())}>{t("settings.account.signIn")}</button>
           </SettingRow>}
           {account?.status === "connecting" && <SettingRow title={t("cloudAccount.browser")} leading={avatar ?? blank} subtitle={enrollment ? `${t("cloudAccount.codeCheck")} ${t("cloudAccount.codeUntil", { time: time(enrollment.expiresAt) })}` : undefined}
             message={enrollment && <code data-cloud-code dir="ltr" className="select-all text-[20px] font-medium leading-7 tracking-[0.08em] text-ink">{enrollment.userCode}</code>}>
-            <button type="button" disabled={busy} className="ui-button" onClick={() => void perform(() => bridge.reopen())}>{t("organization.reopen")}</button>
+            <button type="button" disabled={busy} className="ui-button" onClick={() => void signIn(() => bridge.reopen())}>{t("organization.reopen")}</button>
             <button type="button" disabled={busy} className="settings-quiet cursor-pointer" onClick={() => void perform(() => bridge.cancel())}>{t("organization.cancel")}</button>
           </SettingRow>}
           {signed && <SettingRow title={account.account?.email ?? t("settings.account.signedIn")} leading={avatar ?? blank} subtitle={message ? <p role="status">{message}</p> : t("settings.account.signedIn")}>
             {resetSaved ? resetButton() : view.kind === "reauth"
-              ? <button type="button" disabled={busy} className="ui-button" onClick={() => void perform(() => bridge.signInAgain())}>{t("cloudAccount.signInAgain")}</button>
+              ? <button type="button" disabled={busy} className="ui-button" onClick={() => void signIn(() => bridge.signInAgain())}>{t("cloudAccount.signInAgain")}</button>
               : advanced && <button type="button" disabled={busy} className="settings-quiet cursor-pointer" onClick={() => void perform(() => bridge.refresh())}>{t("organization.refresh")}</button>}
           </SettingRow>}
           {signed && <div data-settings-block="sign-out" className="contents"><SettingRow title={t("settings.account.signOut", { app: productName() })} leading={blank}>
@@ -323,7 +325,7 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
   const primary = resetSaved ? resetButton() : signedOut || (view.kind === "free" && buyOfferAllowed(view))
     ? onAddCloud && buyOfferAllowed(view) && <button type="button" disabled={busy} className="ui-button ui-button-primary" data-plan-add="" onClick={onAddCloud}>{startLabel}</button>
     : view.kind === "reauth"
-      ? <button type="button" disabled={busy} className="ui-button ui-button-primary" onClick={() => void perform(() => bridge.signInAgain())}>{t("cloudAccount.signInAgain")}</button>
+      ? <button type="button" disabled={busy} className="ui-button ui-button-primary" onClick={() => void signIn(() => bridge.signInAgain())}>{t("cloudAccount.signInAgain")}</button>
       : cancelled && renewal ? <KeepPlanButton actions={renewal} onChanged={() => void perform(() => bridge.state())} />
       : signed && <button type="button" disabled={busy} className="ui-button ui-button-primary" data-plan-manage="" onClick={() => void perform(() => bridge.openDashboard())}>{view.kind === "free" ? t("cloudAccount.dashboard") : dashboardLabel(account, view)}</button>;
   const title = !account || view.kind === "unknown" ? t("cloudAccount.loading")
@@ -338,7 +340,7 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
       message: signed && (account.staging || (account.status === "connected" && trialLines(account.trial, account.credit)))
         ? <>{account.staging && <StagingMark className="mb-1" />}{account.status === "connected" ? trialLines(account.trial, account.credit) : null}</> : undefined,
       links: <>
-        {signedOut && <SettingsLinkRow title={t("settings.plan.haveOne")} onClick={() => onSignIn ? onSignIn() : void perform(() => bridge.begin())} />}
+        {signedOut && <SettingsLinkRow title={t("settings.plan.haveOne")} onClick={() => onSignIn ? onSignIn() : void signIn(() => bridge.begin())} />}
         {machine && (onTeamPlan
           ? cloudHomeCard({ machine, busy, failed: homeFailed, onConnect: () => { if (team) openTeam(team.id); }, team: { name: team?.name ?? null } })
           : cloudHomeCard({ machine, busy, failed: homeFailed, onConnect: connectHome, trial: Boolean(account?.trial), waking: account?.waking === true, moving }))}

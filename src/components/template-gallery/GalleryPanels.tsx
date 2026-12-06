@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { cn } from "@/lib/cn";
@@ -8,7 +8,7 @@ import { preloadConnectedApps } from "@/lib/connected-apps";
 import { Select } from "../Select";
 import { inputCls } from "../bot-settings/field";
 import { GALLERY_LANGUAGES, GALLERY_TONES, galleryDiff, galleryFieldChanges, galleryPreview, type GalleryLanguage, type GalleryTone } from "../../../shared/template-gallery-edit.ts";
-import { connectionMatch, exampleCards, setupItems } from "../../../shared/template-gallery-show.ts";
+import { connectionMatch, exampleCards, matchesSetupTool, setupItems } from "../../../shared/template-gallery-show.ts";
 import { GALLERY_GOALS, type GalleryGoal } from "../../../shared/template-gallery-rank.ts";
 import type { GalleryDetail, GalleryDomain, GalleryExample, GalleryTool, McpServerRecord } from "../../../shared/template-gallery.ts";
 
@@ -86,18 +86,19 @@ export function SetupList(props: { detail: GalleryDetail; domain?: GalleryDomain
     }).catch(() => { if (live) setConnected([]); });
     return () => { live = false; };
   }, []);
+  if (!items.length) return null;
   return <section data-gallery-setup="">
     <h4 className="text-[15px] font-semibold text-ink">{t("gallery.setupTitle")}</h4>
     <p className="mt-1 text-[12px] text-ink-tertiary">{t("gallery.toolsNote")}</p>
     <ul className="mt-2 space-y-2">
       {items.map((item) => {
-        const on = props.tools.some((tool) => tool.name === item.name || tool.catalogId === item.catalogId);
+        const on = props.tools.some((tool) => matchesSetupTool(tool, item));
         const linked = connectionMatch(item.catalogId ?? item.name, connected);
         return <li key={item.key} className="rounded-lg border border-hairline/40 px-3 py-2">
           <div className="flex items-start justify-between gap-2">
             <label className="flex items-start gap-2 text-[13px] text-ink">
               <input type="checkbox" className="mt-0.5" checked={on} onChange={() => {
-                if (on) props.setTools(props.tools.filter((tool) => tool.name !== item.name && tool.catalogId !== item.catalogId));
+                if (on) props.setTools(props.tools.filter((tool) => !matchesSetupTool(tool, item)));
                 else props.setTools([...props.tools, { name: item.name, install: item.url ?? "", versionNotes: item.access, why: item.why, ...(item.catalogId ? { catalogId: item.catalogId } : {}) }]);
               }} />
               <span><span className="font-medium">{item.name}</span> <span className="text-ink-tertiary">{item.recommended ? t("gallery.setupRecommended") : t("gallery.setupAlternative")}</span></span>
@@ -124,6 +125,7 @@ export function TemplateEditor(props: {
   busy: boolean; onUse: () => void;
   onSave: () => void; saved: boolean; onDuplicate: () => void; onExport: () => void; onImport: (file: File) => void;
 }) {
+  const instructionsId = useId();
   const [advanced, setAdvanced] = useState(false);
   const preview = galleryPreview({ name: props.name, goal: props.goal, tools: props.tools, tone: props.tone, language: props.language });
   const changes = galleryFieldChanges(props.original, { name: props.name, goal: props.goal, instructions: props.instructions, tools: props.tools });
@@ -134,10 +136,10 @@ export function TemplateEditor(props: {
     <h4 className="text-[15px] font-semibold text-ink">{t("gallery.preview")}</h4>
     <p className="text-[13px] leading-relaxed text-ink-secondary">{t("gallery.previewBody", { name: preview.name, goal: preview.goal || t("gallery.askPlaceholder"), tools: preview.tools.join(", ") || t("gallery.emptyTools"), tone: toneLabel, language: languageLabel })}</p>
     <label className="block text-[13px] text-ink-secondary">{t("gallery.editName")}
-      <input className={cn(inputCls, "mt-1.5")} value={props.name} onChange={(event) => props.setName(event.target.value)} />
+      <input dir="auto" className={cn(inputCls, "mt-1.5")} value={props.name} onChange={(event) => props.setName(event.target.value)} />
     </label>
     <label className="block text-[13px] text-ink-secondary">{t("gallery.editDescription")}
-      <textarea className={cn(inputCls, "mt-1.5 min-h-20")} value={props.goal} onChange={(event) => props.setGoal(event.target.value)} />
+      <textarea dir="auto" className={cn(inputCls, "mt-1.5 min-h-20")} value={props.goal} onChange={(event) => props.setGoal(event.target.value)} />
     </label>
     <div className="flex flex-wrap gap-2">
       <label className="text-[13px] text-ink-secondary">{t("gallery.tone")}
@@ -152,12 +154,12 @@ export function TemplateEditor(props: {
       </label>
     </div>
     <label className="block text-[13px] text-ink-secondary">{t("gallery.editPrompt")}
-      <textarea className={cn(inputCls, "mt-1.5 min-h-16")} value={props.examplePrompt} onChange={(event) => props.setExamplePrompt(event.target.value)} />
+      <textarea dir="auto" className={cn(inputCls, "mt-1.5 min-h-16")} value={props.examplePrompt} onChange={(event) => props.setExamplePrompt(event.target.value)} />
     </label>
-    <button type="button" className="text-[13px] text-accent-text hover:underline" aria-expanded={advanced} onClick={() => setAdvanced((value) => !value)}>{t("gallery.advanced")}</button>
-    {advanced && <label className="block text-[13px] text-ink-secondary">{t("gallery.editInstructions")}
-      <textarea className={cn(inputCls, "mt-1.5 min-h-40 font-mono text-[13px]")} value={props.instructions} onChange={(event) => props.setInstructions(event.target.value)} />
-    </label>}
+    <button type="button" className="text-[13px] text-accent-text hover:underline" aria-expanded={advanced} aria-controls={instructionsId} onClick={() => setAdvanced((value) => !value)}>{t("gallery.advanced")}</button>
+    <div id={instructionsId} hidden={!advanced}><label className="block text-[13px] text-ink-secondary">{t("gallery.editInstructions")}
+      <textarea dir="auto" className={cn(inputCls, "mt-1.5 min-h-40 font-mono text-[13px]")} value={props.instructions} onChange={(event) => props.setInstructions(event.target.value)} />
+    </label></div>
     <div>
       <h5 className="text-[13px] font-medium text-ink">{t("gallery.diff")}</h5>
       {changes.length === 0 && diff.length === 0 ? <p className="mt-1 text-[12px] text-ink-tertiary">{t("gallery.diffNone")}</p> : <ul className="mt-1 space-y-1">
@@ -169,7 +171,7 @@ export function TemplateEditor(props: {
       <button type="button" className="ui-button" onClick={props.onSave}>{props.saved ? t("gallery.saved") : t("gallery.saveMine")}</button>
       <button type="button" className="ui-button" onClick={props.onDuplicate}>{t("gallery.duplicate")}</button>
       <button type="button" className="ui-button" onClick={props.onExport}>{t("gallery.exportPackage")}</button>
-      <label className="ui-button cursor-pointer">{t("gallery.importPackage")}
+      <label className="ui-button cursor-pointer focus-within:outline-2 focus-within:outline-focus">{t("gallery.importPackage")}
         <input type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) props.onImport(file); event.target.value = ""; }} />
       </label>
     </div>

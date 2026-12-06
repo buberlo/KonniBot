@@ -590,3 +590,17 @@ it("a Team plan has no Cloud of its own: the team's Cloud under its name, Open {
   push({ ...onTeam({ status: "ready", origin: "https://omb-t-2.fly.dev" }), entitlement: { plan: "pro", tier: "pro", status: "active", expiresAt: 1_900_000_000_000, version: 3 } });
   all(render().html, ["Setting up the Cloud"]); none(render().html, ["data-cloud-phone"]);
 });
+
+it("explains a failed sign-in and clears the alert when sign-in is retried", async () => {
+  await ready();
+  vi.mocked(bridge.begin).mockRejectedValueOnce(new Error("native details"));
+  click("Sign in");
+  await flush();
+  expect(render().html).toContain("Cloud sign-in ended or could not be completed.");
+  expect(render().html).not.toContain("native details");
+
+  click("Sign in");
+  await flush();
+  expect(render().html).not.toContain("Cloud sign-in ended or could not be completed.");
+  expect(render().html).toContain("Finish email-code sign-in");
+});

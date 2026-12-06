@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { boostedTemplateIds, looksLikeTask, rankMatches, rankTemplates, templateNeedsSetup, templateTraits } from "../../shared/template-gallery-rank.ts";
 import { fallbackTemplate, packChecklist, planSteps, splitExamplePrompt, suggestForYou, templateBadges, withExamplePrompt } from "../../shared/template-gallery-plan.ts";
 import { galleryDiff, galleryPreview, withVoice } from "../../shared/template-gallery-edit.ts";
-import { catalogChanged, exampleCards, freshTemplateIds, setupItems } from "../../shared/template-gallery-show.ts";
+import { catalogChanged, exampleCards, freshTemplateIds, matchesSetupTool, setupItems } from "../../shared/template-gallery-show.ts";
 import { composeSoul, templatePackage } from "../../shared/template-gallery-package.ts";
 import { galleryDetailSchema, galleryIndexSchema, galleryManifestSchema } from "../../shared/template-gallery.ts";
 import pin from "../../template-gallery/pin.json";
@@ -39,6 +39,26 @@ describe("template gallery data", () => {
     expect(detail.examples[0]?.label).toContain("Example data");
     const sourced = galleryDetailSchema.parse(read("public/template-gallery/templates/course-creation-workflow.json"));
     expect(sourced.examples.some((example) => example.sourceUrl?.startsWith("https://"))).toBe(true);
+  });
+});
+
+describe("catalog ranking", () => {
+  const index = galleryIndexSchema.parse(read("public/template-gallery/index.json")).templates;
+  const useCases = read("public/template-gallery/use-cases.json");
+  const top = (text: string) => rankTemplates(index, { text, boostedIds: boostedTemplateIds(useCases, text), limit: 1 })[0]?.id;
+
+  it("puts the closest template first for a fixed set of jobs", () => {
+    expect(top("write a newsletter")).toBe("newsletter-workflow");
+    expect(top("draft an invoice")).toBe("invoicing-workflow");
+    expect(top("restore a backup")).toBe("proxmox-vzdump-backup-restore-test-v1");
+    expect(top("csat support quality")).toBe("qos-csat-workflow");
+    expect(top("property listing")).toBe("property-listings-workflow");
+  });
+
+  it("ranks general jobs ahead of narrow workflows that mention the same task", () => {
+    expect(top("Rechnung schreiben")).toBe("invoicing-workflow");
+    expect(top("Schreib mir eine Rechnung")).toBe("invoicing-workflow");
+    expect(top("review a pull request")).toBe("code-review-workflow");
   });
 });
 
@@ -151,6 +171,12 @@ describe("template examples and setup", () => {
     );
     expect(items.map((item) => [item.name, item.recommended])).toEqual([["git", true], ["GitHub", true], ["GitLab", false]]);
     expect(JSON.stringify(items)).not.toContain("connected");
+  });
+
+  it("keeps selected tools distinct when they lack catalog IDs", () => {
+    expect(matchesSetupTool({ name: "git" }, { name: "Python" })).toBe(false);
+    expect(matchesSetupTool({ name: "git" }, { name: "git" })).toBe(true);
+    expect(matchesSetupTool({ name: "GitHub MCP", catalogId: "github" }, { name: "GitHub", catalogId: "github" })).toBe(true);
   });
 
   it("marks a template new only after a catalog has been seen", () => {

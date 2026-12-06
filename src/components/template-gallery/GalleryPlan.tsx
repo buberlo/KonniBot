@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { cn } from "@/lib/cn";
 import { hasActiveConnection } from "@/lib/connector-status";
 import { preloadConnectedApps } from "@/lib/connected-apps";
 import { needsConnection } from "../../../shared/template-gallery-rank.ts";
+import { estimateRun } from "../../../shared/template-effort.ts";
 import { planSteps, riskSentence, templateBadges, type BadgeDifficulty, type BadgeSetup } from "../../../shared/template-gallery-plan.ts";
 import { connectionMatch } from "../../../shared/template-gallery-show.ts";
 import type { GalleryIndexEntry, GalleryRisk } from "../../../shared/template-gallery.ts";
@@ -14,6 +15,8 @@ import { inputCls } from "../bot-settings/field";
 export const RISK_KEY: Record<GalleryRisk, LocaleKey> = {
   low: "gallery.risk.low", medium: "gallery.risk.medium", high: "gallery.risk.high",
 };
+
+const COST_KEY = { none: "gallery.cost.none", low: "gallery.cost.low", metered: "gallery.cost.metered" } as const satisfies Record<string, LocaleKey>;
 
 const DIFFICULTY_KEY: Record<BadgeDifficulty, LocaleKey> = {
   easy: "gallery.badgeEasy", care: "gallery.badgeCare", careful: "gallery.badgeCareful",
@@ -49,6 +52,11 @@ export function BadgePills({ entry, popular, recommended }: { entry: Pick<Galler
   return <span data-gallery-badges="" className="text-[11px] text-ink-tertiary">{bits.join(" · ")}</span>;
 }
 
+export function RunEstimate({ risk, toolCount, workflow }: Parameters<typeof estimateRun>[0]) {
+  const effort = estimateRun({ risk, toolCount, workflow });
+  return <p className="mt-1 text-[12px] text-ink-secondary" data-gallery-effort="">{t("gallery.effort", { minutes: effort.minutes, cost: t(COST_KEY[effort.cost]) })}</p>;
+}
+
 export function PlanCard(props: {
   id: string;
   title: string;
@@ -67,15 +75,17 @@ export function PlanCard(props: {
   onConnect: () => void;
   onExport?: () => void;
 }) {
+  const titleId = useId();
   const connected = useConnectedKeys();
   const steps = planSteps(props.workflow);
   const missing = props.tools.some((tool) => needsConnection(tool.name) && !connectionMatch(tool.catalogId ?? tool.name, connected));
-  return <section data-gallery-plan={props.id} className="space-y-4">
+  return <section aria-labelledby={titleId} data-gallery-plan={props.id} className="space-y-4">
     <div className="flex items-center gap-3">
       <KonniHead id={props.id} size={56} label={props.title} />
       <div className="min-w-0">
-        <h3 className="text-[20px] font-semibold tracking-[-0.01em] text-ink">{props.title}</h3>
+        <h3 id={titleId} className="text-[20px] font-semibold tracking-[-0.01em] text-ink">{props.title}</h3>
         <p className="mt-1 text-[13px] text-ink-secondary">{props.purpose}</p>
+        <RunEstimate risk={props.risk} toolCount={props.tools.length} workflow={props.workflow} />
       </div>
     </div>
     {steps.length > 0 && <div>
@@ -99,7 +109,7 @@ export function PlanCard(props: {
     </ul>
     <p className="text-[13px] text-ink-secondary"><span className={cn("mr-2 rounded-full border px-2 py-0.5 text-[12px]", riskClass(props.risk))}>{t(RISK_KEY[props.risk])}</span>{t("gallery.planRisk")}: {riskSentence(props.security) || t(RISK_KEY[props.risk])}</p>
     <label className="block text-[13px] text-ink-secondary">{t("gallery.planPrompt")}
-      <textarea className={cn(inputCls, "mt-1.5 min-h-20")} value={props.prompt} onChange={(event) => props.setPrompt(event.target.value)} />
+      <textarea dir="auto" className={cn(inputCls, "mt-1.5 min-h-20")} value={props.prompt} onChange={(event) => props.setPrompt(event.target.value)} />
     </label>
     <div className="flex flex-wrap gap-2">
       {props.onExport && <button type="button" data-gallery-export="" className={props.exportOnly ? "ui-button ui-button-primary" : "ui-button"} onClick={props.onExport}>{t("provider.export")}</button>}

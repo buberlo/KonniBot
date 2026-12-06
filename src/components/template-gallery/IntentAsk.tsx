@@ -6,13 +6,18 @@ import { KonniHead } from "../KonniHead";
 import { inputCls } from "../bot-settings/field";
 
 /** The job box: a plain sentence, then the three closest templates and why each one fits. */
-export function IntentAsk({ onUse, onOpen, autoFocus = false, inputId = "gallery-ask" }: { onUse: (id: string) => void; onOpen: (id: string) => void; autoFocus?: boolean; inputId?: string }) {
-  const [query, setQuery] = useState("");
+export function IntentAsk({ onUse, onOpen, autoFocus = false, inputId = "gallery-ask", initialQuery = "" }: { onUse: (id: string) => void; onOpen: (id: string) => void; autoFocus?: boolean; inputId?: string; initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
+  const [deferred, setDeferred] = useState(initialQuery);
   const [rows, setRows] = useState<Array<{ id: string; title: string; why: string }>>([]);
   const [active, setActive] = useState(0);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    const text = query.trim();
+    const timer = window.setTimeout(() => setDeferred(query), 120);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+  useEffect(() => {
+    const text = deferred.trim();
     if (text.length < 2) return;
     let live = true;
     void Promise.all([loadGalleryIndex(), loadGalleryUseCases()]).then(([entries, cases]) => {
@@ -22,11 +27,11 @@ export function IntentAsk({ onUse, onOpen, autoFocus = false, inputId = "gallery
       setRows(rankMatches(entries, { text, boostedIds: boostedTemplateIds(cases, text), limit: 3 }).map((row) => ({ id: row.entry.id, title: row.entry.title, why: row.why })));
     }).catch(() => { if (live) { setFailed(true); setRows([]); } });
     return () => { live = false; };
-  }, [query]);
-  const shown = query.trim().length < 2 ? [] : rows;
+  }, [deferred]);
+  const shown = deferred.trim().length < 2 ? [] : rows;
   return <div data-gallery-ask="">
     <label className="block text-[17px] font-semibold tracking-[-0.01em] text-ink" htmlFor={inputId}>{t("gallery.ask")}
-      <input id={inputId} autoFocus={autoFocus} role="combobox" aria-expanded={shown.length > 0} aria-controls={`${inputId}-list`} aria-activedescendant={shown[active] ? `${inputId}-${shown[active].id}` : undefined} className={`${inputCls} mt-2`} value={query} placeholder={t("gallery.askPlaceholder")} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => {
+      <input id={inputId} autoFocus={autoFocus} role="combobox" aria-autocomplete="list" aria-expanded={shown.length > 0} aria-controls={`${inputId}-list`} aria-activedescendant={shown[active] ? `${inputId}-${shown[active].id}` : undefined} className={`${inputCls} mt-2`} value={query} placeholder={t("gallery.askPlaceholder")} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => {
         if (event.key === "ArrowDown" && shown.length) { event.preventDefault(); setActive((index) => Math.min(shown.length - 1, index + 1)); }
         if (event.key === "ArrowUp" && shown.length) { event.preventDefault(); setActive((index) => Math.max(0, index - 1)); }
         if (event.key === "Enter" && shown[active]) { event.preventDefault(); onUse(shown[active].id); }
