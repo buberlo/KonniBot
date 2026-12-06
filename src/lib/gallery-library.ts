@@ -1,11 +1,14 @@
 import { parsePackageDocument, type PackageDocument } from "../../shared/package-format.ts";
 import type { GalleryLanguage, GalleryTone } from "../../shared/template-gallery-edit.ts";
+import { splitExamplePrompt } from "../../shared/template-gallery-plan.ts";
 import type { SeenCatalog } from "../../shared/template-gallery-show.ts";
 
 const MINE = "konnibot.gallery.mine";
 const SEEN = "konnibot.gallery.seen";
 const START = "konnibot.gallery.start";
 const CHIP = "konnibot.gallery.chip";
+const RECENT = "konnibot.gallery.recent";
+const FAVORITES = "konnibot.gallery.favorites";
 
 export interface SavedTemplate {
   id: string;
@@ -18,6 +21,7 @@ export interface SavedTemplate {
   toolNames: string[];
   tone: GalleryTone;
   language: GalleryLanguage;
+  examplePrompt?: string;
   savedAt: string;
 }
 
@@ -62,6 +66,7 @@ export function savedFromPackage(value: unknown): SavedTemplate | null {
   try { document = parsePackageDocument(value); } catch { return null; }
   const preset = document.package.presets?.[0];
   if (!preset) return null;
+  const split = splitExamplePrompt(preset.bot.soul || "");
   return {
     id: newSavedId(),
     sourceId: preset.key,
@@ -69,12 +74,45 @@ export function savedFromPackage(value: unknown): SavedTemplate | null {
     title: preset.bot.title || preset.name,
     name: preset.bot.name || preset.name,
     description: preset.bot.description || preset.description || "",
-    instructions: preset.bot.soul || "",
+    instructions: split.instructions,
     toolNames: document.package.requirements.capabilities ?? [],
     tone: "plain",
     language: "follow",
+    ...(split.examplePrompt ? { examplePrompt: split.examplePrompt } : {}),
     savedAt: new Date().toISOString(),
   };
+}
+
+function readIds(key: string): string[] {
+  const raw = read(key);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function loadRecentIds(): string[] {
+  return readIds(RECENT).slice(0, 8);
+}
+
+export function rememberTemplate(id: string): string[] {
+  const next = [id, ...loadRecentIds().filter((item) => item !== id)].slice(0, 8);
+  write(RECENT, JSON.stringify(next));
+  return next;
+}
+
+export function loadFavoriteIds(): string[] {
+  return readIds(FAVORITES).slice(0, 40);
+}
+
+export function toggleFavorite(id: string): string[] {
+  const current = loadFavoriteIds();
+  const next = current.includes(id) ? current.filter((item) => item !== id) : [id, ...current].slice(0, 40);
+  write(FAVORITES, JSON.stringify(next));
+  return next;
 }
 
 export function loadSeenCatalog(): SeenCatalog | null {

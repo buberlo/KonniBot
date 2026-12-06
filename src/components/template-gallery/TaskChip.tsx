@@ -1,30 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { chipDismissed, dismissChip } from "@/lib/gallery-library";
-import { announceNewBot } from "@/lib/new-bot";
-import { useShowThreads } from "@/lib/thread-preferences";
-import { createGalleryBot, galleryDraft } from "@/lib/template-gallery-create";
-import { loadGalleryDetail, loadGalleryIndex, loadGalleryUseCases } from "@/lib/template-gallery-client";
-import { instructionsFor } from "../../../shared/template-gallery-package.ts";
+import { loadGalleryIndex, loadGalleryUseCases } from "@/lib/template-gallery-client";
 import { boostedTemplateIds, taskMatch } from "../../../shared/template-gallery-rank.ts";
 import type { Bot } from "@/state/store";
-import { sameItems, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 
 /** A quiet line when the latest message is a job a template already covers. */
 export function GalleryTaskChip({ bot, text, busy }: { bot: Bot; text: string; busy: boolean }) {
   const [match, setMatch] = useState<{ id: string; title: string; why: string } | null>(null);
   const [hidden, setHidden] = useState(false);
-  const dispatch = useStoreDispatch();
-  const bots = useStoreSelector((state) => state.bots, sameItems);
-  const showThreads = useShowThreads();
+  const [Plan, setPlan] = useState<ComponentType<{ onClose: () => void; initialId?: string; planFirst?: boolean }> | null>(null);
   const key = `${bot.id}:${text.trim()}`;
-  const useNow = async (id: string) => {
-    const detail = await loadGalleryDetail(id);
-    const created = await createGalleryBot(galleryDraft(detail, { name: detail.title, description: detail.purpose, instructions: instructionsFor(detail), tools: detail.tools }), bots);
-    announceNewBot(dispatch, created.bot, created.warnings, { showThreads, source: "preset", paused: created.paused });
-    dispatch({ type: "select", id: created.bot.id });
-  };
   useEffect(() => {
     if (busy || text.trim().length < 12 || chipDismissed(key)) return;
     let live = true;
@@ -40,8 +27,9 @@ export function GalleryTaskChip({ bot, text, busy }: { bot: Bot; text: string; b
     <div className="min-w-0 flex-1">
       <p className="text-[13px] text-ink">{t("gallery.chip")}: {match.title}</p>
       <p className="mt-0.5 text-[12px] text-ink-tertiary">{match.why}</p>
-      <button type="button" className="mt-1 text-[13px] text-accent-text hover:underline" onClick={() => void useNow(match.id)}>{t("gallery.useNow")}</button>
+      <button type="button" className="mt-1 text-[13px] text-accent-text hover:underline" onClick={() => { void import("./TemplateGallery").then((mod) => setPlan(() => mod.TemplateGallery)); }}>{t("gallery.startWith")}</button>
     </div>
     <button type="button" aria-label={t("gallery.chipDismiss")} className="rounded p-1 text-ink-tertiary hover:bg-ink/[0.06] hover:text-ink" onClick={() => { dismissChip(key); setHidden(true); }}><X size={14} /></button>
+    {Plan && <Plan initialId={match.id} planFirst onClose={() => setPlan(null)} />}
   </div>;
 }

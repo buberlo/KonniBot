@@ -253,7 +253,7 @@ function WhoCanUse({ team, department, everyone, disabled, onChange }: { team: s
 
 function DraftSection({ active, draft, defaultsMode, owner, onClose }: { active: Section; draft: BotCreationDraft; defaultsMode: boolean;
   owner?: { value: string | null; choose(email: string): void }; onClose: () => void }) {
-  const [gallery, setGallery] = useState<{ query: string; id?: string } | null>(null);
+  const [gallery, setGallery] = useState<{ query: string; id?: string; plan?: boolean } | null>(null);
   const bot = draft.bot;
   const { state } = useStore();
   const team = useTeamPeople();
@@ -261,9 +261,9 @@ function DraftSection({ active, draft, defaultsMode, owner, onClose }: { active:
   const initialOrgSoulRef = useRef<string>(bot.soul ?? "");
   const inheritedSoulRef = useRef<string | null>(bot.soul?.trim() ? (bot.soul ?? "") : null);
   if (active === "Identity") return <div className="space-y-4">
-    {!defaultsMode && <TemplateTaskSuggest onOpen={(query, id) => setGallery({ query, id })} onDone={onClose} />}
+    {!defaultsMode && <TemplateTaskSuggest onOpen={(query, id, plan) => setGallery({ query, id, plan })} />}
     <StartingRole draft={draft} defaultsMode={defaultsMode} />
-    {gallery && <TemplateGallery initialQuery={gallery.query} initialId={gallery.id} onClose={() => setGallery(null)} onCreated={onClose} />}
+    {gallery && <TemplateGallery initialQuery={gallery.query} initialId={gallery.id} planFirst={gallery.plan} onClose={() => setGallery(null)} onCreated={onClose} />}
     <IdentitySection bot={bot} patch={derived.patch} activeState={derived.activeState} mascotMotion={null}
       namePlaceholder={defaultsMode ? t("newBot.randomName") : undefined} />
     <label className="block text-[13px] text-ink-secondary">{t("newBot.team")}

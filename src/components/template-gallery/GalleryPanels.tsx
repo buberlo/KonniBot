@@ -29,16 +29,17 @@ export function GoalBar({ goal, onGoal }: { goal: GalleryGoal | ""; onGoal: (goa
   </div>;
 }
 
-export function TraitFilters({ noAccount, offline, freeOnly, onNoAccount, onOffline, onFree }: { noAccount: boolean; offline: boolean; freeOnly: boolean; onNoAccount: (value: boolean) => void; onOffline: (value: boolean) => void; onFree: (value: boolean) => void }) {
+export function TraitFilters({ noAccount, offline, freeOnly, noSetup, onNoAccount, onOffline, onFree, onNoSetup }: { noAccount: boolean; offline: boolean; freeOnly: boolean; noSetup: boolean; onNoAccount: (value: boolean) => void; onOffline: (value: boolean) => void; onFree: (value: boolean) => void; onNoSetup: (value: boolean) => void }) {
   const box = (checked: boolean, label: string, onChange: (value: boolean) => void) => <label className="flex items-center gap-2 text-[13px] text-ink"><input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />{label}</label>;
   return <div className="flex flex-wrap gap-4" role="group" aria-label={t("gallery.filters")}>
     {box(noAccount, t("gallery.filter.noAccount"), onNoAccount)}
     {box(offline, t("gallery.filter.offline"), onOffline)}
     {box(freeOnly, t("gallery.filter.free"), onFree)}
+    {box(noSetup, t("gallery.filter.noSetup"), onNoSetup)}
   </div>;
 }
 
-const ROW = 112;
+const ROW = 168;
 
 export function WindowedCards({ items, render }: { items: readonly { id: string }[]; render: (item: { id: string }, index: number) => ReactNode }) {
   const [scroll, setScroll] = useState(0);
@@ -119,6 +120,7 @@ export function TemplateEditor(props: {
   tools: string[];
   tone: GalleryTone; setTone: (value: GalleryTone) => void;
   language: GalleryLanguage; setLanguage: (value: GalleryLanguage) => void;
+  examplePrompt: string; setExamplePrompt: (value: string) => void;
   busy: boolean; onUse: () => void;
   onSave: () => void; saved: boolean; onDuplicate: () => void; onExport: () => void; onImport: (file: File) => void;
 }) {
@@ -149,6 +151,9 @@ export function TemplateEditor(props: {
         </Select>
       </label>
     </div>
+    <label className="block text-[13px] text-ink-secondary">{t("gallery.editPrompt")}
+      <textarea className={cn(inputCls, "mt-1.5 min-h-16")} value={props.examplePrompt} onChange={(event) => props.setExamplePrompt(event.target.value)} />
+    </label>
     <button type="button" className="text-[13px] text-accent-text hover:underline" aria-expanded={advanced} onClick={() => setAdvanced((value) => !value)}>{t("gallery.advanced")}</button>
     {advanced && <label className="block text-[13px] text-ink-secondary">{t("gallery.editInstructions")}
       <textarea className={cn(inputCls, "mt-1.5 min-h-40 font-mono text-[13px]")} value={props.instructions} onChange={(event) => props.setInstructions(event.target.value)} />

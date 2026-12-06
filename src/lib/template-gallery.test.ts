@@ -2,7 +2,8 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { boostedTemplateIds, looksLikeTask, rankMatches, rankTemplates, templateTraits } from "../../shared/template-gallery-rank.ts";
+import { boostedTemplateIds, looksLikeTask, rankMatches, rankTemplates, templateNeedsSetup, templateTraits } from "../../shared/template-gallery-rank.ts";
+import { fallbackTemplate, packChecklist, planSteps, splitExamplePrompt, suggestForYou, templateBadges, withExamplePrompt } from "../../shared/template-gallery-plan.ts";
 import { galleryDiff, galleryPreview, withVoice } from "../../shared/template-gallery-edit.ts";
 import { catalogChanged, exampleCards, freshTemplateIds, setupItems } from "../../shared/template-gallery-show.ts";
 import { composeSoul, templatePackage } from "../../shared/template-gallery-package.ts";
@@ -71,6 +72,20 @@ describe("template ranking", () => {
     expect(templateTraits({ toolNames: ["git"] }).noAccount).toBe(true);
     expect(templateTraits({ toolNames: ["github"] }).noAccount).toBe(false);
     expect(templateTraits({ toolNames: ["git"] }).offline).toBe(true);
+  });
+
+  it("ranks an example prompt and a near miss in the title", () => {
+    const withLead = entries.map((entry) => entry.id === "review" ? { ...entry, exampleLead: "Fix the retry loop" } : entry);
+    expect(rankTemplates(withLead, { text: "retry loop", limit: 5 })[0]?.id).toBe("review");
+    expect(rankTemplates(entries, { text: "newslettr", limit: 5 })[0]?.id).toBe("newsletter");
+  });
+
+  it("filters to templates that need no setup, one tool, or one pack", () => {
+    expect(templateNeedsSetup({ toolNames: ["git"] })).toBe(false);
+    expect(templateNeedsSetup({ toolNames: ["GitHub Official MCP"] })).toBe(true);
+    expect(rankTemplates(entries, { noSetup: true }).map((entry) => entry.id)).toEqual(["newsletter"]);
+    expect(rankTemplates(entries, { tool: "github" }).map((entry) => entry.id)).toEqual(["review"]);
+    expect(rankTemplates(entries, { packIds: new Set(["newsletter"]) }).map((entry) => entry.id)).toEqual(["newsletter"]);
   });
 
   it("boosts templates a matching job already names", () => {
@@ -142,5 +157,32 @@ describe("template examples and setup", () => {
     expect(freshTemplateIds([{ id: "a", version: "1.1.0" }], null).size).toBe(0);
     expect([...freshTemplateIds([{ id: "a", version: "1.1.0" }, { id: "b", version: "1.0.0" }], { pin: "old", versions: { a: "1.0.0" } })]).toEqual(["a", "b"]);
     expect(catalogChanged({ pin: "old", versions: {} }, "new")).toBe(true);
+  });
+});
+
+describe("a plan before a template starts", () => {
+  const newsletter = { id: "newsletter", domain: "content-marketing", quality: 0.4, title: "Newsletter", toolNames: ["email"], risk: "low" as const };
+  const local = { id: "notes", domain: "content-marketing", quality: 0.9, title: "Notes", toolNames: ["filesystem MCP server"], risk: "low" as const };
+  const remote = { id: "review", domain: "software-development", quality: 1, title: "Code review", toolNames: ["GitHub Official MCP", "git"], risk: "high" as const };
+
+  it("lists the steps, the shared tools, and a fallback that needs nothing", () => {
+    expect(planSteps("1. Read the issue.\n2. Make the change.\n7. Stop when asked.")).toEqual(["Read the issue.", "Make the change.", "Stop when asked."]);
+    expect(packChecklist([newsletter, remote]).map((tool) => tool.name)).toEqual(["GitHub Official MCP", "email", "git"]);
+    expect(packChecklist([remote]).find((tool) => tool.name === "git")?.needsSetup).toBe(false);
+    expect(fallbackTemplate([newsletter, local, remote], "review", "software-development")?.id).toBe("notes");
+    expect(templateBadges(remote, { popular: true }).difficulty).toBe("careful");
+    expect(templateBadges(local).setup).toBe("ready");
+    expect(templateBadges(newsletter, { recommended: true, popular: true }).popular).toBe(false);
+  });
+
+  it("suggests unused templates from a domain the person already ran", () => {
+    expect(suggestForYou([newsletter, local, remote], [])).toEqual([]);
+    expect(suggestForYou([newsletter, local, remote], ["newsletter"]).map((entry) => entry.id)).toEqual(["notes"]);
+  });
+
+  it("keeps an edited example prompt in the shared file", () => {
+    const packed = withExamplePrompt("Read the brief.", "Draft the May letter");
+    expect(splitExamplePrompt(packed)).toEqual({ instructions: "Read the brief.", examplePrompt: "Draft the May letter" });
+    expect(withExamplePrompt(packed, "")).toBe("Read the brief.");
   });
 });

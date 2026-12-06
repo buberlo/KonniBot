@@ -108,6 +108,12 @@ export interface GalleryQuery {
   noAccount?: boolean;
   offline?: boolean;
   freeOnly?: boolean;
+  /** Local tools only: no account and no remote MCP server. */
+  noSetup?: boolean;
+  /** A tool name, matched loosely against the template's tools. */
+  tool?: string;
+  /** When set, only these template ids stay. */
+  packIds?: ReadonlySet<string>;
   featured?: boolean;
   /** Template ids that are new or updated since the last visit. */
   freshIds?: ReadonlySet<string>;
@@ -141,12 +147,23 @@ function tokens(text: string): string[] {
 }
 
 function haystack(entry: GalleryIndexEntry): string {
-  return foldGalleryText([entry.title, entry.domain, entry.category, entry.purpose, entry.whenToUse, entry.workflow, entry.tags.join(" "), entry.toolNames.join(" ")].join("\n"));
+  return foldGalleryText([entry.title, entry.domain, entry.category, entry.purpose, entry.whenToUse, entry.workflow, entry.exampleLead, entry.tags.join(" "), entry.toolNames.join(" ")].join("\n"));
 }
 
 export function goalForDomain(domain: string): GalleryGoal | "" {
   const found = GALLERY_GOALS.find((goal) => GOAL_DOMAINS[goal].includes(domain));
   return found ?? "";
+}
+
+/** An account or a remote MCP server. A filesystem server is already on this computer. */
+export function needsConnection(name: string): boolean {
+  const folded = name.toLowerCase();
+  if (ACCOUNT.test(folded)) return true;
+  return /mcp/.test(folded) && !/filesystem/.test(folded);
+}
+
+export function templateNeedsSetup(entry: Pick<GalleryIndexEntry, "toolNames">): boolean {
+  return entry.toolNames.some((name) => needsConnection(name));
 }
 
 export function templateTraits(entry: Pick<GalleryIndexEntry, "toolNames">): { noAccount: boolean; offline: boolean; free: boolean } {
@@ -156,6 +173,27 @@ export function templateTraits(entry: Pick<GalleryIndexEntry, "toolNames">): { n
     offline: names.every((name) => !NETWORK.test(name)),
     free: names.every((name) => !PAID.test(name)),
   };
+}
+
+function near(left: string, right: string): boolean {
+  if (Math.abs(left.length - right.length) > 1) return false;
+  let edits = 0;
+  let i = 0;
+  let j = 0;
+  while (i < left.length && j < right.length) {
+    if (left[i] === right[j]) { i += 1; j += 1; continue; }
+    edits += 1;
+    if (edits > 1) return false;
+    if (left.length > right.length) i += 1;
+    else if (right.length > left.length) j += 1;
+    else { i += 1; j += 1; }
+  }
+  return edits + (left.length - i) + (right.length - j) <= 1;
+}
+
+function nearTitle(title: string, word: string): boolean {
+  if (word.length < 5) return false;
+  return foldGalleryText(title).split(" ").some((token) => token.length >= 5 && token !== word && near(token, word));
 }
 
 function clip(text: string): string {
@@ -189,7 +227,9 @@ function score(entry: GalleryIndexEntry, query: string, words: string[], boosted
     if (foldGalleryText(`${entry.domain} ${entry.category}`).includes(word)) total += 3;
     if (entry.toolNames.some((name) => foldGalleryText(name).includes(word))) total += 3;
     if (foldGalleryText(entry.purpose).includes(word)) total += 2;
+    if (foldGalleryText(entry.exampleLead).includes(word)) total += 2;
     if (foldGalleryText(`${entry.whenToUse} ${entry.workflow}`).includes(word)) total += 1;
+    if (!foldGalleryText(entry.title).includes(word) && nearTitle(entry.title, word)) total += 3;
   }
   if (boosted?.has(entry.id)) total += 6;
   return total;
@@ -209,13 +249,16 @@ export function rankMatches(entries: readonly GalleryIndexEntry[], query: Galler
     if (query.noAccount && !traits.noAccount) return false;
     if (query.offline && !traits.offline) return false;
     if (query.freeOnly && !traits.free) return false;
+    if (query.noSetup && templateNeedsSetup(entry)) return false;
+    if (query.tool && !entry.toolNames.some((name) => foldGalleryText(name).includes(foldGalleryText(query.tool ?? "")))) return false;
+    if (query.packIds && !query.packIds.has(entry.id)) return false;
     return true;
   });
   const ranked = filtered
     .map((entry) => ({ entry, score: score(entry, text, words, query.boostedIds), why: whyThisFits(entry, words) }))
     .filter((row) => !words.length || row.score > row.entry.quality)
     .sort((a, b) => b.score - a.score || b.entry.quality - a.entry.quality || a.entry.title.localeCompare(b.entry.title));
-  const narrowed = Boolean(words.length || query.domain || query.category || query.risk || query.goal || query.noAccount || query.offline || query.freeOnly || query.featured || query.freshOnly);
+  const narrowed = Boolean(words.length || query.domain || query.category || query.risk || query.goal || query.noAccount || query.offline || query.freeOnly || query.noSetup || query.tool || query.packIds || query.featured || query.freshOnly);
   const limit = query.limit ?? (narrowed ? 24 : 8);
   return ranked.slice(0, limit);
 }
