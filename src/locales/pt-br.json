@@ -13422,5 +13422,16 @@
   "gallery.importUrlPlaceholder": "https://…",
   "gallery.packFavourites": "Pack from favourites",
   "gallery.libraryOpen": "Open",
-  "gallery.offlineNote": "The gallery could not be loaded. Saved templates on this computer are still here."
+  "gallery.offlineNote": "The gallery could not be loaded. Saved templates on this computer are still here.",
+  "settings.crashLog.title": "Local crash log",
+  "settings.crashLog.description": "Recent errors from this window. Review the file before sharing it.",
+  "settings.crashLog.empty": "No recent errors from this window.",
+  "settings.crashLog.download": "Download crash log",
+  "gallery.prepareFailed": "Couldn’t prepare this template in chat. Check your connection and try again.",
+  "gallery.setupFailed": "Setup failed",
+  "gallery.importSucceeded": "Added {name} to My templates.",
+  "gallery.importUrlFailed": "Couldn’t import this template. Check the HTTPS address or download the file and open it here.",
+  "gallery.importDropHint": "Drop a template or package JSON file here.",
+  "gallery.importOpenFile": "Open template file",
+  "gallery.importOpenUrl": "Import from address"
 }

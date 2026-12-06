@@ -1,5 +1,6 @@
 import { templateImportUrl } from "../../shared/template-effort.ts";
 import { savedFromAny, type SavedTemplate } from "./gallery-library";
+import { serverFetch } from "./relay-server";
 
 const MAX_TEMPLATE_BYTES = 1_000_000;
 
@@ -18,7 +19,7 @@ export async function readTemplateUrl(value: string): Promise<SavedTemplate> {
   const url = templateImportUrl(value);
   if (!url) throw new Error("Invalid template address");
 
-  const response = await fetch(url, {
+  const response = await serverFetch(url, {
     credentials: "omit",
     signal: AbortSignal.timeout(15_000),
   });
