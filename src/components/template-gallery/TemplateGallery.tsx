@@ -9,9 +9,8 @@ import { useShowThreads } from "@/lib/thread-preferences";
 import { announceNewBot } from "@/lib/new-bot";
 import { createGalleryBot, galleryDraft } from "@/lib/template-gallery-create";
 import { prefillDraft } from "@/lib/drafts";
-import { loadFavoriteIds, loadLocalPacks, loadRecentIds, loadSavedTemplates, loadSeenCatalog, newSavedId, rememberTemplate, removeSavedTemplate, saveFavouritePack, saveTemplate, savedFromAny, storeSeenCatalog, toggleFavorite, type SavedTemplate } from "@/lib/gallery-library";
-import { serverFetch } from "@/lib/relay-server";
-import { templateImportUrl } from "../../../shared/template-effort.ts";
+import { loadFavoriteIds, loadLocalPacks, loadRecentIds, loadSavedTemplates, loadSeenCatalog, newSavedId, rememberTemplate, removeSavedTemplate, saveFavouritePack, saveTemplate, storeSeenCatalog, toggleFavorite, type SavedTemplate } from "@/lib/gallery-library";
+import { readTemplateFile, readTemplateUrl } from "@/lib/template-import";
 import {
   loadGalleryAdapters, loadGalleryDetail, loadGalleryDomains, loadGalleryIndex, loadGalleryManifest, loadGalleryPacks, loadGalleryUseCases, loadMcpCatalog, loadSourceUrls,
 } from "@/lib/template-gallery-client";
@@ -86,6 +85,7 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
   const [exportKind, setExportKind] = useState<"generic" | "claude" | "cursor">("generic");
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [importStatus, setImportStatus] = useState("");
   const [exporting, setExporting] = useState<GalleryDetail[] | null>(null);
   const [activity, setActivity] = useState<TemplateActivity>(() => loadActivity());
   const [localPacks, setLocalPacks] = useState(() => loadLocalPacks());
@@ -146,6 +146,7 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
   useEffect(() => {
     if (previousView.current === view) return;
     previousView.current = view;
+    setImportStatus("");
     headingRef.current?.focus();
   }, [view]);
   function showDetail(next: GalleryDetail, mode: "detail" | "plan") {
@@ -166,14 +167,15 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
 
   const boosted = useMemo(() => boostedTemplateIds(cases, query), [cases, query]);
   const fresh = useMemo(() => entries ? freshTemplateIds(entries, seen) : new Set<string>(), [entries, seen]);
-  const packIds = useMemo(() => packFilter ? new Set(packs.find((item) => item.slug === packFilter)?.templateIds ?? []) : undefined, [packs, packFilter]);
+  const allPacks = useMemo(() => [...localPacks, ...packs], [localPacks, packs]);
+  const packIds = useMemo(() => packFilter ? new Set(allPacks.find((item) => item.slug === packFilter)?.templateIds ?? []) : undefined, [allPacks, packFilter]);
   const narrowed = Boolean(query.trim() || domain || category || risk || goal || noAccount || offline || freeOnly || noSetup || toolFilter.trim() || packFilter);
   const results = useMemo(() => entries ? rankTemplates(entries, { text: query, domain, category, risk, goal, boostedIds: boosted, noAccount, offline, freeOnly, noSetup, tool: toolFilter, packIds, limit: narrowed ? 200 : shown + 1 }) : [], [entries, query, domain, category, risk, goal, boosted, noAccount, offline, freeOnly, noSetup, toolFilter, packIds, shown, narrowed]);
   const visible = narrowed ? results : results.slice(0, shown);
   const browsing = !narrowed;
   const categories = domains.find((item) => item.slug === domain)?.categories ?? [];
   const server = servers.find((item) => item.id === serverId);
-  const pack = packs.find((item) => item.slug === packSlug);
+  const pack = allPacks.find((item) => item.slug === packSlug);
   const guide = adapters.find((item) => item.id === guideId) ?? adapters.find((item) => item.id === "grokbot");
 
   async function createOne(draft: GalleryBotDraft, names: Bot[]): Promise<Bot | null> {
@@ -264,31 +266,16 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
     URL.revokeObjectURL(url);
   }
 
-  async function importPackage(file: File) {
+  async function importTemplate(source: File | string) {
+    const fromUrl = typeof source === "string";
+    setImportStatus("");
+    setError("");
     try {
-      const next = savedFromAny(JSON.parse(await file.text()));
-      if (!next) throw new Error("empty");
+      const next = await (fromUrl ? readTemplateUrl(source) : readTemplateFile(source));
       setMine(saveTemplate(next));
-      setError("");
+      setImportStatus(t("gallery.importSucceeded", { name: next.name }));
     } catch {
-      setError(t("gallery.importFailed"));
-    }
-  }
-
-  async function importUrl(value: string) {
-    const url = templateImportUrl(value);
-    if (!url) { setError(t("gallery.importFailed")); return; }
-    try {
-      const response = await serverFetch(url);
-      if (!response.ok) throw new Error(String(response.status));
-      const text = await response.text();
-      if (text.length > 1_000_000) throw new Error("large");
-      const next = savedFromAny(JSON.parse(text));
-      if (!next) throw new Error("empty");
-      setMine(saveTemplate(next));
-      setError("");
-    } catch {
-      setError(t("gallery.importFailed"));
+      setError(t(fromUrl ? "gallery.importUrlFailed" : "gallery.importFailed"));
     }
   }
 
@@ -333,6 +320,8 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
         <h2 ref={headingRef} tabIndex={-1} className="min-w-0 flex-1 text-[17px] font-semibold tracking-[-0.01em] text-ink">{t("gallery.title")}</h2>
         {!page && <button type="button" aria-label={t("gallery.close")} className="flex size-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-ink/[0.06] hover:text-ink" onClick={close}><X size={18} /></button>}
       </header>
+      {error && <p role="alert" className="shrink-0 px-5 pt-3 text-[13px] text-danger">{error}</p>}
+      {importStatus && !error && <p role="status" className="shrink-0 px-5 pt-3 text-[13px] text-ink">{importStatus}</p>}
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         {entries === null && !error && <p role="status" className="flex items-center gap-2 text-[13px] text-ink-secondary"><Loader2 size={16} className="animate-spin" />{t("gallery.loading")}</p>}
         {view === "home" && entries && <GalleryHome
@@ -354,15 +343,19 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
           recommendedIds={recommendedIds} packedIds={packedIds} favoriteIds={new Set(favoriteIds)} onFavorite={(id) => setFavoriteIds(toggleFavorite(id))}
           recent={recent} favorites={favorites} suggested={suggested}
           mine={mine} onUseSaved={(item) => void useSaved(item)} onRemoveSaved={(id) => setMine(removeSavedTemplate(id))}
-          packs={[...localPacks, ...packs]} cases={cases}
+          packs={allPacks} cases={cases}
           onOpen={(id) => void loadGalleryDetail(id).then((next) => showDetail(next, "detail")).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : t("gallery.detailMissing")))}
           onStart={(id) => void loadGalleryDetail(id).then((next) => showDetail(next, "plan")).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : t("gallery.detailMissing")))}
           onPack={(slug) => { setPackSlug(slug); setView("pack"); }}
           ask={initialAsk}
-          onImportFile={(file) => void importPackage(file)}
-          onImportUrl={(url) => void importUrl(url)}
-          onPackFavourites={() => setLocalPacks(saveFavouritePack(favoriteIds))}
-          canPack={favoriteIds.length >= 2}
+          onImportFile={(file) => void importTemplate(file)}
+          onImportUrl={(url) => void importTemplate(url)}
+          onPackFavourites={() => {
+            const next = saveFavouritePack(favorites.map((entry) => entry.id));
+            setLocalPacks(next);
+            if (next[0]) { setPackSlug(next[0].slug); setView("pack"); }
+          }}
+          canPack={favorites.length >= 2}
           onMcp={() => setView("mcp")} onGuides={() => setView("guides")} onSources={() => { setView("sources"); if (!sources) void loadSourceUrls().then(setSources).catch(() => setSources([])); }}
         />}
         {view === "detail" && detail && <Detail
@@ -377,7 +370,7 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
           onConnect={() => { dispatch({ type: "togglePlugins", open: true, surface: "apps" }); close(); }}
           busy={busy} saved={saved} onUse={() => void useTemplate()} onTry={(prompt) => void tryPrompt(prompt)}
           onSave={remember} onDuplicate={() => { setName(t("gallery.copyName", { name })); setSaved(false); }}
-          onExport={downloadPackage} onImport={(file) => void importPackage(file)}
+          onExport={downloadPackage} onImport={(file) => void importTemplate(file)}
           onHarness={() => setExporting([detail])}
           activity={activity}
           onSignal={(worksWell) => setActivity(recordTemplateSignal(detail.id, worksWell))}
@@ -405,7 +398,6 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
         {view === "guides" && <Guides adapters={adapters} />}
         {view === "sources" && <Sources urls={sources} />}
         {exporting && <HarnessExport templates={exporting.map(harnessFromDetail)} onClose={() => setExporting(null)} />}
-        {error && <p role="alert" className="mt-3 text-[13px] text-danger">{error}</p>}
       </div>
     </div>
   </div>;

@@ -197,9 +197,9 @@ export function GalleryHome(props: {
 function LibraryBar(props: { onImportFile: (file: File) => void; onImportUrl: (url: string) => void; onPackFavourites: () => void; canPack: boolean }) {
   const [url, setUrl] = useState("");
   return <section className="space-y-2 rounded-xl border border-hairline/40 px-3 py-3" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const file = event.dataTransfer.files[0]; if (file) props.onImportFile(file); }}>
-    <p className="text-[13px] text-ink-secondary">{t("gallery.importDrop")}</p>
+    <p className="text-[13px] text-ink-secondary">{t("gallery.importDropHint")}</p>
     <div className="flex flex-wrap gap-2">
-      <label className="ui-button cursor-pointer focus-within:outline-2 focus-within:outline-focus">{t("gallery.libraryOpen")}
+      <label className="ui-button cursor-pointer focus-within:outline-2 focus-within:outline-focus">{t("gallery.importOpenFile")}
         <input type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) props.onImportFile(file); event.target.value = ""; }} />
       </label>
       <button type="button" className="ui-button" disabled={!props.canPack} onClick={props.onPackFavourites}>{t("gallery.packFavourites")}</button>
@@ -208,7 +208,7 @@ function LibraryBar(props: { onImportFile: (file: File) => void; onImportUrl: (u
       <label className="min-w-0 flex-1 text-[13px] text-ink-secondary">{t("gallery.importUrl")}
         <input className={`${inputCls} mt-1.5`} value={url} inputMode="url" placeholder={t("gallery.importUrlPlaceholder")} onChange={(event) => setUrl(event.target.value)} />
       </label>
-      <button type="submit" className="ui-button self-end">{t("gallery.libraryOpen")}</button>
+      <button type="submit" disabled={!url.trim()} className="ui-button self-end">{t("gallery.importOpenUrl")}</button>
     </form>
   </section>;
 }
