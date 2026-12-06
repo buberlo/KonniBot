@@ -277,7 +277,7 @@ export function BotAvatar({ bot, size = 44, label, readable = false, pose, ...ma
     if (chosenHead || !costume) {
       return (
         <span {...avatarMarks("bot", "mascot")} data-bot-state={mascotProps.state ?? "idle"} data-pose={pose} className="inline-flex shrink-0">
-          <KonniHead id={bot.id} defaultBot={Boolean(bot.defaultBot)} shape={konniHeadShape(profile.avatarCrop)} size={size} label={label ?? bot.name} chosenUrl={chosenHead ? bot.avatarUrl : undefined} />
+          <KonniHead id={bot.id} defaultBot={Boolean(bot.defaultBot)} shape={konniHeadShape(profile.avatarCrop)} size={size} label={label ?? bot.name} color={bot.color} chosenUrl={chosenHead ? bot.avatarUrl : undefined} />
         </span>
       );
     }
