@@ -9,6 +9,7 @@ import { placeInitials, refreshPlaces } from "@/lib/places";
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 vi.mock("./cloud-buy/CloudMascotScene", () => ({ CloudMascotScene: () => null }));
 const { PlacesRail, matchingPlaces, placeLabel, shownPlaces } = await import("./PlacesRail");
+const { placeMenuItems } = await import("./SidebarProfileMenu");
 const { DesktopWorkspaceSwitcher } = await import("./DesktopWorkspaceSwitcher");
 const { AddCloudFlow, NewOrganization } = await import("./PlaceAddSheet");
 await Promise.all([AddCloudFlow.preload(), NewOrganization.preload()]);
@@ -516,7 +517,6 @@ it("beside the window's own rail (main says so; the page never reads the list), 
   await mount(createElement("div", null, createElement(PlacesRail), createElement(DesktopWorkspaceSwitcher, { inline: true })));
   expect(host.querySelector("[data-places-rail]"), "no rail drawn on the page itself").toBeNull();
   expect(host.querySelector("[data-switcher-beside-rail]")?.className).toBe("hidden");
-  const { placeMenuItems } = await import("./SidebarProfileMenu");
   const place = { bridge: workspaces, current: { local: false, name: "Office" }, cloudHome: false, onLine: "", openMenu: () => {}, switchable: true } as never;
   expect(placeMenuItems(place, { owner: null, onCloudSettings: () => {} }).map((item) => item.key)).toEqual(["place", "switch-place"]);
   expect(placeMenuItems(place, { owner: null, onCloudSettings: () => {}, besideRail: true }).map((item) => item.key), "one switcher: the rail").toEqual(["place"]);
