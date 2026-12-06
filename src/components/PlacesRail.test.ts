@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { RailPlace, RailState } from "../../electron/cloud-rail.mjs";
 import { setLocale } from "@/lib/i18n";
+import { cloudColor } from "@/lib/cloud-color";
 import { placeInitials, refreshPlaces } from "@/lib/places";
 
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
@@ -520,6 +521,9 @@ it("beside the window's own rail (main says so; the page never reads the list), 
   const place = { bridge: workspaces, current: { local: false, name: "Office" }, cloudHome: false, onLine: "", openMenu: () => {}, switchable: true } as never;
   expect(placeMenuItems(place, { owner: null, onCloudSettings: () => {} }).map((item) => item.key)).toEqual(["place", "switch-place"]);
   expect(placeMenuItems(place, { owner: null, onCloudSettings: () => {}, besideRail: true }).map((item) => item.key), "one switcher: the rail").toEqual(["place"]);
+  const colored = { bridge: workspaces, current: { local: false, name: "Office", color: "teal" }, cloudHome: false, onLine: "", openMenu: () => {}, switchable: true } as never;
+  expect(cloudColor("teal")).toBe("teal");
+  expect(placeMenuItems(colored, { owner: null, onCloudSettings: () => {} }).map((item) => item.key)).toEqual(["place", "switch-place"]);
 });
 
 it("a right-click on a circle opens its place's menu: its colour, saved by main whatever its server runs, This computer's too; a member sees who may change it", async () => {

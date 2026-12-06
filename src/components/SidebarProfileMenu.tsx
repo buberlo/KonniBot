@@ -52,7 +52,7 @@ import { serverCheckPhase, serverUpdateRow, type ServerUpdateCheck, type ServerU
 import type { CloudAccountBridge, CloudAccountState } from "../../electron/cloud-account.mjs";
 import { updaterMessage, useUpdaterState, type UpdaterState } from "@/lib/updater";
 import { productName } from "../lib/brand";
-import { cloudColor } from "@/lib/cloud-look";
+import { cloudColor } from "@/lib/cloud-color";
 import { cn } from "@/lib/cn";
 import { includedUsePercent, meterPercent, resetLine } from "@/lib/usage-meter";
 import type { CloudPlanSnapshot } from "../../electron/cloud-account.mjs";

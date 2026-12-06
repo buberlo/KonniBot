@@ -21,15 +21,15 @@ Talk to them like contacts. Watch them work. Approve what matters.
 
 <br>
 
-<a href="https://github.com/buberlo/KonniBot/releases/latest/download/KonniBot.dmg">
+<a href="https://github.com/buberlo/KonniBot/releases/latest/download/KonniBot-mac-arm64.dmg">
   <img src="https://img.shields.io/github/v/release/buberlo/KonniBot?style=for-the-badge&label=%E2%AC%87%EF%B8%8F%20%20Download%20for%20Mac%20%28Apple%20silicon%29&labelColor=070707&color=1084fe&cacheSeconds=300" alt="Download the latest KonniBot for Mac with Apple silicon (.dmg)" height="40">
 </a>
 &nbsp;
-<a href="https://github.com/buberlo/KonniBot/releases/latest/download/KonniBot-intel.dmg">
+<a href="https://github.com/buberlo/KonniBot/releases/latest/download/KonniBot-mac-x64.dmg">
   <img src="https://img.shields.io/github/v/release/buberlo/KonniBot?style=for-the-badge&label=%E2%AC%87%EF%B8%8F%20%20Download%20for%20Mac%20%28Intel%29&labelColor=070707&color=2a9d8f&cacheSeconds=300" alt="Download the latest KonniBot for Intel Macs (.dmg)" height="40">
 </a>
 &nbsp;
-<a href="https://github.com/buberlo/KonniBot/releases/latest/download/KonniBot-setup.exe">
+<a href="https://github.com/buberlo/KonniBot/releases/latest/download/KonniBot-win-x64.exe">
   <img src="https://img.shields.io/github/v/release/buberlo/KonniBot?style=for-the-badge&label=%E2%AC%87%EF%B8%8F%20%20Download%20for%20Windows&labelColor=070707&color=4cc2ff&cacheSeconds=300" alt="Download the latest KonniBot for Windows (.exe)" height="40">
 </a>
 

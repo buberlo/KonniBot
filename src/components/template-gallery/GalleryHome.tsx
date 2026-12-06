@@ -10,6 +10,7 @@ import { KonniHead } from "../KonniHead";
 import { inputCls } from "../bot-settings/field";
 import { GoalBar, TraitFilters, WindowedCards } from "./GalleryPanels";
 import { IntentAsk } from "./IntentAsk";
+import { SampleRun } from "./SampleRun";
 import { BadgePills, riskClass, RISK_KEY } from "./GalleryPlan";
 
 const RISKS: GalleryRisk[] = ["low", "medium", "high"];
@@ -95,6 +96,7 @@ export function GalleryHome(props: {
   mine: SavedTemplate[]; onUseSaved: (item: SavedTemplate) => void; onRemoveSaved: (id: string) => void;
   packs: GalleryPack[]; cases: GalleryUseCase[];
   onOpen: (id: string) => void; onStart: (id: string) => void; onPack: (slug: string) => void; onMcp: () => void; onGuides: () => void; onSources: () => void;
+  ask?: string;
 }) {
   const card = (entry: GalleryIndexEntry) => <TemplateCard entry={entry} domain={domainTitle(props.domains, entry.domain)} fresh={props.fresh.has(entry.id)} popular={props.packedIds.has(entry.id)} recommended={props.recommendedIds.has(entry.id)} favorite={props.favoriteIds.has(entry.id)} onOpen={() => props.onOpen(entry.id)} onFavorite={() => props.onFavorite(entry.id)} />;
   const row = (title: string, items: GalleryIndexEntry[]) => items.length > 0 && <section>
@@ -102,7 +104,8 @@ export function GalleryHome(props: {
     <ul className="mt-2 grid gap-2 sm:grid-cols-2">{items.map((entry) => <li key={entry.id}>{card(entry)}</li>)}</ul>
   </section>;
   return <div className="space-y-6" onKeyDown={moveFocus}>
-    <IntentAsk autoFocus inputId="gallery-home-ask" onUse={props.onStart} onOpen={props.onOpen} />
+    <IntentAsk autoFocus inputId="gallery-home-ask" initialQuery={props.ask ?? ""} onUse={props.onStart} onOpen={props.onOpen} />
+    {props.browsing && <SampleRun compact />}
     <label className="block text-[13px] text-ink-secondary">{t("gallery.search")}
       <span className="relative mt-1.5 block">
         <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-tertiary" />

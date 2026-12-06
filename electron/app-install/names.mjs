@@ -4,8 +4,8 @@ import { createHash } from "node:crypto";
 
 export { launcherLink, validAppId } from "../app-link.mjs";
 
-export const FOLDER_NAME = "MausBot Apps";
-export const HOST_BUNDLE_ID = "com.openmausbot.app";
+export const FOLDER_NAME = "KonniBot Apps";
+export const HOST_BUNDLE_ID = "com.konnibot.app";
 
 const BUNDLE_ID = /^[A-Za-z0-9][A-Za-z0-9.-]{0,154}$/;
 

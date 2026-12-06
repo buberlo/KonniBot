@@ -586,7 +586,7 @@ const __APP_VERSION__: string;
         onTunnels(cb: (view: Record<string, import("../../shared/server-setup.ts").TunnelState>) => void): () => void;
       };
       /** Saved apps as launchers on this computer (electron/app-install/), this computer's own page only: a bundle in
-       * ~/Applications/MausBot Apps (macOS), a Start menu shortcut (Windows), a desktop entry (Linux), each opening
+       * ~/Applications/KonniBot Apps (macOS), a Start menu shortcut (Windows), a desktop entry (Linux), each opening
        * openmausbot://app/<id>?window=1 (the app in its own window). Installing again replaces the launcher; a new name
        * replaces the old one. Absent in older desktop builds and on any other page. */
       appInstall?: {

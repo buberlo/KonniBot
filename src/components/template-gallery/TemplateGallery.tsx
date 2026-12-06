@@ -28,13 +28,16 @@ import { PlanCard, riskClass, RISK_KEY, SetupWizard } from "./GalleryPlan";
 import { HarnessExport, harnessFromDetail } from "./HarnessExport";
 import { Layer } from "../Layer";
 import { inputCls } from "../bot-settings/field";
+import { TemplateDesk } from "./TemplateDesk";
+import { armSchedule, loadActivity, recordTemplateRun, recordTemplateSchedule, recordTemplateSignal } from "@/lib/template-activity-store";
+import type { TemplateActivity, TemplateSchedule } from "../../../shared/template-activity.ts";
 
-export function TemplateGallery(props: { onClose: () => void; initialQuery?: string; initialId?: string; planFirst?: boolean; page?: boolean; exportOnly?: boolean; onCreated?: (bot: Bot) => void }) {
+export function TemplateGallery(props: { onClose: () => void; initialQuery?: string; initialAsk?: string; initialId?: string; planFirst?: boolean; page?: boolean; exportOnly?: boolean; onCreated?: (bot: Bot) => void }) {
   if (props.page) return <GalleryBody {...props} />;
   return <Layer modal><GalleryBody {...props} /></Layer>;
 }
 
-function GalleryBody({ onClose, initialQuery = "", initialId, planFirst = false, page = false, exportOnly = false, onCreated }: { onClose: () => void; initialQuery?: string; initialId?: string; planFirst?: boolean; page?: boolean; exportOnly?: boolean; onCreated?: (bot: Bot) => void }) {
+function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, planFirst = false, page = false, exportOnly = false, onCreated }: { onClose: () => void; initialQuery?: string; initialAsk?: string; initialId?: string; planFirst?: boolean; page?: boolean; exportOnly?: boolean; onCreated?: (bot: Bot) => void }) {
   const dispatch = useStoreDispatch();
   const bots = useStoreSelector((state) => state.bots, sameItems);
   const showThreads = useShowThreads();
@@ -81,6 +84,7 @@ function GalleryBody({ onClose, initialQuery = "", initialId, planFirst = false,
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState<GalleryDetail[] | null>(null);
+  const [activity, setActivity] = useState<TemplateActivity>(() => loadActivity());
 
   useEffect(() => {
     let live = true;
@@ -180,6 +184,7 @@ function GalleryBody({ onClose, initialQuery = "", initialId, planFirst = false,
       const bot = await createOne(galleryDraft(detail, { name, description, instructions, tools, voice: { tone, language }, guide: includeGuide ? guide : undefined }), [...bots]);
       if (bot) {
         setRecentIds(rememberTemplate(detail.id));
+        setActivity(recordTemplateRun({ templateId: detail.id, title: name, prompt: prompt.trim(), status: "ok", summary: name }));
         if (prompt.trim()) prefillDraft(`bot:${bot.id}:${bot.threadId}`, prompt.trim());
         dispatch({ type: "select", id: bot.id });
         onCreated?.(bot);
@@ -222,6 +227,7 @@ function GalleryBody({ onClose, initialQuery = "", initialId, planFirst = false,
       const bot = await createOne(galleryDraft(detail, { name, description, instructions, tools, voice: { tone, language }, guide: includeGuide ? guide : undefined }), [...bots]);
       if (bot) {
         setRecentIds(rememberTemplate(detail.id));
+        setActivity(recordTemplateRun({ templateId: detail.id, title: name, prompt, status: "ok", summary: name }));
         prefillDraft(`bot:${bot.id}:${bot.threadId}`, prompt);
         dispatch({ type: "select", id: bot.id });
         onCreated?.(bot);
@@ -246,7 +252,7 @@ function GalleryBody({ onClose, initialQuery = "", initialId, planFirst = false,
     const url = URL.createObjectURL(new Blob([JSON.stringify(document, null, 2)], { type: "application/json" }));
     const link = window.document.createElement("a");
     link.href = url;
-    link.download = `${detail.id}.openmaus.package.json`;
+    link.download = `${detail.id}.konnibot.package.json`;
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -328,6 +334,7 @@ function GalleryBody({ onClose, initialQuery = "", initialId, planFirst = false,
           onOpen={(id) => void loadGalleryDetail(id).then((next) => showDetail(next, "detail")).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : t("gallery.detailMissing")))}
           onStart={(id) => void loadGalleryDetail(id).then((next) => showDetail(next, "plan")).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : t("gallery.detailMissing")))}
           onPack={(slug) => { setPackSlug(slug); setView("pack"); }}
+          ask={initialAsk}
           onMcp={() => setView("mcp")} onGuides={() => setView("guides")} onSources={() => { setView("sources"); if (!sources) void loadSourceUrls().then(setSources).catch(() => setSources([])); }}
         />}
         {view === "detail" && detail && <Detail
@@ -344,6 +351,11 @@ function GalleryBody({ onClose, initialQuery = "", initialId, planFirst = false,
           onSave={remember} onDuplicate={() => { setName(t("gallery.copyName", { name })); setSaved(false); }}
           onExport={downloadPackage} onImport={(file) => void importPackage(file)}
           onHarness={() => setExporting([detail])}
+          activity={activity}
+          onSignal={(worksWell) => setActivity(recordTemplateSignal(detail.id, worksWell))}
+          onSchedule={(schedule) => setActivity(recordTemplateSchedule(schedule, detail.id))}
+          onRerun={(text) => { setPrompt(text); void tryPrompt(text); }}
+          onArm={() => { setActivity(armSchedule(detail.id)); if (prompt.trim()) void tryPrompt(prompt); else void useTemplate(); }}
         />}
         {view === "plan" && detail && <PlanCard
           id={detail.id} title={name || detail.title} purpose={description || detail.purpose} risk={detail.risk} security={detail.security} workflow={detail.workflow}
@@ -382,6 +394,11 @@ function Detail(props: {
   busy: boolean; saved: boolean; onUse: () => void; onTry: (prompt: string) => void;
   onSave: () => void; onDuplicate: () => void; onExport: () => void; onImport: (file: File) => void;
   onHarness: () => void;
+  activity: TemplateActivity;
+  onSignal: (worksWell: boolean | null) => void;
+  onSchedule: (schedule: TemplateSchedule | null) => void;
+  onRerun: (prompt: string) => void;
+  onArm: () => void;
 }) {
   const { detail } = props;
   const domain = props.domains.find((item) => item.slug === detail.domain);
@@ -397,6 +414,7 @@ function Detail(props: {
     </div>
     <p className="text-[13px] text-ink-tertiary">{domain?.title ?? detail.domain} · {category?.title ?? detail.category}</p>
     <p className="text-[12px] text-ink-tertiary">{t("gallery.changelog", { version: note.version, date: note.updated })}{note.previous ? ` ${t("gallery.changelogWas", { version: note.previous })}` : ""}</p>
+    <TemplateDesk detail={detail} activity={props.activity} onSignal={props.onSignal} onSchedule={props.onSchedule} onRerun={props.onRerun} onArm={props.onArm} />
     <img src={detail.screenshot} alt={detail.title} className="w-full rounded-xl border border-hairline/40 bg-inset" />
     {detail.video?.file && <video controls src={detail.video.file} className="w-full rounded-xl" />}
     {detail.video?.youtubeId && <div className="rounded-xl border border-hairline/40 bg-card px-3 py-3">
