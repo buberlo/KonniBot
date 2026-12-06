@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useModalDialog } from "@/hooks/use-modal-dialog";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Loader2, X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
@@ -138,12 +139,15 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
     onClose();
   }
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const previousView = useRef(view);
+  useModalDialog(dialogRef, close);
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { event.preventDefault(); close(); } };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, entries, pin]);
-
+    if (previousView.current === view) return;
+    previousView.current = view;
+    headingRef.current?.focus();
+  }, [view]);
   function showDetail(next: GalleryDetail, mode: "detail" | "plan") {
     setDetail(next);
     setName(next.title);
@@ -323,10 +327,10 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
   const updated = catalogChanged(seen, pin);
 
   return <div className={page ? "flex h-full min-h-0 flex-1 flex-col" : "fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-3 sm:p-5"}>
-    <div role="dialog" aria-modal={page ? undefined : true} aria-label={t("gallery.title")} data-template-gallery="" className={page ? "flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-app" : "flex h-[min(820px,94dvh)] w-full max-w-[980px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl"}>
+    <div ref={page ? undefined : dialogRef} tabIndex={page ? undefined : -1} role={page ? "region" : "dialog"} aria-modal={page ? undefined : true} aria-label={t("gallery.title")} data-template-gallery="" className={page ? "flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-app" : "flex h-[min(820px,94dvh)] w-full max-w-[980px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl"}>
       <header className="flex shrink-0 items-center gap-3 border-b border-hairline/40 px-5 py-4">
         {view !== "home" && <button type="button" aria-label={t("gallery.back")} className="flex size-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-ink/[0.06] hover:text-ink" onClick={() => setView(view === "wizard" ? "plan" : "home")}><ArrowLeft size={18} /></button>}
-        <h2 className="min-w-0 flex-1 text-[17px] font-semibold tracking-[-0.01em] text-ink">{t("gallery.title")}</h2>
+        <h2 ref={headingRef} tabIndex={-1} className="min-w-0 flex-1 text-[17px] font-semibold tracking-[-0.01em] text-ink">{t("gallery.title")}</h2>
         {!page && <button type="button" aria-label={t("gallery.close")} className="flex size-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-ink/[0.06] hover:text-ink" onClick={close}><X size={18} /></button>}
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
@@ -400,7 +404,7 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
         {view === "pack" && pack && <PackView pack={pack} entries={entries ?? []} busy={busy} exportOnly={exportOnly} onOpen={(id) => void loadGalleryDetail(id).then((next) => showDetail(next, "detail"))} onCreate={() => void usePack()} onExport={() => { void Promise.all(pack.templateIds.map((id) => loadGalleryDetail(id))).then(setExporting); }} />}
         {view === "guides" && <Guides adapters={adapters} />}
         {view === "sources" && <Sources urls={sources} />}
-        {exporting && <div className="mt-4"><HarnessExport templates={exporting.map(harnessFromDetail)} onClose={() => setExporting(null)} /></div>}
+        {exporting && <HarnessExport templates={exporting.map(harnessFromDetail)} onClose={() => setExporting(null)} />}
         {error && <p role="alert" className="mt-3 text-[13px] text-danger">{error}</p>}
       </div>
     </div>
@@ -468,7 +472,7 @@ function Detail(props: {
     </Select>}
     <div className="flex flex-wrap items-center gap-2">
       <label className="text-[13px] text-ink-secondary">{t("gallery.copyFor")}
-        <Select size="sm" className="ml-2 w-auto" value={props.exportKind} onChange={(event) => props.setExportKind(event.target.value as "generic" | "claude" | "cursor")}>
+        <Select size="sm" className="ml-2 w-auto" value={props.exportKind} aria-label={t("gallery.copyFor")} onChange={(event) => props.setExportKind(event.target.value as "generic" | "claude" | "cursor")}>
           <option value="generic">Generic</option>
           <option value="claude">Claude</option>
           <option value="cursor">Cursor</option>
@@ -492,7 +496,7 @@ function McpList({ servers, query, onQuery, selected, onSelect, onClear }: { ser
   return <div>
     <h3 className="text-[17px] font-semibold text-ink">{t("gallery.mcp")}</h3>
     <p className="mt-1 text-[13px] text-ink-secondary">{t("gallery.mcpIntro")}</p>
-    {!selected && <input className={cn(inputCls, "mt-3")} value={query} placeholder={t("gallery.toolSearch")} onChange={(event) => onQuery(event.target.value)} />}
+    {!selected && <input className={cn(inputCls, "mt-3")} value={query} aria-label={t("gallery.toolSearch")} placeholder={t("gallery.toolSearch")} onChange={(event) => onQuery(event.target.value)} />}
     <ul className="mt-3 space-y-2">
       {shown.map((server) => <li key={server.id}>
         <button type="button" className="w-full rounded-xl border border-hairline/40 px-3 py-2 text-left hover:bg-ink/[0.04]" onClick={() => selected ? onClear() : onSelect(server.id)}>

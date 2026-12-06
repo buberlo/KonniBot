@@ -42,6 +42,7 @@ function CardArt({ src, slug, title }: { src: string; slug: string; title: strin
 }
 
 function moveFocus(event: KeyboardEvent<HTMLElement>) {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") return;
   const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-gallery-result]")];
   const index = buttons.findIndex((button) => button === document.activeElement);
@@ -108,7 +109,7 @@ export function GalleryHome(props: {
     <ul className="mt-2 grid gap-2 sm:grid-cols-2">{items.map((entry) => <li key={entry.id}>{card(entry)}</li>)}</ul>
   </section>;
   return <div className="space-y-6" onKeyDown={moveFocus}>
-    <IntentAsk autoFocus inputId="gallery-home-ask" initialQuery={props.ask ?? ""} onUse={props.onStart} onOpen={props.onOpen} />
+    <IntentAsk inputId="gallery-home-ask" initialQuery={props.ask ?? ""} onUse={props.onStart} onOpen={props.onOpen} />
     {props.browsing && <SampleRun compact />}
     {props.browsing && <LibraryBar onImportFile={props.onImportFile} onImportUrl={props.onImportUrl} onPackFavourites={props.onPackFavourites} canPack={props.canPack} />}
     <label className="block text-[13px] text-ink-secondary">{t("gallery.search")}
@@ -198,7 +199,7 @@ function LibraryBar(props: { onImportFile: (file: File) => void; onImportUrl: (u
   return <section className="space-y-2 rounded-xl border border-hairline/40 px-3 py-3" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const file = event.dataTransfer.files[0]; if (file) props.onImportFile(file); }}>
     <p className="text-[13px] text-ink-secondary">{t("gallery.importDrop")}</p>
     <div className="flex flex-wrap gap-2">
-      <label className="ui-button cursor-pointer">{t("gallery.libraryOpen")}
+      <label className="ui-button cursor-pointer focus-within:outline-2 focus-within:outline-focus">{t("gallery.libraryOpen")}
         <input type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) props.onImportFile(file); event.target.value = ""; }} />
       </label>
       <button type="button" className="ui-button" disabled={!props.canPack} onClick={props.onPackFavourites}>{t("gallery.packFavourites")}</button>

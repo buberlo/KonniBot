@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { cn } from "@/lib/cn";
@@ -70,17 +70,18 @@ export function PlanCard(props: {
   onConnect: () => void;
   onExport?: () => void;
 }) {
+  const titleId = useId();
   const connected = useConnectedKeys();
   const steps = planSteps(props.workflow);
   const effort = estimateRun({ risk: props.risk, toolCount: props.tools.length, workflow: props.workflow });
   const missing = props.tools.some((tool) => needsConnection(tool.name) && !connectionMatch(tool.catalogId ?? tool.name, connected));
-  return <section data-gallery-plan={props.id} className="space-y-4">
+  return <section aria-labelledby={titleId} data-gallery-plan={props.id} className="space-y-4">
     <div className="flex items-center gap-3">
       <KonniHead id={props.id} size={56} label={props.title} />
       <div className="min-w-0">
-        <h3 className="text-[20px] font-semibold tracking-[-0.01em] text-ink">{props.title}</h3>
+        <h3 id={titleId} className="text-[20px] font-semibold tracking-[-0.01em] text-ink">{props.title}</h3>
         <p className="mt-1 text-[13px] text-ink-secondary">{props.purpose}</p>
-        <p className="mt-1 text-[12px] text-ink-tertiary" data-gallery-effort="">{t("gallery.effort", { minutes: effort.minutes, cost: t(COST_KEY[effort.cost]) })}</p>
+        <p className="mt-1 text-[12px] text-ink-secondary" data-gallery-effort="">{t("gallery.effort", { minutes: effort.minutes, cost: t(COST_KEY[effort.cost]) })}</p>
       </div>
     </div>
     {steps.length > 0 && <div>
@@ -104,7 +105,7 @@ export function PlanCard(props: {
     </ul>
     <p className="text-[13px] text-ink-secondary"><span className={cn("mr-2 rounded-full border px-2 py-0.5 text-[12px]", riskClass(props.risk))}>{t(RISK_KEY[props.risk])}</span>{t("gallery.planRisk")}: {riskSentence(props.security) || t(RISK_KEY[props.risk])}</p>
     <label className="block text-[13px] text-ink-secondary">{t("gallery.planPrompt")}
-      <textarea className={cn(inputCls, "mt-1.5 min-h-20")} value={props.prompt} onChange={(event) => props.setPrompt(event.target.value)} />
+      <textarea dir="auto" className={cn(inputCls, "mt-1.5 min-h-20")} value={props.prompt} onChange={(event) => props.setPrompt(event.target.value)} />
     </label>
     <div className="flex flex-wrap gap-2">
       {props.onExport && <button type="button" data-gallery-export="" className={props.exportOnly ? "ui-button ui-button-primary" : "ui-button"} onClick={props.onExport}>{t("provider.export")}</button>}

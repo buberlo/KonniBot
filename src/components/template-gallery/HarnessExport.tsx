@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { useModalDialog } from "@/hooks/use-modal-dialog";
+import { useId, useMemo, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
 import { copyText } from "@/lib/copy-text";
 import { Select } from "../Select";
@@ -45,6 +47,9 @@ function bundle(files: readonly ExportFile[]): string {
 
 /** Copy, save, or install the generated files. Install uses the browser's folder picker and confirms a replacement. */
 export function HarnessExport({ templates, onClose }: { templates: readonly HarnessTemplate[]; onClose: () => void }) {
+  const dialogRef = useRef<HTMLElement>(null);
+  const titleId = useId();
+  useModalDialog(dialogRef, onClose);
   const [target, setTarget] = useState<HarnessTarget>("claude");
   const [note, setNote] = useState("");
   const [conflicts, setConflicts] = useState<{ path: string; before: string; after: string }[]>([]);
@@ -77,40 +82,45 @@ export function HarnessExport({ templates, onClose }: { templates: readonly Harn
     setConflicts([]);
     setNote(t("provider.installed"));
   };
-  return <section data-harness-export="" role="region" aria-labelledby="harness-export-title" className="space-y-3 rounded-xl border border-hairline/40 px-3 py-3">
-    <div className="flex items-center justify-between gap-2">
-      <h3 id="harness-export-title" className="text-[15px] font-semibold text-ink">{t("provider.exportTitle")}</h3>
-      <button type="button" className="text-[13px] text-ink-tertiary hover:text-ink" onClick={onClose}>{t("provider.cancel")}</button>
-    </div>
-    <label className="text-[13px] text-ink-secondary">{t("provider.target")}
-      <Select size="sm" className="ml-2 w-auto" value={target} aria-label={t("provider.target")} onChange={(event) => { setTarget(event.target.value as HarnessTarget); setConflicts([]); }}>
-        {HARNESS_TARGETS.map((item) => <option key={item} value={item}>{item}</option>)}
-      </Select>
-    </label>
-    <div>
-      <h4 className="text-[13px] font-medium text-ink">{t("provider.files")}</h4>
-      <ul className="mt-1 space-y-1">
-        {rendered.files.map((file) => <li key={file.path} className="font-mono text-[12px] text-ink-secondary">{file.path}</li>)}
-      </ul>
-    </div>
-    <div>
-      <h4 className="text-[13px] font-medium text-ink">{t("provider.tools")}</h4>
-      <ul className="mt-1 space-y-1">
-        {rendered.tools.map((tool) => <li key={tool.name} className="text-[12px] text-ink-secondary"><span className={tool.status === "unsupported" ? "text-danger" : "text-ink-tertiary"}>{tool.status === "unsupported" ? t("provider.unsupported") : t("provider.listed")}: </span>{tool.name}</li>)}
-      </ul>
-    </div>
-    {conflicts.length > 0 && <div data-harness-diff="">
-      <p className="text-[13px] text-ink">{t("provider.overwrite")}</p>
-      <ul className="mt-1 space-y-2">
-        {conflicts.map((item) => <li key={item.path}><p className="font-mono text-[12px] text-ink">{item.path}</p><pre className="mt-1 whitespace-pre-wrap font-mono text-[12px] text-ink-secondary">{changedLines(item.before, item.after).join("\n")}</pre></li>)}
-      </ul>
-      <button type="button" className="ui-button mt-2" onClick={() => void install(true)}>{t("provider.overwriteGo")}</button>
-    </div>}
-    <div className="flex flex-wrap gap-2">
-      <button type="button" className="ui-button" onClick={() => { void copyText(bundle(rendered.files)).then(() => setNote(t("provider.copied"))); }}>{t("provider.copy")}</button>
-      <button type="button" className="ui-button" onClick={save}>{t("provider.save")}</button>
-      <button type="button" className="ui-button ui-button-primary" onClick={() => void install(false)}>{t("provider.install")}</button>
-    </div>
-    {note && <p role="status" className="text-[13px] text-ink-secondary">{note}</p>}
-  </section>;
+  return createPortal(
+    <div className="ui-scrim fixed inset-0 z-[90] flex items-center justify-center p-4">
+      <section ref={dialogRef} tabIndex={-1} data-harness-export="" role="dialog" aria-modal="true" aria-labelledby={titleId} className="ui-modal max-h-full w-full max-w-[540px] space-y-3 overflow-y-auto p-5 text-ink shadow-2xl">
+        <div className="flex items-center justify-between gap-2">
+          <h3 id={titleId} className="text-[15px] font-semibold text-ink">{t("provider.exportTitle")}</h3>
+          <button type="button" className="ui-button" onClick={onClose}>{t("provider.cancel")}</button>
+        </div>
+        <label className="text-[13px] text-ink-secondary">{t("provider.target")}
+          <Select size="sm" className="ml-2 w-auto" value={target} aria-label={t("provider.target")} onChange={(event) => { setTarget(event.target.value as HarnessTarget); setConflicts([]); }}>
+            {HARNESS_TARGETS.map((item) => <option key={item} value={item}>{item}</option>)}
+          </Select>
+        </label>
+        <div>
+          <h4 className="text-[13px] font-medium text-ink">{t("provider.files")}</h4>
+          <ul className="mt-1 space-y-1">
+            {rendered.files.map((file) => <li key={file.path} className="font-mono text-[12px] text-ink-secondary">{file.path}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h4 className="text-[13px] font-medium text-ink">{t("provider.tools")}</h4>
+          <ul className="mt-1 space-y-1">
+            {rendered.tools.map((tool) => <li key={tool.name} className="text-[12px] text-ink-secondary"><span className={tool.status === "unsupported" ? "text-danger" : "text-ink-tertiary"}>{tool.status === "unsupported" ? t("provider.unsupported") : t("provider.listed")}: </span>{tool.name}</li>)}
+          </ul>
+        </div>
+        {conflicts.length > 0 && <div data-harness-diff="">
+          <p className="text-[13px] text-ink">{t("provider.overwrite")}</p>
+          <ul className="mt-1 space-y-2">
+            {conflicts.map((item) => <li key={item.path}><p className="font-mono text-[12px] text-ink">{item.path}</p><pre className="mt-1 whitespace-pre-wrap font-mono text-[12px] text-ink-secondary">{changedLines(item.before, item.after).join("\n")}</pre></li>)}
+          </ul>
+          <button type="button" className="ui-button mt-2" onClick={() => void install(true)}>{t("provider.overwriteGo")}</button>
+        </div>}
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="ui-button" onClick={() => { void copyText(bundle(rendered.files)).then(() => setNote(t("provider.copied"))); }}>{t("provider.copy")}</button>
+          <button type="button" className="ui-button" onClick={save}>{t("provider.save")}</button>
+          <button type="button" className="ui-button ui-button-primary" onClick={() => void install(false)}>{t("provider.install")}</button>
+        </div>
+        {note && <p role="status" className="text-[13px] text-ink-secondary">{note}</p>}
+      </section>
+    </div>,
+    document.body,
+  );
 }
