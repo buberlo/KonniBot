@@ -21,11 +21,15 @@ export function crashLogText(notes: readonly CrashNote[]): string {
   return notes.map((note) => `${note.at} ${note.message}`).join("\n");
 }
 
-export function installCrashLog(): void {
-  if (typeof window === "undefined") return;
-  window.addEventListener("error", (event) => {
-    rememberCrash(event.message || "error");
-  });
+export function installCrashLog(): () => void {
+  const onError = (event: ErrorEvent) => rememberCrash(event.message || "Window error");
+  const onRejection = () => rememberCrash("Unhandled promise rejection");
+  window.addEventListener("error", onError);
+  window.addEventListener("unhandledrejection", onRejection);
+  return () => {
+    window.removeEventListener("error", onError);
+    window.removeEventListener("unhandledrejection", onRejection);
+  };
 }
 
 function readNotes(): CrashNote[] {
