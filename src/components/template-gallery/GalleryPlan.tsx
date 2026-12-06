@@ -60,10 +60,12 @@ export function PlanCard(props: {
   prompt: string;
   setPrompt: (value: string) => void;
   busy: boolean;
+  exportOnly?: boolean;
   onRun: () => void;
   onNeedsSetup: () => void;
   onEdit: () => void;
   onConnect: () => void;
+  onExport?: () => void;
 }) {
   const connected = useConnectedKeys();
   const steps = planSteps(props.workflow);
@@ -100,7 +102,8 @@ export function PlanCard(props: {
       <textarea className={cn(inputCls, "mt-1.5 min-h-20")} value={props.prompt} onChange={(event) => props.setPrompt(event.target.value)} />
     </label>
     <div className="flex flex-wrap gap-2">
-      <button type="button" data-gallery-run="" disabled={props.busy} className="ui-button ui-button-primary" onClick={() => missing ? props.onNeedsSetup() : props.onRun()}>{props.busy ? t("gallery.creating") : t("gallery.planRun")}</button>
+      {props.onExport && <button type="button" data-gallery-export="" className={props.exportOnly ? "ui-button ui-button-primary" : "ui-button"} onClick={props.onExport}>{t("provider.export")}</button>}
+      <button type="button" data-gallery-run="" disabled={props.busy} className={props.exportOnly ? "ui-button" : "ui-button ui-button-primary"} onClick={() => missing ? props.onNeedsSetup() : props.onRun()}>{props.busy ? t("gallery.creating") : t("gallery.planRun")}</button>
       <button type="button" className="ui-button" onClick={props.onEdit}>{t("gallery.remix")}</button>
     </div>
   </section>;

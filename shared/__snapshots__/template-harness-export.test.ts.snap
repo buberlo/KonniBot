@@ -1,0 +1,246 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`harness export > keeps a stable snapshot of the generated Claude and Cursor files 1`] = `
+[
+  {
+    "contents": "# Newsletter
+
+Draft a newsletter.
+
+## Instructions
+
+Write the letter. Do not send it.
+
+## Steps
+
+1. Read the offer.
+2. Write the letter.
+
+## Inputs
+
+- The offer
+
+## Outputs
+
+- A draft
+
+## Safety
+
+Ask before sending.
+
+## Tools
+
+- git (not installed by this file): The harness can run this only when it is already installed. This file does not install it.
+- GitHub Official MCP (not provided): This file cannot connect it. Connect it in the harness yourself, or skip it.
+",
+    "path": "CLAUDE.md",
+  },
+  {
+    "contents": "---
+name: "newsletter-workflow"
+description: "Draft a newsletter."
+---
+
+Write the letter. Do not send it.
+",
+    "path": ".claude/agents/newsletter-workflow.md",
+  },
+  {
+    "contents": "# Newsletter
+
+Follow the newsletter-workflow agent. Do not connect a tool this command does not name.
+
+1. Read the offer.
+2. Write the letter.
+",
+    "path": ".claude/commands/newsletter-workflow.md",
+  },
+  {
+    "contents": "---
+name: "newsletter-workflow"
+description: "Draft a newsletter."
+---
+
+# Newsletter
+
+Draft a newsletter.
+
+## Instructions
+
+Write the letter. Do not send it.
+
+## Steps
+
+1. Read the offer.
+2. Write the letter.
+
+## Inputs
+
+- The offer
+
+## Outputs
+
+- A draft
+
+## Safety
+
+Ask before sending.
+
+## Tools
+
+- git (not installed by this file): The harness can run this only when it is already installed. This file does not install it.
+- GitHub Official MCP (not provided): This file cannot connect it. Connect it in the harness yourself, or skip it.
+",
+    "path": ".claude/skills/newsletter-workflow/SKILL.md",
+  },
+]
+`;
+
+exports[`harness export > keeps a stable snapshot of the generated Claude and Cursor files 2`] = `
+[
+  {
+    "contents": "---
+description: "Draft a newsletter."
+alwaysApply: "false"
+---
+
+# Newsletter
+
+Draft a newsletter.
+
+## Instructions
+
+Write the letter. Do not send it.
+
+## Steps
+
+1. Read the offer.
+2. Write the letter.
+
+## Inputs
+
+- The offer
+
+## Outputs
+
+- A draft
+
+## Safety
+
+Ask before sending.
+
+## Tools
+
+- git (not installed by this file): The harness can run this only when it is already installed. This file does not install it.
+- GitHub Official MCP (not provided): This file cannot connect it. Connect it in the harness yourself, or skip it.
+",
+    "path": ".cursor/rules/newsletter-workflow.mdc",
+  },
+  {
+    "contents": "---
+name: "newsletter-workflow"
+description: "Draft a newsletter."
+---
+
+# Newsletter
+
+Draft a newsletter.
+
+## Instructions
+
+Write the letter. Do not send it.
+
+## Steps
+
+1. Read the offer.
+2. Write the letter.
+
+## Inputs
+
+- The offer
+
+## Outputs
+
+- A draft
+
+## Safety
+
+Ask before sending.
+
+## Tools
+
+- git (not installed by this file): The harness can run this only when it is already installed. This file does not install it.
+- GitHub Official MCP (not provided): This file cannot connect it. Connect it in the harness yourself, or skip it.
+",
+    "path": ".cursor/skills/newsletter-workflow/SKILL.md",
+  },
+]
+`;
+
+exports[`harness export > keeps a stable snapshot of the generated Claude and Cursor files 3`] = `
+[
+  {
+    "contents": "# Newsletter
+
+Draft a newsletter.
+
+## Instructions
+
+Write the letter. Do not send it.
+
+## Steps
+
+1. Read the offer.
+2. Write the letter.
+
+## Inputs
+
+- The offer
+
+## Outputs
+
+- A draft
+
+## Safety
+
+Ask before sending.
+
+## Tools
+
+- git (not installed by this file): The harness can run this only when it is already installed. This file does not install it.
+- GitHub Official MCP (not provided): This file cannot connect it. Connect it in the harness yourself, or skip it.
+",
+    "path": "newsletter-workflow.md",
+  },
+  {
+    "contents": "{
+  "id": "newsletter-workflow",
+  "title": "Newsletter",
+  "purpose": "Draft a newsletter.",
+  "systemPrompt": "Write the letter. Do not send it.",
+  "steps": "1. Read the offer.\\n2. Write the letter.",
+  "inputs": [
+    "The offer"
+  ],
+  "outputs": [
+    "A draft"
+  ],
+  "security": "Ask before sending.",
+  "tools": [
+    {
+      "name": "git",
+      "status": "listed",
+      "reason": "The harness can run this only when it is already installed. This file does not install it."
+    },
+    {
+      "name": "GitHub Official MCP",
+      "status": "unsupported",
+      "reason": "This file cannot connect it. Connect it in the harness yourself, or skip it."
+    }
+  ]
+}
+",
+    "path": "newsletter-workflow.json",
+  },
+]
+`;

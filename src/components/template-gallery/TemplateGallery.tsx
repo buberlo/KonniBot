@@ -25,14 +25,16 @@ import { KonniHead } from "../KonniHead";
 import { ExampleList, SetupList, TemplateEditor } from "./GalleryPanels";
 import { GalleryHome } from "./GalleryHome";
 import { PlanCard, riskClass, RISK_KEY, SetupWizard } from "./GalleryPlan";
+import { HarnessExport, harnessFromDetail } from "./HarnessExport";
 import { Layer } from "../Layer";
 import { inputCls } from "../bot-settings/field";
 
-export function TemplateGallery(props: { onClose: () => void; initialQuery?: string; initialId?: string; planFirst?: boolean; onCreated?: (bot: Bot) => void }) {
+export function TemplateGallery(props: { onClose: () => void; initialQuery?: string; initialId?: string; planFirst?: boolean; page?: boolean; exportOnly?: boolean; onCreated?: (bot: Bot) => void }) {
+  if (props.page) return <GalleryBody {...props} />;
   return <Layer modal><GalleryBody {...props} /></Layer>;
 }
 
-function GalleryBody({ onClose, initialQuery = "", initialId, planFirst = false, onCreated }: { onClose: () => void; initialQuery?: string; initialId?: string; planFirst?: boolean; onCreated?: (bot: Bot) => void }) {
+function GalleryBody({ onClose, initialQuery = "", initialId, planFirst = false, page = false, exportOnly = false, onCreated }: { onClose: () => void; initialQuery?: string; initialId?: string; planFirst?: boolean; page?: boolean; exportOnly?: boolean; onCreated?: (bot: Bot) => void }) {
   const dispatch = useStoreDispatch();
   const bots = useStoreSelector((state) => state.bots, sameItems);
   const showThreads = useShowThreads();
@@ -78,6 +80,7 @@ function GalleryBody({ onClose, initialQuery = "", initialId, planFirst = false,
   const [exportKind, setExportKind] = useState<"generic" | "claude" | "cursor">("generic");
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState<GalleryDetail[] | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -293,12 +296,12 @@ function GalleryBody({ onClose, initialQuery = "", initialId, planFirst = false,
   const run = () => { if (prompt.trim()) void tryPrompt(prompt); else void useTemplate(); };
   const updated = catalogChanged(seen, pin);
 
-  return <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-3 sm:p-5">
-    <div role="dialog" aria-modal="true" aria-label={t("gallery.title")} data-template-gallery="" className="flex h-[min(820px,94dvh)] w-full max-w-[980px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl">
+  return <div className={page ? "flex h-full min-h-0 flex-1 flex-col" : "fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-3 sm:p-5"}>
+    <div role="dialog" aria-modal={page ? undefined : true} aria-label={t("gallery.title")} data-template-gallery="" className={page ? "flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-app" : "flex h-[min(820px,94dvh)] w-full max-w-[980px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl"}>
       <header className="flex shrink-0 items-center gap-3 border-b border-hairline/40 px-5 py-4">
         {view !== "home" && <button type="button" aria-label={t("gallery.back")} className="flex size-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-ink/[0.06] hover:text-ink" onClick={() => setView(view === "wizard" ? "plan" : "home")}><ArrowLeft size={18} /></button>}
         <h2 className="min-w-0 flex-1 text-[17px] font-semibold tracking-[-0.01em] text-ink">{t("gallery.title")}</h2>
-        <button type="button" aria-label={t("gallery.close")} className="flex size-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-ink/[0.06] hover:text-ink" onClick={close}><X size={18} /></button>
+        {!page && <button type="button" aria-label={t("gallery.close")} className="flex size-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-ink/[0.06] hover:text-ink" onClick={close}><X size={18} /></button>}
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         {entries === null && !error && <p role="status" className="flex items-center gap-2 text-[13px] text-ink-secondary"><Loader2 size={16} className="animate-spin" />{t("gallery.loading")}</p>}
@@ -340,12 +343,14 @@ function GalleryBody({ onClose, initialQuery = "", initialId, planFirst = false,
           busy={busy} saved={saved} onUse={() => void useTemplate()} onTry={(prompt) => void tryPrompt(prompt)}
           onSave={remember} onDuplicate={() => { setName(t("gallery.copyName", { name })); setSaved(false); }}
           onExport={downloadPackage} onImport={(file) => void importPackage(file)}
+          onHarness={() => setExporting([detail])}
         />}
         {view === "plan" && detail && <PlanCard
           id={detail.id} title={name || detail.title} purpose={description || detail.purpose} risk={detail.risk} security={detail.security} workflow={detail.workflow}
           tools={tools.map((tool) => ({ name: tool.name, why: tool.why, access: tool.versionNotes, ...(tool.catalogId ? { catalogId: tool.catalogId } : {}) }))}
-          prompt={prompt} setPrompt={setPrompt} busy={busy} onRun={run} onNeedsSetup={() => setView("wizard")} onEdit={() => setView("detail")}
-          onConnect={() => { dispatch({ type: "togglePlugins", open: true, surface: "apps" }); close(); }}
+          prompt={prompt} setPrompt={setPrompt} busy={busy} exportOnly={exportOnly} onRun={run} onNeedsSetup={() => setView("wizard")} onEdit={() => setView("detail")}
+          onConnect={() => { if (page) { setError(t("provider.connectElsewhere")); return; } dispatch({ type: "togglePlugins", open: true, surface: "apps" }); close(); }}
+          onExport={() => setExporting([detail])}
         />}
         {view === "wizard" && detail && <SetupWizard
           id={detail.id}
@@ -356,9 +361,10 @@ function GalleryBody({ onClose, initialQuery = "", initialId, planFirst = false,
           onRun={run}
         />}
         {view === "mcp" && <McpList servers={server ? [server] : servers} query={query} onQuery={setQuery} selected={server} onSelect={setServerId} onClear={() => setServerId("")} />}
-        {view === "pack" && pack && <PackView pack={pack} entries={entries ?? []} busy={busy} onOpen={(id) => void loadGalleryDetail(id).then((next) => showDetail(next, "detail"))} onCreate={() => void usePack()} />}
+        {view === "pack" && pack && <PackView pack={pack} entries={entries ?? []} busy={busy} exportOnly={exportOnly} onOpen={(id) => void loadGalleryDetail(id).then((next) => showDetail(next, "detail"))} onCreate={() => void usePack()} onExport={() => { void Promise.all(pack.templateIds.map((id) => loadGalleryDetail(id))).then(setExporting); }} />}
         {view === "guides" && <Guides adapters={adapters} />}
         {view === "sources" && <Sources urls={sources} />}
+        {exporting && <div className="mt-4"><HarnessExport templates={exporting.map(harnessFromDetail)} onClose={() => setExporting(null)} /></div>}
         {error && <p role="alert" className="mt-3 text-[13px] text-danger">{error}</p>}
       </div>
     </div>
@@ -375,6 +381,7 @@ function Detail(props: {
   copied: boolean; onCopy: () => void; onServer: (id: string) => void; onConnect: () => void;
   busy: boolean; saved: boolean; onUse: () => void; onTry: (prompt: string) => void;
   onSave: () => void; onDuplicate: () => void; onExport: () => void; onImport: (file: File) => void;
+  onHarness: () => void;
 }) {
   const { detail } = props;
   const domain = props.domains.find((item) => item.slug === detail.domain);
@@ -385,6 +392,7 @@ function Detail(props: {
     <div className="flex flex-wrap items-center gap-3">
       <KonniHead id={detail.id} size={48} label={detail.title} />
       <h3 className="text-[20px] font-semibold tracking-[-0.01em] text-ink">{detail.title}</h3>
+      <button type="button" className="ui-button" onClick={props.onHarness}>{t("provider.export")}</button>
       <span className={cn("rounded-full border px-2 py-0.5 text-[12px]", riskClass(detail.risk))}>{t(RISK_KEY[detail.risk])}</span>
     </div>
     <p className="text-[13px] text-ink-tertiary">{domain?.title ?? detail.domain} · {category?.title ?? detail.category}</p>
@@ -460,7 +468,7 @@ function McpList({ servers, query, onQuery, selected, onSelect, onClear }: { ser
   </div>;
 }
 
-function PackView({ pack, entries, busy, onOpen, onCreate }: { pack: GalleryPack; entries: GalleryIndexEntry[]; busy: boolean; onOpen: (id: string) => void; onCreate: () => void }) {
+function PackView({ pack, entries, busy, exportOnly, onOpen, onCreate, onExport }: { pack: GalleryPack; entries: GalleryIndexEntry[]; busy: boolean; exportOnly?: boolean; onOpen: (id: string) => void; onCreate: () => void; onExport: () => void }) {
   const members = pack.templateIds.flatMap((id) => { const entry = entries.find((item) => item.id === id); return entry ? [entry] : []; });
   const tools = packChecklist(members);
   return <div data-gallery-pack={pack.slug}>
@@ -476,7 +484,10 @@ function PackView({ pack, entries, busy, onOpen, onCreate }: { pack: GalleryPack
     <ul data-gallery-pack-tools="" className="mt-2 space-y-1">
       {tools.map((tool) => <li key={tool.name} className="flex items-center justify-between gap-2 text-[13px] text-ink"><span>{tool.name}</span><span className="text-[12px] text-ink-tertiary">{tool.needsSetup ? t("gallery.planNeedsSetup") : t("gallery.badgeReady")}</span></li>)}
     </ul>
-    <button type="button" disabled={busy} className="ui-button ui-button-primary mt-4" onClick={onCreate}>{busy ? t("gallery.creating") : t("gallery.packInstall")}</button>
+    <div className="mt-4 flex flex-wrap gap-2">
+      <button type="button" className={exportOnly ? "ui-button ui-button-primary" : "ui-button"} onClick={onExport}>{t("provider.export")}</button>
+      <button type="button" disabled={busy} className={exportOnly ? "ui-button" : "ui-button ui-button-primary"} onClick={onCreate}>{busy ? t("gallery.creating") : t("gallery.packInstall")}</button>
+    </div>
   </div>;
 }
 

@@ -5,7 +5,9 @@ import { useAdvancedMode } from "@/lib/interface-mode";
 import { t } from "@/lib/i18n";
 import { BotAvatar } from "./Avatar";
 import { RenameTitle } from "./RenameTitle";
+import { providerChoiceAsked } from "@/lib/template-provider";
 import { IntentAsk } from "./template-gallery/IntentAsk";
+import { ProviderChoice } from "./template-gallery/ProviderChoice";
 import { GalleryStart } from "./template-gallery/GalleryStart";
 import { TemplateGallery } from "./template-gallery/TemplateGallery";
 
@@ -14,6 +16,7 @@ export function EmptyChat({ bot }: { bot: Bot }) {
   const dispatch = useStoreDispatch();
   const advanced = useAdvancedMode();
   const [gallery, setGallery] = useState<{ id: string; plan: boolean } | null>(null);
+  const [asked, setAsked] = useState(() => providerChoiceAsked());
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-16 text-center">
       <BotAvatar bot={bot} state="idle" size={64} motion="none" motionKey={0} />
@@ -35,6 +38,7 @@ export function EmptyChat({ bot }: { bot: Bot }) {
         {bot.description || t("chat.emptyPrompt")}
       </div>
       <div className="w-full max-w-[520px] text-left">
+        {!asked && <ProviderChoice onChosen={() => setAsked(true)} />}
         <IntentAsk onUse={(id) => setGallery({ id, plan: true })} onOpen={(id) => setGallery({ id, plan: false })} />
         <GalleryStart />
       </div>
