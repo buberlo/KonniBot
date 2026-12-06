@@ -10,11 +10,11 @@ const STOP = new Set([
 const EXTRA: Record<string, readonly string[]> = {
   newsletter: ["rundbrief"],
   rundbrief: ["newsletter"],
-  schreiben: ["write", "draft", "newsletter"],
+  schreiben: ["write", "draft"],
+  schreib: ["write", "draft"],
   write: ["draft"],
   draft: ["write"],
   entwurf: ["draft", "write"],
-  rechnung: ["invoice", "finance"],
   invoice: ["finance"],
   geld: ["money", "finance", "budget"],
   money: ["finance", "budget"],
@@ -131,8 +131,13 @@ export function foldGalleryText(text: string): string {
   return text.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+function queryWords(text: string): string[] {
+  return foldGalleryText(text).split(" ").filter((word) => word.length > 1 && !STOP.has(word))
+    .map((word) => word === "rechnung" ? "invoice" : word);
+}
+
 function tokens(text: string): string[] {
-  const raw = foldGalleryText(text).split(" ").filter((word) => word.length > 1 && !STOP.has(word));
+  const raw = queryWords(text);
   const extra: string[] = [];
   for (const word of raw) {
     const direct = EXTRA[word];
@@ -217,12 +222,13 @@ export function whyThisFits(entry: GalleryIndexEntry, words: readonly string[]):
   return purpose || entry.title;
 }
 
-function score(entry: GalleryIndexEntry, query: string, words: string[], boosted?: ReadonlySet<string>): number {
+function score(entry: GalleryIndexEntry, query: string, leadPhrase: string, words: string[], boosted?: ReadonlySet<string>): number {
   const base = entry.quality + (entry.targets.includes("grokbot") ? 0.15 : 0);
   if (!words.length) return base;
   const blob = haystack(entry);
   let total = entry.quality;
   const phrase = foldGalleryText(query);
+  if (leadPhrase && foldGalleryText(entry.purpose).startsWith(leadPhrase)) total += 12;
   if (phrase.length > 2 && foldGalleryText(entry.title).includes(phrase)) total += 8;
   if (phrase.length > 2 && blob.includes(phrase)) total += 4;
   const goalHits = GALLERY_GOALS.filter((goal) => words.some((word) => GOAL_WORDS[goal].includes(word)));
@@ -244,6 +250,8 @@ function score(entry: GalleryIndexEntry, query: string, words: string[], boosted
 export function rankMatches(entries: readonly GalleryIndexEntry[], query: GalleryQuery = {}): RankedTemplate[] {
   const text = query.text?.trim() ?? "";
   const words = tokens(text);
+  const originalWords = queryWords(text);
+  const leadPhrase = originalWords.length >= 3 ? originalWords.join(" ") : "";
   const filtered = entries.filter((entry) => {
     if (query.domain && entry.domain !== query.domain) return false;
     if (query.category && entry.category !== query.category) return false;
@@ -261,7 +269,7 @@ export function rankMatches(entries: readonly GalleryIndexEntry[], query: Galler
     return true;
   });
   const ranked = filtered
-    .map((entry) => ({ entry, score: score(entry, text, words, query.boostedIds), why: whyThisFits(entry, words) }))
+    .map((entry) => ({ entry, score: score(entry, text, leadPhrase, words, query.boostedIds), why: whyThisFits(entry, words) }))
     .filter((row) => !words.length || row.score > row.entry.quality)
     .sort((a, b) => b.score - a.score || b.entry.quality - a.entry.quality || a.entry.title.localeCompare(b.entry.title));
   const narrowed = Boolean(words.length || query.domain || query.category || query.risk || query.goal || query.noAccount || query.offline || query.freeOnly || query.noSetup || query.tool || query.packIds || query.featured || query.freshOnly);

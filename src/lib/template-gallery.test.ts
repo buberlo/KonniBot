@@ -44,7 +44,8 @@ describe("template gallery data", () => {
 
 describe("catalog ranking", () => {
   const index = galleryIndexSchema.parse(read("public/template-gallery/index.json")).templates;
-  const top = (text: string) => rankTemplates(index, { text, limit: 1 })[0]?.id;
+  const useCases = read("public/template-gallery/use-cases.json");
+  const top = (text: string) => rankTemplates(index, { text, boostedIds: boostedTemplateIds(useCases, text), limit: 1 })[0]?.id;
 
   it("puts the closest template first for a fixed set of jobs", () => {
     expect(top("write a newsletter")).toBe("newsletter-workflow");
@@ -52,6 +53,12 @@ describe("catalog ranking", () => {
     expect(top("restore a backup")).toBe("proxmox-vzdump-backup-restore-test-v1");
     expect(top("csat support quality")).toBe("qos-csat-workflow");
     expect(top("property listing")).toBe("property-listings-workflow");
+  });
+
+  it("ranks general jobs ahead of narrow workflows that mention the same task", () => {
+    expect(top("Rechnung schreiben")).toBe("invoicing-workflow");
+    expect(top("Schreib mir eine Rechnung")).toBe("invoicing-workflow");
+    expect(top("review a pull request")).toBe("code-review-workflow");
   });
 });
 
