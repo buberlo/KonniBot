@@ -25,6 +25,9 @@ export function TemplateCard({
 
   return (
     <article className="card-cv group relative flex h-full flex-col rounded-2xl border border-line bg-card p-5 transition-colors hover:border-accent">
+      {entry.screenshot && (
+        <img src={entry.screenshot} alt="" width={960} height={540} className="mb-4 aspect-video w-full rounded-xl bg-[#241c18] object-cover" />
+      )}
       <div className="mb-3 flex items-start justify-between gap-3">
         <Avatar id={entry.id} size={72} />
         <div className="flex flex-wrap justify-end gap-2">

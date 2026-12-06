@@ -2,7 +2,7 @@ import "server-only";
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { staffPicks } from "./rank";
+import { needsSetup, staffPicks } from "./rank";
 import type {
   AdapterRecord, CatalogCounts, DomainRecord, McpRecord, PackRecord, RankEntry, TemplateDetail, UseCaseRef,
 } from "./types";
@@ -79,7 +79,26 @@ export function getCatalog(): Catalog {
     domainTitle[domain.slug] = domain.title;
     for (const category of domain.categories) categoryTitle[`${domain.slug}/${category.slug}`] = category.title;
   }
-  const entries = [...index.templates].sort((a, b) => a.title.localeCompare(b.title));
+  const packSlugs = new Map<string, string[]>();
+  for (const pack of packs) {
+    for (const id of pack.templateIds) packSlugs.set(id, [...(packSlugs.get(id) ?? []), pack.slug]);
+  }
+  const mcpIds = new Map<string, string[]>();
+  for (const entry of index.templates) {
+    const file = path.join(galleryRoot(), "templates", `${entry.id}.json`);
+    try {
+      const detail = JSON.parse(readFileSync(file, "utf8")) as { recommendedMcpIds?: string[] };
+      mcpIds.set(entry.id, detail.recommendedMcpIds ?? []);
+    } catch {
+      mcpIds.set(entry.id, []);
+    }
+  }
+  const entries = index.templates.map((entry) => ({
+    ...entry,
+    mcpIds: mcpIds.get(entry.id) ?? [],
+    packSlugs: packSlugs.get(entry.id) ?? [],
+    setupNeeded: needsSetup(entry),
+  })).sort((a, b) => a.title.localeCompare(b.title));
   const cohort = latestCohort(entries);
   cache = {
     pin: manifest.pin,

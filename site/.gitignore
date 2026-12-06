@@ -1,5 +1,6 @@
 node_modules
 .next
 public/search-index.json
+public/template-gallery/
 tsconfig.tsbuildinfo
 .vercel

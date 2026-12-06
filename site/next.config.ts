@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   outputFileTracingRoot: siteDir,
+  async redirects() {
+    return [{ source: "/templates", destination: "/gallery", permanent: false }];
+  },
   async headers() {
     return [
       {

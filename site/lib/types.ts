@@ -13,6 +13,10 @@ export interface RankEntry {
   toolNames: string[];
   targets: string[];
   quality: number;
+  screenshot?: string;
+  mcpIds?: string[];
+  packSlugs?: string[];
+  setupNeeded?: boolean;
 }
 
 export interface RankedTemplate {

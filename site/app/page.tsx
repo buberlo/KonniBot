@@ -1,4 +1,4 @@
-import { Comparison, Faq, Features, Hero, HowItWorks, PackGrid, Picks, Trailer } from "@/components/home";
+import { Comparison, Faq, Features, Hero, HowItWorks, PackGrid, Picks, Trailer, WhyTemplates } from "@/components/home";
 import { getCatalog } from "@/lib/catalog";
 import { boostedTemplateIds, DEMO_QUERY, rankMatches, taskMatch } from "@/lib/rank";
 
@@ -10,6 +10,7 @@ export default function HomePage() {
   return (
     <>
       <Hero counts={catalog.counts} />
+      <WhyTemplates />
       <Trailer />
       <HowItWorks
         initialQuery={DEMO_QUERY}

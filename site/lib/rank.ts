@@ -143,6 +143,11 @@ export function goalForDomain(domain: string): GalleryGoal | "" {
   return GALLERY_GOALS.find((goal) => GOAL_DOMAINS[goal].includes(domain)) ?? "";
 }
 
+/** A template needs setup when one of its tools asks for an account. Nothing connects until the person presses Connect. */
+export function needsSetup(entry: Pick<RankEntry, "toolNames">): boolean {
+  return !templateTraits(entry).noAccount;
+}
+
 export function templateTraits(entry: Pick<RankEntry, "toolNames">): { noAccount: boolean; offline: boolean; free: boolean } {
   const names = entry.toolNames.map((name) => name.toLowerCase());
   return {

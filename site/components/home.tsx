@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { boostedTemplateIds, rankMatches, taskMatch } from "@/lib/rank";
-import type { CatalogCounts, RankEntry, UseCaseRef } from "@/lib/types";
+import { loadSearchIndex } from "@/lib/search-client";
+import type { CatalogCounts, RankEntry } from "@/lib/types";
 import { TRAILER } from "@/lib/trailer";
 import { Avatar, TeamFaces } from "./avatar";
 import { Mascot } from "./mascot";
+import { HeroSearch } from "./hero-search";
 import { NotifyButton } from "./notify";
 import { TemplateCard } from "./template-card";
 
@@ -17,21 +19,6 @@ export interface DemoHit {
   domain: string;
   category: string;
   why: string;
-}
-
-interface SearchBundle {
-  templates: RankEntry[];
-  useCases: UseCaseRef[];
-}
-
-let bundlePromise: Promise<SearchBundle> | null = null;
-
-function loadBundle(): Promise<SearchBundle> {
-  bundlePromise ??= fetch("/search-index.json").then((response) => {
-    if (!response.ok) throw new Error("catalog");
-    return response.json() as Promise<SearchBundle>;
-  });
-  return bundlePromise;
 }
 
 export function Hero({ counts }: { counts: CatalogCounts }) {
@@ -51,6 +38,7 @@ export function Hero({ counts }: { counts: CatalogCounts }) {
           <span className="mt-1 block text-accent">{t.hero.accent}</span>
         </h1>
         <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{t.hero.sub}</p>
+        <HeroSearch />
         <div className="mt-8 flex flex-wrap gap-3">
           <a className="btn btn-primary" href="#trailer">{t.hero.trailer}</a>
           <NotifyButton />
@@ -65,6 +53,25 @@ export function Hero({ counts }: { counts: CatalogCounts }) {
         </dl>
       </div>
       <Mascot line={t.hero.accent} />
+    </section>
+  );
+}
+
+export function WhyTemplates() {
+  const { t } = useI18n();
+  return (
+    <section id="templates" className="shell pb-8">
+      <p className="kicker">{t.whyTemplates.kicker}</p>
+      <h2 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight">{t.whyTemplates.title}</h2>
+      <p className="mt-4 max-w-3xl text-lg text-muted">{t.whyTemplates.intro}</p>
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+        {t.whyTemplates.items.map((item) => (
+          <li key={item.title} className="rounded-2xl border border-line bg-card p-5">
+            <h3 className="text-lg font-semibold">{item.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -117,7 +124,7 @@ export function HowItWorks({
     }
     setStatus("loading");
     try {
-      const bundle = await loadBundle();
+      const bundle = await loadSearchIndex();
       const boosted = boostedTemplateIds(bundle.useCases, next);
       const ranked = rankMatches(bundle.templates, { text: next, boostedIds: boosted, limit: 3 });
       setHits(ranked.map((row) => ({

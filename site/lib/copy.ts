@@ -12,7 +12,9 @@ export interface Copy {
   hero: {
     kicker: string; title: string; accent: string; sub: string; trailer: string;
     templates: string; domains: string; categories: string; mcp: string;
+    ask: string; askPlaceholder: string; chips: string[]; match: string; empty: string; loading: string; error: string;
   };
+  whyTemplates: { kicker: string; title: string; intro: string; items: { title: string; body: string }[] };
   trailer: { title: string; body: string; label: string };
   how: {
     kicker: string; title: string; intro: string;
@@ -33,6 +35,7 @@ export interface Copy {
     kicker: string; title: string; intro: string; search: string; searchLabel: string;
     domain: string; category: string; risk: string; allRisks: string; goals: string; goal: string;
     noAccount: string; offline: string; free: string; staff: string; latest: string;
+    noSetup: string; mcpServer: string; anyMcp: string; pack: string; anyPack: string;
     reset: string; count: string; empty: string;
     riskLow: string; riskMedium: string; riskHigh: string; filters: string;
   };
@@ -42,6 +45,8 @@ export interface Copy {
     security: string; pitfalls: string; promptTitle: string; quality: string; qualityPass: string;
     qualityPartial: string; failed: string; related: string; source: string; create: string;
     high: string; version: string; packs: string; kindSynthetic: string; kindReal: string;
+    runs: string; stepPlan: string; setup: string; setupYes: string; setupNo: string;
+    setupYesNote: string; setupNoNote: string; preview: string;
   };
   mcp: {
     kicker: string; title: string; intro: string; search: string; searchLabel: string;
@@ -250,6 +255,24 @@ export const copy = {
       domains: "domains",
       categories: "categories",
       mcp: "MCP servers",
+      ask: "What do you want done?",
+      askPlaceholder: "Review a pull request, draft a newsletter…",
+      chips: ["Review this pull request", "Draft a newsletter", "Explain a slow SQL query", "Triage a support ticket"],
+      match: "Matching templates",
+      empty: "Nothing in the library scored above the baseline for that wording.",
+      loading: "Ranking templates…",
+      error: "The catalog could not be loaded in the browser.",
+    },
+    whyTemplates: {
+      kicker: "Templates",
+      title: "A template beats a blank chat box.",
+      intro: "A blank prompt asks you to invent the agent. A template already has the job, the tools, and the edges written down.",
+      items: [
+        { title: "Task-first", body: "You describe the job. The library answers with a template and a reason, instead of an empty box." },
+        { title: "Transparent tools", body: "The tools and MCP servers are listed, with what they can access, before a bot exists." },
+        { title: "Editable", body: "You read a plain-language preview, open Advanced, and see the diff against the original." },
+        { title: "Shareable", body: "Export an openmaus.package and import it on another machine. Saved templates stay on the device." },
+      ],
     },
     trailer: {
       title: "Watch the trailer",
@@ -413,6 +436,11 @@ export const copy = {
       free: "Free tools only",
       staff: "Staff picks",
       latest: "Latest update",
+      noSetup: "No setup needed",
+      mcpServer: "MCP server",
+      anyMcp: "Any MCP server",
+      pack: "Pack",
+      anyPack: "Any pack",
       reset: "Clear filters",
       count: "{count} templates",
       empty: "Nothing in the library matches those filters.",
@@ -449,6 +477,14 @@ export const copy = {
       packs: "In these packs",
       kindSynthetic: "Example data",
       kindReal: "Real-world example",
+      runs: "How it runs",
+      stepPlan: "Step plan",
+      setup: "Setup needed",
+      setupYes: "Yes",
+      setupNo: "No",
+      setupYesNote: "A tool here needs an account. You press Connect. Nothing connects on its own.",
+      setupNoNote: "None of the required tools ask for an account.",
+      preview: "Preview",
     },
     mcp: {
       kicker: "MCP",
@@ -498,6 +534,24 @@ export const copy = {
       domains: "Domänen",
       categories: "Kategorien",
       mcp: "MCP-Server",
+      ask: "Was soll erledigt werden?",
+      askPlaceholder: "Pull Request prüfen, Newsletter entwerfen…",
+      chips: ["Prüfe diesen Pull Request", "Schreib einen Newsletter", "Erkläre eine langsame SQL-Abfrage", "Sortiere ein Support-Ticket"],
+      match: "Passende Vorlagen",
+      empty: "Nichts in der Bibliothek lag für diese Formulierung über der Basis.",
+      loading: "Vorlagen werden gereiht…",
+      error: "Der Katalog konnte im Browser nicht geladen werden.",
+    },
+    whyTemplates: {
+      kicker: "Vorlagen",
+      title: "Eine Vorlage schlägt ein leeres Chatfenster.",
+      intro: "Ein leerer Prompt verlangt, dass du den Agenten erfindest. Eine Vorlage hat die Aufgabe, die Werkzeuge und die Grenzen schon aufgeschrieben.",
+      items: [
+        { title: "Zuerst die Aufgabe", body: "Du beschreibst die Arbeit. Die Bibliothek antwortet mit einer Vorlage und einer Begründung, nicht mit einem leeren Feld." },
+        { title: "Offene Werkzeuge", body: "Werkzeuge und MCP-Server stehen da, inklusive Zugriff, bevor ein Bot existiert." },
+        { title: "Bearbeitbar", body: "Du liest eine Vorschau in einfacher Sprache, öffnest die erweiterte Ansicht und siehst den Diff gegen das Original." },
+        { title: "Teilbar", body: "Exportiere ein openmaus.package und importiere es auf einem anderen Rechner. Gespeicherte Vorlagen bleiben auf dem Gerät." },
+      ],
     },
     trailer: {
       title: "Trailer",
@@ -637,6 +691,11 @@ export const copy = {
       free: "Nur kostenlose Werkzeuge",
       staff: "Empfehlungen",
       latest: "Letztes Update",
+      noSetup: "Kein Setup nötig",
+      mcpServer: "MCP-Server",
+      anyMcp: "Jeder MCP-Server",
+      pack: "Paket",
+      anyPack: "Jedes Paket",
       reset: "Filter löschen",
       count: "{count} Vorlagen",
       empty: "Nichts in der Bibliothek passt zu diesen Filtern.",
@@ -673,6 +732,14 @@ export const copy = {
       packs: "In diesen Paketen",
       kindSynthetic: "Beispieldaten",
       kindReal: "Beispiel aus der Praxis",
+      runs: "So läuft es",
+      stepPlan: "Schritte",
+      setup: "Setup nötig",
+      setupYes: "Ja",
+      setupNo: "Nein",
+      setupYesNote: "Ein Werkzeug braucht ein Konto. Du drückst Verbinden. Nichts verbindet sich von allein.",
+      setupNoNote: "Keines der nötigen Werkzeuge verlangt ein Konto.",
+      preview: "Vorschau",
     },
     mcp: {
       kicker: "MCP",

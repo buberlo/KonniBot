@@ -27,6 +27,8 @@ export function CatalogBrowser({
   staffIds,
   latestIds,
   counts,
+  mcpOptions,
+  packs,
 }: {
   entries: RankEntry[];
   domains: DomainLink[];
@@ -35,6 +37,8 @@ export function CatalogBrowser({
   staffIds: string[];
   latestIds: string[];
   counts: { templates: number; domains: number; categories: number };
+  mcpOptions: { id: string; name: string }[];
+  packs: { slug: string; title: string }[];
 }) {
   const { t, locale } = useI18n();
   const staff = useMemo(() => new Set(staffIds), [staffIds]);
@@ -49,6 +53,9 @@ export function CatalogBrowser({
   const [freeOnly, setFreeOnly] = useState(false);
   const [staffOnly, setStaffOnly] = useState(false);
   const [latestOnly, setLatestOnly] = useState(false);
+  const [noSetup, setNoSetup] = useState(false);
+  const [mcp, setMcp] = useState("");
+  const [pack, setPack] = useState("");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -64,6 +71,9 @@ export function CatalogBrowser({
     setFreeOnly(params.get("free") === "1");
     setStaffOnly(params.get("staff") === "1");
     setLatestOnly(params.get("latest") === "1");
+    setNoSetup(params.get("setup") === "0");
+    setMcp(params.get("mcp") ?? "");
+    setPack(params.get("pack") ?? "");
     setReady(true);
   }, []);
 
@@ -80,13 +90,16 @@ export function CatalogBrowser({
     if (freeOnly) params.set("free", "1");
     if (staffOnly) params.set("staff", "1");
     if (latestOnly) params.set("latest", "1");
+    if (noSetup) params.set("setup", "0");
+    if (mcp) params.set("mcp", mcp);
+    if (pack) params.set("pack", pack);
     const next = params.toString();
     const current = window.location.search.replace(/^\?/, "");
     if (next !== current) {
       const url = `${window.location.pathname}${next ? `?${next}` : ""}`;
       window.history.replaceState(null, "", url);
     }
-  }, [ready, query, domain, category, risk, goal, noAccount, offline, freeOnly, staffOnly, latestOnly]);
+  }, [ready, query, domain, category, risk, goal, noAccount, offline, freeOnly, staffOnly, latestOnly, noSetup, mcp, pack]);
 
   const categories = useMemo(() => {
     const slugs = [...new Set(entries.filter((entry) => !domain || entry.domain === domain).map((entry) => entry.category))].sort();
@@ -110,9 +123,12 @@ export function CatalogBrowser({
       if (noAccount && !traits.noAccount) return false;
       if (offline && !traits.offline) return false;
       if (freeOnly && !traits.free) return false;
+      if (noSetup && entry.setupNeeded) return false;
+      if (mcp && !(entry.mcpIds ?? []).includes(mcp)) return false;
+      if (pack && !(entry.packSlugs ?? []).includes(pack)) return false;
       return true;
     });
-  }, [category, domain, entries, freeOnly, goal, latest, latestOnly, noAccount, offline, query, risk, staff, staffOnly]);
+  }, [category, domain, entries, freeOnly, goal, latest, latestOnly, mcp, noAccount, noSetup, offline, pack, query, risk, staff, staffOnly]);
 
   const ordered = useMemo(() => {
     if (!query.trim()) return visible;
@@ -131,6 +147,9 @@ export function CatalogBrowser({
     setFreeOnly(false);
     setStaffOnly(false);
     setLatestOnly(false);
+    setNoSetup(false);
+    setMcp("");
+    setPack("");
   }
 
   return (
@@ -171,8 +190,17 @@ export function CatalogBrowser({
               <option value="">{t.gallery.goal}</option>
               {GALLERY_GOALS.map((item) => <option key={item} value={item}>{GOAL_LABEL[locale][item]}</option>)}
             </select>
+            <select className="field" aria-label={t.gallery.mcpServer} value={mcp} onChange={(event) => setMcp(event.target.value)}>
+              <option value="">{t.gallery.anyMcp}</option>
+              {mcpOptions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+            <select className="field" aria-label={t.gallery.pack} value={pack} onChange={(event) => setPack(event.target.value)}>
+              <option value="">{t.gallery.anyPack}</option>
+              {packs.map((item) => <option key={item.slug} value={item.slug}>{t.packs.items[item.slug]?.title ?? item.title}</option>)}
+            </select>
           </div>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <label className="inline-flex items-center gap-2"><input type="checkbox" checked={noSetup} onChange={(event) => setNoSetup(event.target.checked)} />{t.gallery.noSetup}</label>
             <label className="inline-flex items-center gap-2"><input type="checkbox" checked={noAccount} onChange={(event) => setNoAccount(event.target.checked)} />{t.gallery.noAccount}</label>
             <label className="inline-flex items-center gap-2"><input type="checkbox" checked={offline} onChange={(event) => setOffline(event.target.checked)} />{t.gallery.offline}</label>
             <label className="inline-flex items-center gap-2"><input type="checkbox" checked={freeOnly} onChange={(event) => setFreeOnly(event.target.checked)} />{t.gallery.free}</label>

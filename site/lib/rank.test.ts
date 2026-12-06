@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { boostedTemplateIds, DEMO_QUERY, looksLikeTask, rankMatches, taskMatch } from "./rank";
+import { boostedTemplateIds, DEMO_QUERY, looksLikeTask, needsSetup, rankMatches, taskMatch } from "./rank";
+import { workflowSteps } from "./steps";
 import type { RankEntry, UseCaseRef } from "./types";
 
 const review: RankEntry = {
@@ -22,6 +23,15 @@ test("a review task outranks an invoice", () => {
   const ranked = rankMatches([invoice, review], { text: DEMO_QUERY, limit: 2 });
   assert.equal(ranked[0]?.entry.id, "review");
   assert.match(ranked[0]?.why ?? "", /risk/i);
+});
+
+test("setup is required only when a tool asks for an account", () => {
+  assert.equal(needsSetup(review), false);
+  assert.equal(needsSetup({ toolNames: ["GitHub Official MCP"] }), true);
+});
+
+test("a workflow becomes a short step plan", () => {
+  assert.deepEqual(workflowSteps("1. Read the diff.\n2. Comment."), ["Read the diff.", "Comment."]);
 });
 
 test("greetings are not tasks", () => {
