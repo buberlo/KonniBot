@@ -116,3 +116,10 @@ export function versionNote(entry: { version: string; updated: string; id: strin
   const previous = seen?.versions[entry.id];
   return { version: entry.version, updated: entry.updated, ...(previous && previous !== entry.version ? { previous } : {}) };
 }
+
+export function matchesSetupTool(
+  tool: { name: string; catalogId?: string },
+  item: { name: string; catalogId?: string },
+): boolean {
+  return tool.name === item.name || Boolean(item.catalogId && tool.catalogId === item.catalogId);
+}

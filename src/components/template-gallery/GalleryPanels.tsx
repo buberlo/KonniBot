@@ -8,7 +8,7 @@ import { preloadConnectedApps } from "@/lib/connected-apps";
 import { Select } from "../Select";
 import { inputCls } from "../bot-settings/field";
 import { GALLERY_LANGUAGES, GALLERY_TONES, galleryDiff, galleryFieldChanges, galleryPreview, type GalleryLanguage, type GalleryTone } from "../../../shared/template-gallery-edit.ts";
-import { connectionMatch, exampleCards, setupItems } from "../../../shared/template-gallery-show.ts";
+import { connectionMatch, exampleCards, matchesSetupTool, setupItems } from "../../../shared/template-gallery-show.ts";
 import { GALLERY_GOALS, type GalleryGoal } from "../../../shared/template-gallery-rank.ts";
 import type { GalleryDetail, GalleryDomain, GalleryExample, GalleryTool, McpServerRecord } from "../../../shared/template-gallery.ts";
 
@@ -86,18 +86,19 @@ export function SetupList(props: { detail: GalleryDetail; domain?: GalleryDomain
     }).catch(() => { if (live) setConnected([]); });
     return () => { live = false; };
   }, []);
+  if (!items.length) return null;
   return <section data-gallery-setup="">
     <h4 className="text-[15px] font-semibold text-ink">{t("gallery.setupTitle")}</h4>
     <p className="mt-1 text-[12px] text-ink-tertiary">{t("gallery.toolsNote")}</p>
     <ul className="mt-2 space-y-2">
       {items.map((item) => {
-        const on = props.tools.some((tool) => tool.name === item.name || tool.catalogId === item.catalogId);
+        const on = props.tools.some((tool) => matchesSetupTool(tool, item));
         const linked = connectionMatch(item.catalogId ?? item.name, connected);
         return <li key={item.key} className="rounded-lg border border-hairline/40 px-3 py-2">
           <div className="flex items-start justify-between gap-2">
             <label className="flex items-start gap-2 text-[13px] text-ink">
               <input type="checkbox" className="mt-0.5" checked={on} onChange={() => {
-                if (on) props.setTools(props.tools.filter((tool) => tool.name !== item.name && tool.catalogId !== item.catalogId));
+                if (on) props.setTools(props.tools.filter((tool) => !matchesSetupTool(tool, item)));
                 else props.setTools([...props.tools, { name: item.name, install: item.url ?? "", versionNotes: item.access, why: item.why, ...(item.catalogId ? { catalogId: item.catalogId } : {}) }]);
               }} />
               <span><span className="font-medium">{item.name}</span> <span className="text-ink-tertiary">{item.recommended ? t("gallery.setupRecommended") : t("gallery.setupAlternative")}</span></span>

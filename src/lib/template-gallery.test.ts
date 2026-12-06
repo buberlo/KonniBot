@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { boostedTemplateIds, looksLikeTask, rankMatches, rankTemplates, templateNeedsSetup, templateTraits } from "../../shared/template-gallery-rank.ts";
 import { fallbackTemplate, packChecklist, planSteps, splitExamplePrompt, suggestForYou, templateBadges, withExamplePrompt } from "../../shared/template-gallery-plan.ts";
 import { galleryDiff, galleryPreview, withVoice } from "../../shared/template-gallery-edit.ts";
-import { catalogChanged, exampleCards, freshTemplateIds, setupItems } from "../../shared/template-gallery-show.ts";
+import { catalogChanged, exampleCards, freshTemplateIds, matchesSetupTool, setupItems } from "../../shared/template-gallery-show.ts";
 import { composeSoul, templatePackage } from "../../shared/template-gallery-package.ts";
 import { galleryDetailSchema, galleryIndexSchema, galleryManifestSchema } from "../../shared/template-gallery.ts";
 import pin from "../../template-gallery/pin.json";
@@ -171,6 +171,12 @@ describe("template examples and setup", () => {
     );
     expect(items.map((item) => [item.name, item.recommended])).toEqual([["git", true], ["GitHub", true], ["GitLab", false]]);
     expect(JSON.stringify(items)).not.toContain("connected");
+  });
+
+  it("keeps selected tools distinct when they lack catalog IDs", () => {
+    expect(matchesSetupTool({ name: "git" }, { name: "Python" })).toBe(false);
+    expect(matchesSetupTool({ name: "git" }, { name: "git" })).toBe(true);
+    expect(matchesSetupTool({ name: "GitHub MCP", catalogId: "github" }, { name: "GitHub", catalogId: "github" })).toBe(true);
   });
 
   it("marks a template new only after a catalog has been seen", () => {

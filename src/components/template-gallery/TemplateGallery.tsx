@@ -27,7 +27,7 @@ import type { GalleryAdapter, GalleryDetail, GalleryDomain, GalleryIndexEntry, G
 import { KonniHead } from "../KonniHead";
 import { ExampleList, SetupList, TemplateEditor } from "./GalleryPanels";
 import { GalleryHome } from "./GalleryHome";
-import { PlanCard, riskClass, RISK_KEY, SetupWizard } from "./GalleryPlan";
+import { PlanCard, riskClass, RISK_KEY, RunEstimate, SetupWizard } from "./GalleryPlan";
 import { HarnessExport, harnessFromDetail } from "./HarnessExport";
 import { Layer } from "../Layer";
 import { inputCls } from "../bot-settings/field";
@@ -442,17 +442,18 @@ function Detail(props: {
     </div>
     <p className="text-[13px] text-ink-tertiary">{domain?.title ?? detail.domain} · {category?.title ?? detail.category}</p>
     <p className="text-[12px] text-ink-tertiary">{t("gallery.changelog", { version: note.version, date: note.updated })}{note.previous ? ` ${t("gallery.changelogWas", { version: note.previous })}` : ""}</p>
+    <RunEstimate risk={detail.risk} toolCount={props.tools.length} workflow={detail.workflow} />
+    <Block title={t("gallery.purpose")} text={detail.purpose} />
+    <ExampleList examples={detail.examples} onTry={props.onTry} />
+    <SetupList detail={detail} domain={domain} servers={props.servers} tools={props.tools} setTools={props.setTools} onConnect={props.onConnect} onServer={props.onServer} />
     <TemplateDesk detail={detail} activity={props.activity} onSignal={props.onSignal} onSchedule={props.onSchedule} onRerun={props.onRerun} onArm={props.onArm} />
-    <img src={detail.screenshot} alt={detail.title} className="w-full rounded-xl border border-hairline/40 bg-inset" />
-    {detail.video?.file && <video controls src={detail.video.file} className="w-full rounded-xl" />}
+    <img loading="lazy" src={detail.screenshot} alt={detail.title} className="w-full rounded-xl border border-hairline/40 bg-inset" />
+    {detail.video?.file && <video controls preload="none" src={detail.video.file} className="w-full rounded-xl" />}
     {detail.video?.youtubeId && <div className="rounded-xl border border-hairline/40 bg-card px-3 py-3">
       <button type="button" className="text-[14px] font-medium text-accent-text hover:underline" onClick={() => void openExternalLink(`https://www.youtube.com/watch?v=${detail.video!.youtubeId}`)}>{t("gallery.video")}</button>
       <p className="mt-1 text-[12px] text-ink-tertiary">{t("gallery.videoNote")}</p>
     </div>}
-    <ExampleList examples={detail.examples} onTry={props.onTry} />
-    <Block title={t("gallery.purpose")} text={detail.purpose} />
     <Block title={t("gallery.when")} text={detail.whenToUse} />
-    <SetupList detail={detail} domain={domain} servers={props.servers} tools={props.tools} setTools={props.setTools} onConnect={props.onConnect} onServer={props.onServer} />
     <Block title={t("gallery.workflow")} text={detail.workflow} />
     <Block title={t("gallery.security")} text={detail.security} />
     <TemplateEditor

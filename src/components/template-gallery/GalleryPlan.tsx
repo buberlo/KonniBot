@@ -52,6 +52,11 @@ export function BadgePills({ entry, popular, recommended }: { entry: Pick<Galler
   return <span data-gallery-badges="" className="text-[11px] text-ink-tertiary">{bits.join(" · ")}</span>;
 }
 
+export function RunEstimate({ risk, toolCount, workflow }: Parameters<typeof estimateRun>[0]) {
+  const effort = estimateRun({ risk, toolCount, workflow });
+  return <p className="mt-1 text-[12px] text-ink-secondary" data-gallery-effort="">{t("gallery.effort", { minutes: effort.minutes, cost: t(COST_KEY[effort.cost]) })}</p>;
+}
+
 export function PlanCard(props: {
   id: string;
   title: string;
@@ -73,7 +78,6 @@ export function PlanCard(props: {
   const titleId = useId();
   const connected = useConnectedKeys();
   const steps = planSteps(props.workflow);
-  const effort = estimateRun({ risk: props.risk, toolCount: props.tools.length, workflow: props.workflow });
   const missing = props.tools.some((tool) => needsConnection(tool.name) && !connectionMatch(tool.catalogId ?? tool.name, connected));
   return <section aria-labelledby={titleId} data-gallery-plan={props.id} className="space-y-4">
     <div className="flex items-center gap-3">
@@ -81,7 +85,7 @@ export function PlanCard(props: {
       <div className="min-w-0">
         <h3 id={titleId} className="text-[20px] font-semibold tracking-[-0.01em] text-ink">{props.title}</h3>
         <p className="mt-1 text-[13px] text-ink-secondary">{props.purpose}</p>
-        <p className="mt-1 text-[12px] text-ink-secondary" data-gallery-effort="">{t("gallery.effort", { minutes: effort.minutes, cost: t(COST_KEY[effort.cost]) })}</p>
+        <RunEstimate risk={props.risk} toolCount={props.tools.length} workflow={props.workflow} />
       </div>
     </div>
     {steps.length > 0 && <div>
