@@ -8,7 +8,7 @@ import "./globals.css";
 
 const outfit = Outfit({ subsets: ["latin"], display: "swap", variable: "--font-outfit" });
 
-const description = "KonniBot ranks expert agent templates from a task you describe, on your machine, and lets you review tools and permissions before a bot is created. Coming soon for macOS and Windows.";
+const description = "KonniBot is its own desktop AI agent for macOS and Windows, not an add-on for Grok Bot or another bot service. Templates are the feature: describe a job and it ranks the right ones on your machine. Coming soon.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

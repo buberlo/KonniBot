@@ -76,6 +76,26 @@ export function WhyTemplates() {
   );
 }
 
+export function ProviderMode() {
+  const { t } = useI18n();
+  return (
+    <section id="provider" className="shell py-16">
+      <p className="kicker">{t.provider.kicker}</p>
+      <h2 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight">{t.provider.title}</h2>
+      <p className="mt-4 max-w-3xl text-lg text-muted">{t.provider.intro}</p>
+      <h3 className="mt-8 text-sm font-semibold uppercase tracking-wide text-muted">{t.provider.harnessLabel}</h3>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {t.provider.harnesses.map((name) => (
+          <li key={name} className="rounded-full border border-line bg-card px-3 py-1.5 text-sm">{name}</li>
+        ))}
+      </ul>
+      <p className="mt-8 text-sm font-semibold">{t.provider.cliLead}</p>
+      <pre className="mt-2 overflow-x-auto rounded-2xl border border-line bg-[#10192c] px-4 py-3 text-sm text-[#e8eefc]"><code>{t.provider.cli}</code></pre>
+      <p className="mt-3 max-w-3xl text-sm text-muted">{t.provider.note}</p>
+    </section>
+  );
+}
+
 export function Trailer() {
   const { t } = useI18n();
   return (

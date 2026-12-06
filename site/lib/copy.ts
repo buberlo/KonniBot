@@ -15,6 +15,7 @@ export interface Copy {
     ask: string; askPlaceholder: string; chips: string[]; match: string; empty: string; loading: string; error: string;
   };
   whyTemplates: { kicker: string; title: string; intro: string; items: { title: string; body: string }[] };
+  provider: { kicker: string; title: string; intro: string; harnessLabel: string; harnesses: string[]; cliLead: string; cli: string; note: string };
   trailer: { title: string; body: string; label: string };
   how: {
     kicker: string; title: string; intro: string;
@@ -249,7 +250,7 @@ export const copy = {
       kicker: "Coming soon for macOS and Windows",
       title: "Tell it what you want done.",
       accent: "It builds the right agent.",
-      sub: "Describe the job. KonniBot ranks expert templates on your machine, shows why each one fits, and lets you review the tools and the prompt before a bot exists.",
+      sub: "KonniBot is its own desktop AI agent for macOS and Windows. It does not depend on Grok Bot or any other bot service. Templates are the feature: describe a job, and it ranks the right ones on your machine, then lets you review the tools and the prompt before a bot exists.",
       trailer: "Watch the trailer",
       templates: "templates",
       domains: "domains",
@@ -273,6 +274,16 @@ export const copy = {
         { title: "Editable", body: "You read a plain-language preview, open Advanced, and see the diff against the original." },
         { title: "Shareable", body: "Export an openmaus.package and import it on another machine. Saved templates stay on the device." },
       ],
+    },
+    provider: {
+      kicker: "Template provider",
+      title: "Use KonniBot as a template provider",
+      intro: "A second way to use the app is being built. You stay in the template gallery and export or install templates and packs into another harness. You do not have to run the agent inside KonniBot.",
+      harnessLabel: "Harnesses",
+      harnesses: ["Claude Code", "OpenAI Codex CLI", "Cursor", "OpenCode", "Hermes Agent", "Generic Markdown", "Generic JSON"],
+      cliLead: "Export from the command line:",
+      cli: "konnibot templates export --target ...",
+      note: "This mode is being built. The line above is the command. This site does not say a release includes it yet.",
     },
     trailer: {
       title: "Watch the trailer",
@@ -371,12 +382,26 @@ export const copy = {
           chat: "Typically a website or the vendor’s own app.",
           diy: "A library or a service you host.",
         },
+        {
+          topic: "Only the template library",
+          konni: "A mode being built keeps you in the gallery and exports templates and packs into Claude Code, OpenAI Codex CLI, Cursor, OpenCode, Hermes Agent, or generic Markdown and JSON: konnibot templates export --target ...",
+          chat: "A custom assistant stays inside that chat product.",
+          diy: "You copy the prompt into the framework yourself.",
+        },
       ],
     },
     faq: {
       kicker: "FAQ",
       title: "Questions worth answering plainly",
       items: [
+        {
+          q: "Is this a template app for Grok Bot?",
+          a: "No. KonniBot is its own desktop AI agent app for macOS and Windows. It does not depend on Grok Bot or any other bot service. The template library is KonniBot’s main feature, not an add-on for someone else’s bot.",
+        },
+        {
+          q: "Can I use only the templates in another app?",
+          a: "A mode for that is being built. It uses the gallery and exports or installs templates and packs into Claude Code, OpenAI Codex CLI, Cursor, OpenCode, Hermes Agent, or generic Markdown and JSON. The command is konnibot templates export --target ...",
+        },
         {
           q: "Can I download KonniBot?",
           a: "Not yet. Builds for macOS and Windows are coming. This site has no installer.",
@@ -528,7 +553,7 @@ export const copy = {
       kicker: "Demnächst für macOS und Windows",
       title: "Sag, was erledigt werden soll.",
       accent: "Es baut den passenden Agenten.",
-      sub: "Beschreibe die Aufgabe. KonniBot reiht Expertenvorlagen auf deinem Rechner, sagt warum jede passt, und lässt dich Werkzeuge und Prompt prüfen, bevor ein Bot existiert.",
+      sub: "KonniBot ist eine eigene Desktop-App für KI-Agenten, für macOS und Windows. Sie hängt nicht an Grok Bot oder einem anderen Bot-Dienst. Vorlagen sind die Funktion: Beschreibe eine Aufgabe, und sie reiht die passenden auf deinem Rechner und lässt dich Werkzeuge und Prompt prüfen, bevor ein Bot existiert.",
       trailer: "Trailer ansehen",
       templates: "Vorlagen",
       domains: "Domänen",
@@ -552,6 +577,16 @@ export const copy = {
         { title: "Bearbeitbar", body: "Du liest eine Vorschau in einfacher Sprache, öffnest die erweiterte Ansicht und siehst den Diff gegen das Original." },
         { title: "Teilbar", body: "Exportiere ein openmaus.package und importiere es auf einem anderen Rechner. Gespeicherte Vorlagen bleiben auf dem Gerät." },
       ],
+    },
+    provider: {
+      kicker: "Vorlagenanbieter",
+      title: "KonniBot als Vorlagenanbieter nutzen",
+      intro: "Eine zweite Art, die App zu nutzen, ist im Bau. Du bleibst in der Vorlagengalerie und exportierst oder installierst Vorlagen und Pakete in ein anderes System. Den Agenten musst du dafür nicht in KonniBot laufen lassen.",
+      harnessLabel: "Systeme",
+      harnesses: ["Claude Code", "OpenAI Codex CLI", "Cursor", "OpenCode", "Hermes Agent", "Allgemeines Markdown", "Allgemeines JSON"],
+      cliLead: "Export auf der Kommandozeile:",
+      cli: "konnibot templates export --target ...",
+      note: "Dieser Modus ist im Bau. Die Zeile oben ist der Befehl. Diese Seite sagt nicht, dass ein Release ihn schon enthält.",
     },
     trailer: {
       title: "Trailer",
@@ -650,12 +685,20 @@ export const copy = {
           chat: "Meist eine Website oder die App des Anbieters.",
           diy: "Eine Bibliothek oder ein Dienst, den du hostest.",
         },
+        {
+          topic: "Nur die Vorlagenbibliothek",
+          konni: "Ein Modus im Bau lässt dich in der Galerie und exportiert Vorlagen und Pakete nach Claude Code, OpenAI Codex CLI, Cursor, OpenCode, Hermes Agent oder allgemeines Markdown und JSON: konnibot templates export --target ...",
+          chat: "Ein eigener Assistent bleibt in diesem Chat-Produkt.",
+          diy: "Den Prompt kopierst du selbst ins Framework.",
+        },
       ],
     },
     faq: {
       kicker: "FAQ",
       title: "Fragen, klar beantwortet",
       items: [
+        { q: "Ist das eine Vorlagen-App für Grok Bot?", a: "Nein. KonniBot ist eine eigene Desktop-App für KI-Agenten, für macOS und Windows. Sie hängt nicht an Grok Bot oder einem anderen Bot-Dienst. Die Vorlagenbibliothek ist KonniBots Hauptfunktion, kein Zusatz für den Bot von jemand anderem." },
+        { q: "Kann ich nur die Vorlagen in einer anderen App nutzen?", a: "Ein Modus dafür ist im Bau. Er nutzt die Galerie und exportiert oder installiert Vorlagen und Pakete nach Claude Code, OpenAI Codex CLI, Cursor, OpenCode, Hermes Agent oder allgemeines Markdown und JSON. Der Befehl ist konnibot templates export --target ..." },
         { q: "Kann ich KonniBot herunterladen?", a: "Noch nicht. Builds für macOS und Windows kommen. Diese Seite hat keinen Installer." },
         { q: "Verlässt die Beispielaufgabe auf dieser Seite den Browser?", a: "Nein. Das Beispiel reiht im Browser am statischen Katalog. Die Desktop-App reiht auf dem Rechner. Ein Gespräch mit einem Modell nutzt weiter die KI, die du verbindest." },
         { q: "Was ist eine Vorlage?", a: "Ein geprüfter Startpunkt: Zweck, wann sie passt, Werkzeuge, Ablauf, System-Prompt und Beispiele. Die gepinnte Bibliothek hat 366 Vorlagen, 27 Domänen und 199 Kategorien." },
