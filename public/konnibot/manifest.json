@@ -1,0 +1,551 @@
+{
+ "app": "KonniBot",
+ "version": "v3",
+ "created": "2026-12-06",
+ "timezone": "Europe/Prague (UTC+1)",
+ "description": "Head-only cut-outs, refined: BiRefNet (portrait) alpha + face-parse head/neck/clothing restriction + closed-form alpha matting + ML foreground colour estimation (no background halos). Eye and mouth animation states, avatars.",
+ "canvas": {
+  "master_size": 1024,
+  "frame_sizes": [
+   1024,
+   512
+  ],
+  "alignment": "Same transform for all 4 frames of a pose. Eyes at y=460/1024 (0.449); eye-to-mouth distance 205/1024 (0.2) unless the head had to be shrunk to fit (scale_rel<1). Horizontally centred on the head.",
+  "background": "transparent",
+  "colour": "Skin brightness and tone normalised toward the neutral pose (LAB)."
+ },
+ "states": {
+  "eyes_open__mouth_closed": "default / idle",
+  "eyes_closed__mouth_closed": "blink (show ~120 ms)",
+  "eyes_open__mouth_open": "talk (alternate with mouth_closed)",
+  "eyes_closed__mouth_open": "blink while talking"
+ },
+ "state_keys": [
+  "eyes_open__mouth_closed",
+  "eyes_closed__mouth_closed",
+  "eyes_open__mouth_open",
+  "eyes_closed__mouth_open"
+ ],
+ "usage": {
+  "idle": "Show eyes_open__mouth_closed; switch to eyes_closed__mouth_closed for ~120 ms every 2-5 s at random.",
+  "talking": "Alternate mouth_open/mouth_closed every 80-160 ms, with short pauses; blink the same way using the eyes_closed__* variants."
+ },
+ "poses": {
+  "neutral": {
+   "label": "Neutral (suit selfie)",
+   "suggested_bot_state": "idle",
+   "source_photo": "photo_03.jpg",
+   "source_original_filename": "2e0285b04cc7d4744ff6688ae8c0d6d5e5195be97b5e201425ebb5151d8c91da.jpg",
+   "master_1024": "masters_1024/neutral.png",
+   "scale_rel": 1.0,
+   "natural_mouth_state": "closed",
+   "blink_available": true,
+   "frames": {
+    "eyes_open__mouth_closed": {
+     "png_512": "frames_512/neutral__eyes_open__mouth_closed.png",
+     "webp_512": "frames_512/neutral__eyes_open__mouth_closed.webp",
+     "webp_1024": "frames_1024/neutral__eyes_open__mouth_closed.webp",
+     "origin": "real photo"
+    },
+    "eyes_closed__mouth_closed": {
+     "png_512": "frames_512/neutral__eyes_closed__mouth_closed.png",
+     "webp_512": "frames_512/neutral__eyes_closed__mouth_closed.webp",
+     "webp_1024": "frames_1024/neutral__eyes_closed__mouth_closed.webp",
+     "origin": "eyes AI-edited"
+    },
+    "eyes_open__mouth_open": {
+     "png_512": "frames_512/neutral__eyes_open__mouth_open.png",
+     "webp_512": "frames_512/neutral__eyes_open__mouth_open.webp",
+     "webp_1024": "frames_1024/neutral__eyes_open__mouth_open.webp",
+     "origin": "mouth AI-edited"
+    },
+    "eyes_closed__mouth_open": {
+     "png_512": "frames_512/neutral__eyes_closed__mouth_open.png",
+     "webp_512": "frames_512/neutral__eyes_closed__mouth_open.webp",
+     "webp_1024": "frames_1024/neutral__eyes_closed__mouth_open.webp",
+     "origin": "eyes AI-edited, mouth AI-edited"
+    }
+   },
+   "quality": "Best pose. Clean hair and beard strands, natural chin, ear clean, no straight edge on the left beard any more."
+  },
+  "happy": {
+   "label": "Happy / laughing (bucket-hat grin)",
+   "suggested_bot_state": "happy",
+   "source_photo": "photo_06.jpg",
+   "source_original_filename": "4ac37376c12f303dbb5df4713fc3ce38b31fc7c2e58df98e84db99ea8406a086.jpg",
+   "master_1024": "masters_1024/happy.png",
+   "scale_rel": 1.0,
+   "natural_mouth_state": "open",
+   "blink_available": true,
+   "frames": {
+    "eyes_open__mouth_closed": {
+     "png_512": "frames_512/happy__eyes_open__mouth_closed.png",
+     "webp_512": "frames_512/happy__eyes_open__mouth_closed.webp",
+     "webp_1024": "frames_1024/happy__eyes_open__mouth_closed.webp",
+     "origin": "mouth AI-edited"
+    },
+    "eyes_closed__mouth_closed": {
+     "png_512": "frames_512/happy__eyes_closed__mouth_closed.png",
+     "webp_512": "frames_512/happy__eyes_closed__mouth_closed.webp",
+     "webp_1024": "frames_1024/happy__eyes_closed__mouth_closed.webp",
+     "origin": "eyes AI-edited, mouth AI-edited"
+    },
+    "eyes_open__mouth_open": {
+     "png_512": "frames_512/happy__eyes_open__mouth_open.png",
+     "webp_512": "frames_512/happy__eyes_open__mouth_open.webp",
+     "webp_1024": "frames_1024/happy__eyes_open__mouth_open.webp",
+     "origin": "real photo"
+    },
+    "eyes_closed__mouth_open": {
+     "png_512": "frames_512/happy__eyes_closed__mouth_open.png",
+     "webp_512": "frames_512/happy__eyes_closed__mouth_open.webp",
+     "webp_1024": "frames_1024/happy__eyes_closed__mouth_open.webp",
+     "origin": "eyes AI-edited"
+    }
+   },
+   "quality": "Good. Hat edge crisp, beard natural. Dark area beside the right ear is the hat/shadow from the photo."
+  },
+  "thinking": {
+   "label": "Skeptical / thinking (raised brows, wide eyes)",
+   "suggested_bot_state": "thinking",
+   "source_photo": "photo_05.jpg",
+   "source_original_filename": "40654d33b983e7ecd392331cd2b18d14bdf58173f99a09d93718ae38b9d37b16.jpg",
+   "master_1024": "masters_1024/thinking.png",
+   "scale_rel": 1.0,
+   "natural_mouth_state": "closed",
+   "blink_available": true,
+   "frames": {
+    "eyes_open__mouth_closed": {
+     "png_512": "frames_512/thinking__eyes_open__mouth_closed.png",
+     "webp_512": "frames_512/thinking__eyes_open__mouth_closed.webp",
+     "webp_1024": "frames_1024/thinking__eyes_open__mouth_closed.webp",
+     "origin": "real photo"
+    },
+    "eyes_closed__mouth_closed": {
+     "png_512": "frames_512/thinking__eyes_closed__mouth_closed.png",
+     "webp_512": "frames_512/thinking__eyes_closed__mouth_closed.webp",
+     "webp_1024": "frames_1024/thinking__eyes_closed__mouth_closed.webp",
+     "origin": "eyes AI-edited"
+    },
+    "eyes_open__mouth_open": {
+     "png_512": "frames_512/thinking__eyes_open__mouth_open.png",
+     "webp_512": "frames_512/thinking__eyes_open__mouth_open.webp",
+     "webp_1024": "frames_1024/thinking__eyes_open__mouth_open.webp",
+     "origin": "mouth AI-edited"
+    },
+    "eyes_closed__mouth_open": {
+     "png_512": "frames_512/thinking__eyes_closed__mouth_open.png",
+     "webp_512": "frames_512/thinking__eyes_closed__mouth_open.webp",
+     "webp_1024": "frames_1024/thinking__eyes_closed__mouth_open.webp",
+     "origin": "eyes AI-edited, mouth AI-edited"
+    }
+   },
+   "quality": "Good. Hat edge and logo now intact (v2 had a notch); beard natural."
+  },
+  "surprised": {
+   "label": "Surprised / wide-eyed (olive hat)",
+   "suggested_bot_state": "surprised",
+   "source_photo": "photo_18.jpg",
+   "source_original_filename": "c3e66cd6f2e497f6eb40ed86c577efb5bfa7558e7a1ee995e3b24f4dafd0ef66.jpg",
+   "master_1024": "masters_1024/surprised.png",
+   "scale_rel": 1.0,
+   "natural_mouth_state": "closed",
+   "blink_available": true,
+   "frames": {
+    "eyes_open__mouth_closed": {
+     "png_512": "frames_512/surprised__eyes_open__mouth_closed.png",
+     "webp_512": "frames_512/surprised__eyes_open__mouth_closed.webp",
+     "webp_1024": "frames_1024/surprised__eyes_open__mouth_closed.webp",
+     "origin": "real photo"
+    },
+    "eyes_closed__mouth_closed": {
+     "png_512": "frames_512/surprised__eyes_closed__mouth_closed.png",
+     "webp_512": "frames_512/surprised__eyes_closed__mouth_closed.webp",
+     "webp_1024": "frames_1024/surprised__eyes_closed__mouth_closed.webp",
+     "origin": "eyes AI-edited"
+    },
+    "eyes_open__mouth_open": {
+     "png_512": "frames_512/surprised__eyes_open__mouth_open.png",
+     "webp_512": "frames_512/surprised__eyes_open__mouth_open.webp",
+     "webp_1024": "frames_1024/surprised__eyes_open__mouth_open.webp",
+     "origin": "mouth AI-edited"
+    },
+    "eyes_closed__mouth_open": {
+     "png_512": "frames_512/surprised__eyes_closed__mouth_open.png",
+     "webp_512": "frames_512/surprised__eyes_closed__mouth_open.webp",
+     "webp_1024": "frames_1024/surprised__eyes_closed__mouth_open.webp",
+     "origin": "eyes AI-edited, mouth AI-edited"
+    }
+   },
+   "quality": "Good. Hat brim and strap clean."
+  },
+  "cool": {
+   "label": "Cool (sunglasses)",
+   "suggested_bot_state": "idle",
+   "source_photo": "photo_08.jpg",
+   "source_original_filename": "5d962ba3754fc65ce11ca97de557197ab0d943660560af72bd691f0925c7c179.jpg",
+   "master_1024": "masters_1024/cool.png",
+   "scale_rel": 1.0,
+   "natural_mouth_state": "closed",
+   "blink_available": false,
+   "frames": {
+    "eyes_open__mouth_closed": {
+     "png_512": "frames_512/cool__eyes_open__mouth_closed.png",
+     "webp_512": "frames_512/cool__eyes_open__mouth_closed.webp",
+     "webp_1024": "frames_1024/cool__eyes_open__mouth_closed.webp",
+     "origin": "real photo"
+    },
+    "eyes_closed__mouth_closed": {
+     "png_512": "frames_512/cool__eyes_closed__mouth_closed.png",
+     "webp_512": "frames_512/cool__eyes_closed__mouth_closed.webp",
+     "webp_1024": "frames_1024/cool__eyes_closed__mouth_closed.webp",
+     "origin": "eyes = open (sunglasses)"
+    },
+    "eyes_open__mouth_open": {
+     "png_512": "frames_512/cool__eyes_open__mouth_open.png",
+     "webp_512": "frames_512/cool__eyes_open__mouth_open.webp",
+     "webp_1024": "frames_1024/cool__eyes_open__mouth_open.webp",
+     "origin": "mouth AI-edited"
+    },
+    "eyes_closed__mouth_open": {
+     "png_512": "frames_512/cool__eyes_closed__mouth_open.png",
+     "webp_512": "frames_512/cool__eyes_closed__mouth_open.webp",
+     "webp_1024": "frames_1024/cool__eyes_closed__mouth_open.webp",
+     "origin": "eyes = open (sunglasses), mouth AI-edited"
+    }
+   },
+   "quality": "Good. Bystander body parts and the photo's grey side strip removed with small manual erase polygons; sunglasses, so no blink (eyes_closed frames = eyes_open)."
+  },
+  "happy_formal": {
+   "label": "Happy formal (suit, three-quarter)",
+   "suggested_bot_state": "happy",
+   "source_photo": "photo_15.jpg",
+   "source_original_filename": "b0549463587ccd07de83458047eddcfa5bab0fc2876b7ccb815d03499f384f9a.jpg",
+   "master_1024": "masters_1024/happy_formal.png",
+   "scale_rel": 1.0,
+   "natural_mouth_state": "open",
+   "blink_available": true,
+   "frames": {
+    "eyes_open__mouth_closed": {
+     "png_512": "frames_512/happy_formal__eyes_open__mouth_closed.png",
+     "webp_512": "frames_512/happy_formal__eyes_open__mouth_closed.webp",
+     "webp_1024": "frames_1024/happy_formal__eyes_open__mouth_closed.webp",
+     "origin": "mouth AI-edited"
+    },
+    "eyes_closed__mouth_closed": {
+     "png_512": "frames_512/happy_formal__eyes_closed__mouth_closed.png",
+     "webp_512": "frames_512/happy_formal__eyes_closed__mouth_closed.webp",
+     "webp_1024": "frames_1024/happy_formal__eyes_closed__mouth_closed.webp",
+     "origin": "eyes AI-edited, mouth AI-edited"
+    },
+    "eyes_open__mouth_open": {
+     "png_512": "frames_512/happy_formal__eyes_open__mouth_open.png",
+     "webp_512": "frames_512/happy_formal__eyes_open__mouth_open.webp",
+     "webp_1024": "frames_1024/happy_formal__eyes_open__mouth_open.webp",
+     "origin": "real photo"
+    },
+    "eyes_closed__mouth_open": {
+     "png_512": "frames_512/happy_formal__eyes_closed__mouth_open.png",
+     "webp_512": "frames_512/happy_formal__eyes_closed__mouth_open.webp",
+     "webp_1024": "frames_1024/happy_formal__eyes_closed__mouth_open.webp",
+     "origin": "eyes AI-edited"
+    }
+   },
+   "quality": "Good. 3/4 view; hair and ear clean; blink shows clearly only on the near eye."
+  }
+ },
+ "sprites": {
+  "sprite_sheet_256": {
+   "png": "sprites/sprite_sheet_256.png",
+   "webp": "sprites/sprite_sheet_256.webp",
+   "cell": 256,
+   "columns": [
+    "eyes_open__mouth_closed",
+    "eyes_closed__mouth_closed",
+    "eyes_open__mouth_open",
+    "eyes_closed__mouth_open"
+   ],
+   "rows": [
+    "neutral",
+    "happy",
+    "thinking",
+    "surprised",
+    "cool",
+    "happy_formal"
+   ]
+  },
+  "sprite_sheet_neutral_512": {
+   "png": "sprites/sprite_sheet_neutral_512.png",
+   "cell": 512,
+   "columns": [
+    "eyes_open__mouth_closed",
+    "eyes_closed__mouth_closed",
+    "eyes_open__mouth_open",
+    "eyes_closed__mouth_open"
+   ],
+   "rows": [
+    "neutral"
+   ]
+  }
+ },
+ "animations": {
+  "idle_neutral": {
+   "webp": "animations/idle_neutral.webp",
+   "gif": "animations/idle_neutral.gif",
+   "size_webp": 512,
+   "size_gif": 320,
+   "fps": 25,
+   "loop_seconds": 7.7,
+   "content": "eyes open, blinks for 120 ms (includes a double blink)"
+  },
+  "talking_neutral": {
+   "webp": "animations/talking_neutral.webp",
+   "gif": "animations/talking_neutral.gif",
+   "size_webp": 512,
+   "size_gif": 320,
+   "fps": 25,
+   "loop_seconds": 6.0,
+   "content": "mouth flapping with pauses plus 2 blinks"
+  },
+  "per_pose": {
+   "happy": {
+    "idle": "animations/poses/idle_happy.webp",
+    "talking": "animations/poses/talking_happy.webp",
+    "size": 384
+   },
+   "thinking": {
+    "idle": "animations/poses/idle_thinking.webp",
+    "talking": "animations/poses/talking_thinking.webp",
+    "size": 384
+   },
+   "surprised": {
+    "idle": "animations/poses/idle_surprised.webp",
+    "talking": "animations/poses/talking_surprised.webp",
+    "size": 384
+   },
+   "cool": {
+    "idle": "animations/poses/idle_cool.webp",
+    "talking": "animations/poses/talking_cool.webp",
+    "size": 384
+   },
+   "happy_formal": {
+    "idle": "animations/poses/idle_happy_formal.webp",
+    "talking": "animations/poses/talking_happy_formal.webp",
+    "size": 384
+   }
+  },
+  "notes": "Idle for cool is static (sunglasses, no blink). GIFs have hard 1-bit alpha edges; prefer WebP."
+ },
+ "icons": {
+  "app_icon": {
+   "1024": "icons/app_icon_1024.png",
+   "1024_webp": "icons/app_icon_1024.webp",
+   "512": "icons/app_icon_512.png",
+   "256": "icons/app_icon_256.png",
+   "128": "icons/app_icon_128.png"
+  },
+  "logo_mark": "icons/logo_mark.png",
+  "logo_wordmark": {
+   "png": "icons/logo_konnibot.png",
+   "webp": "icons/logo_konnibot.webp"
+  },
+  "head_only_transparent": "icons/head_only_transparent.png",
+  "source": "neutral eyes_open__mouth_closed (real photo), v3 cut-out"
+ },
+ "contact_sheet": "contact_sheet.jpg",
+ "generation_method": "Real photos give one state per pose. Missing eye/mouth states were made by AI image edits of the same photo, aligned back with face landmarks; only a feathered eye or mouth region is pasted onto the real photo, so everything else stays pixel-identical across frames.",
+ "skipped_poses": {
+  "funny": "Skipped in v3 (poor wig/background separation); v2 cut-out kept in v2/.",
+  "calm": "Skipped in v3 (hazy low-contrast backlit photo); v2 cut-out kept in v2/."
+ },
+ "comparison": "comparison/v2_vs_v3.jpg",
+ "matting": {
+  "model": "BiRefNet portrait (ONNX, via rembg)",
+  "refinement": "pymatting closed-form alpha matting on a trimap from the BiRefNet alpha, estimate_foreground_ml for edge colours",
+  "head_restriction": "BiRefNet alpha gated by a smoothed face-parsing head region (hair, face, ears, beard, hats, glasses); neck/clothing excluded",
+  "same_alpha_for_all_frames": true,
+  "source_resolution": "the 1600 px-tall head crops from v1 (originals are 3088x2316 or larger; the crops are already close to native head resolution)"
+ },
+ "avatars": {
+  "description": "Squircle and round avatars, head cut-out on a coloured gradient. 12 variants (6 poses x 2 palettes: A = vivid, B = deep), plus a default avatar on cream matching the app icon. Pose and colour are the pairing used for the sheet; any pose can be combined with any colour at runtime from head_only masters.",
+  "formats": [
+   "png",
+   "webp"
+  ],
+  "sizes": [
+   512,
+   128
+  ],
+  "shapes": [
+   "squircle",
+   "round"
+  ],
+  "path_pattern": "avatars/{shape}/avatar_{pose}_{palette}_{bg_name}_{size}.{ext}",
+  "default": {
+   "squircle_512": "avatars/default_avatar_squircle_512.png",
+   "squircle_128": "avatars/default_avatar_squircle_128.png",
+   "round_512": "avatars/default_avatar_round_512.png",
+   "round_128": "avatars/default_avatar_round_128.png"
+  },
+  "variants": [
+   {
+    "id": "neutral_A_coral",
+    "pose": "neutral",
+    "palette": "A",
+    "bg_name": "coral",
+    "bg_hex": "#FF7A6B",
+    "files": {
+     "squircle_512": "avatars/squircle/avatar_neutral_A_coral_512.png",
+     "squircle_128": "avatars/squircle/avatar_neutral_A_coral_128.png",
+     "round_512": "avatars/round/avatar_neutral_A_coral_512.png",
+     "round_128": "avatars/round/avatar_neutral_A_coral_128.png"
+    }
+   },
+   {
+    "id": "neutral_B_forest",
+    "pose": "neutral",
+    "palette": "B",
+    "bg_name": "forest",
+    "bg_hex": "#2F8F5B",
+    "files": {
+     "squircle_512": "avatars/squircle/avatar_neutral_B_forest_512.png",
+     "squircle_128": "avatars/squircle/avatar_neutral_B_forest_128.png",
+     "round_512": "avatars/round/avatar_neutral_B_forest_512.png",
+     "round_128": "avatars/round/avatar_neutral_B_forest_128.png"
+    }
+   },
+   {
+    "id": "happy_A_amber",
+    "pose": "happy",
+    "palette": "A",
+    "bg_name": "amber",
+    "bg_hex": "#FFB547",
+    "files": {
+     "squircle_512": "avatars/squircle/avatar_happy_A_amber_512.png",
+     "squircle_128": "avatars/squircle/avatar_happy_A_amber_128.png",
+     "round_512": "avatars/round/avatar_happy_A_amber_512.png",
+     "round_128": "avatars/round/avatar_happy_A_amber_128.png"
+    }
+   },
+   {
+    "id": "happy_B_rust",
+    "pose": "happy",
+    "palette": "B",
+    "bg_name": "rust",
+    "bg_hex": "#C0562B",
+    "files": {
+     "squircle_512": "avatars/squircle/avatar_happy_B_rust_512.png",
+     "squircle_128": "avatars/squircle/avatar_happy_B_rust_128.png",
+     "round_512": "avatars/round/avatar_happy_B_rust_512.png",
+     "round_128": "avatars/round/avatar_happy_B_rust_128.png"
+    }
+   },
+   {
+    "id": "thinking_A_lime",
+    "pose": "thinking",
+    "palette": "A",
+    "bg_name": "lime",
+    "bg_hex": "#9BD65A",
+    "files": {
+     "squircle_512": "avatars/squircle/avatar_thinking_A_lime_512.png",
+     "squircle_128": "avatars/squircle/avatar_thinking_A_lime_128.png",
+     "round_512": "avatars/round/avatar_thinking_A_lime_512.png",
+     "round_128": "avatars/round/avatar_thinking_A_lime_128.png"
+    }
+   },
+   {
+    "id": "thinking_B_slate",
+    "pose": "thinking",
+    "palette": "B",
+    "bg_name": "slate",
+    "bg_hex": "#40506A",
+    "files": {
+     "squircle_512": "avatars/squircle/avatar_thinking_B_slate_512.png",
+     "squircle_128": "avatars/squircle/avatar_thinking_B_slate_128.png",
+     "round_512": "avatars/round/avatar_thinking_B_slate_512.png",
+     "round_128": "avatars/round/avatar_thinking_B_slate_128.png"
+    }
+   },
+   {
+    "id": "surprised_A_teal",
+    "pose": "surprised",
+    "palette": "A",
+    "bg_name": "teal",
+    "bg_hex": "#35C4B0",
+    "files": {
+     "squircle_512": "avatars/squircle/avatar_surprised_A_teal_512.png",
+     "squircle_128": "avatars/squircle/avatar_surprised_A_teal_128.png",
+     "round_512": "avatars/round/avatar_surprised_A_teal_512.png",
+     "round_128": "avatars/round/avatar_surprised_A_teal_128.png"
+    }
+   },
+   {
+    "id": "surprised_B_plum",
+    "pose": "surprised",
+    "palette": "B",
+    "bg_name": "plum",
+    "bg_hex": "#7B3FA0",
+    "files": {
+     "squircle_512": "avatars/squircle/avatar_surprised_B_plum_512.png",
+     "squircle_128": "avatars/squircle/avatar_surprised_B_plum_128.png",
+     "round_512": "avatars/round/avatar_surprised_B_plum_512.png",
+     "round_128": "avatars/round/avatar_surprised_B_plum_128.png"
+    }
+   },
+   {
+    "id": "cool_A_sky",
+    "pose": "cool",
+    "palette": "A",
+    "bg_name": "sky",
+    "bg_hex": "#4FB0F2",
+    "files": {
+     "squircle_512": "avatars/squircle/avatar_cool_A_sky_512.png",
+     "squircle_128": "avatars/squircle/avatar_cool_A_sky_128.png",
+     "round_512": "avatars/round/avatar_cool_A_sky_512.png",
+     "round_128": "avatars/round/avatar_cool_A_sky_128.png"
+    }
+   },
+   {
+    "id": "cool_B_indigo",
+    "pose": "cool",
+    "palette": "B",
+    "bg_name": "indigo",
+    "bg_hex": "#3F4DB8",
+    "files": {
+     "squircle_512": "avatars/squircle/avatar_cool_B_indigo_512.png",
+     "squircle_128": "avatars/squircle/avatar_cool_B_indigo_128.png",
+     "round_512": "avatars/round/avatar_cool_B_indigo_512.png",
+     "round_128": "avatars/round/avatar_cool_B_indigo_128.png"
+    }
+   },
+   {
+    "id": "happy_formal_A_violet",
+    "pose": "happy_formal",
+    "palette": "A",
+    "bg_name": "violet",
+    "bg_hex": "#9A8BFF",
+    "files": {
+     "squircle_512": "avatars/squircle/avatar_happy_formal_A_violet_512.png",
+     "squircle_128": "avatars/squircle/avatar_happy_formal_A_violet_128.png",
+     "round_512": "avatars/round/avatar_happy_formal_A_violet_512.png",
+     "round_128": "avatars/round/avatar_happy_formal_A_violet_128.png"
+    }
+   },
+   {
+    "id": "happy_formal_B_ocean",
+    "pose": "happy_formal",
+    "palette": "B",
+    "bg_name": "ocean",
+    "bg_hex": "#1F7FA8",
+    "files": {
+     "squircle_512": "avatars/squircle/avatar_happy_formal_B_ocean_512.png",
+     "squircle_128": "avatars/squircle/avatar_happy_formal_B_ocean_128.png",
+     "round_512": "avatars/round/avatar_happy_formal_B_ocean_512.png",
+     "round_128": "avatars/round/avatar_happy_formal_B_ocean_128.png"
+    }
+   }
+  ],
+  "sheet": "avatar_sheet.jpg",
+  "assignment_hint": "Assign avatars to bots by hashing the bot id into the 12 variants; template bots can use the same hash or the default avatar."
+ }
+}

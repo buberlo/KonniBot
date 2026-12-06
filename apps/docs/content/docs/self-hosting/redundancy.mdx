@@ -37,7 +37,7 @@ Build B fresh, never from a disk snapshot or image of A. Both need `sqlite3` (3.
    - Installer: run the install command with the DNS check off, since your domain still points at A. It ends saying HTTPS did not answer, because B cannot get a certificate yet; everything else is installed. Then stop B:
 
      ```sh
-     curl -fsSL https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/deploy/install.sh | sudo OMB_INSTALL_SKIP_DNS=1 sh -s -- --domain maus.example.com
+     curl -fsSL https://raw.githubusercontent.com/milind-soni/KonniBot/main/deploy/install.sh | sudo OMB_INSTALL_SKIP_DNS=1 sh -s -- --domain maus.example.com
      cd /opt/openmausbot && sudo docker compose stop
      ```
 
@@ -225,14 +225,14 @@ The last line is the standby's lease: MausBot on A refuses to start on that fold
 - **Routines can run twice.** B knows only the routine runs that were in the last copy. A routine run on A since then looks unrun to B, which runs its most recent occurrence late (one that came due within the last 12 hours) and marks older ones as missed.
 - **Copied as plain files, not checked:** a bot's Data tables (`bots/<id>/data.duckdb`), the engines' own databases (such as `~/.codex/*.sqlite`), browser sign-ins and bots' work folders. A file being written at the moment of a copy may not open on B.
 - **Engine sign-ins** are copied from A. An engine that renewed its sign-in after the last copy may ask you to sign in again on B.
-- **Versions.** The data folder records its format. A release can read what the release after it writes, but a server whose release is further behind may refuse A's data ("written by a newer OpenMausBot"). Keep B on A's version, or newer.
+- **Versions.** The data folder records its format. A release can read what the release after it writes, but a server whose release is further behind may refuse A's data ("written by a newer KonniBot"). Keep B on A's version, or newer.
 - **Secrets travel with the copy.** The data folder holds saved keys, logins (`logins.json.enc` with its key file `logins-key` beside it), engine sign-ins and paired sessions. Protect B, its copies and its SSH key as you protect A.
 
 ## What we tested, and what we did not
 
 **On Linux.** We ran the five scripts in an Ubuntu 24.04 container (`/bin/sh` is dash, GNU rsync 3.2.7, sqlite3 3.45.1, OpenSSH 9.6) with MausBot 0.1.173 from npm (`openmausbot serve`), run as a user with id 1001 in folders laid out as the installer lays them out. A and B were the same machine: B's two scripts as printed, A's two with `/opt/openmausbot` changed to `/srv/a/opt/openmausbot`, and B reaching A over SSH at `127.0.0.1` with the restricted key above. What we saw:
 
-- A made 40 bots while B pulled 24 times without a failure. A server started on B by mistake before the takeover refused (`This OpenMausBot data directory is already owned by a process on another machine`).
+- A made 40 bots while B pulled 24 times without a failure. A server started on B by mistake before the takeover refused (`This KonniBot data directory is already owned by a process on another machine`).
 - A was stopped with `kill -9` after 3 more bots. `mausbot-takeover` reported a 2-second-old copy. B answered with the 41 bots of the last copy, A's paired device was signed in on B, and both had the same server id and A's `.env`.
 - A pull after the takeover refused, and so did a pull with the marker removed by hand while B's server ran, and a pull with a lease a crashed server left. B's bots and `messages.db` were unchanged.
 - Pulls running in a loop during a takeover: 8 copied before it, 1,909 refused after it. B's three databases matched the last copies, and B started with every bot in them.

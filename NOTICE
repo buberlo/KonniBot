@@ -1,3 +1,17 @@
+KonniBot
+Copyright 2026 Konrad Kern
+
+KonniBot is a modified fork of OpenMausBot
+(https://github.com/milind-soni/OpenMausBot), Copyright 2026 Milind Soni and
+OpenMausBot contributors, used under the Apache License, Version 2.0.
+OpenMausBot and MausBot are trademarks of Supamaus Software. This fork is not
+affiliated with Supamaus Software.
+
+The template gallery is generated from buberlo/agent-templates at commit
+e5c1be58f184da0daa00bfdd3ff4376e7b347600 and from buberlo/agent-templates-web
+at commit 87854d04c2f99ac8c50ea440682cb417fd5a006b. Those repositories do not
+ship a LICENSE file. They are included here because Konrad Kern maintains them.
+
 OpenMausBot
 Copyright 2026 Milind Soni and OpenMausBot contributors
 

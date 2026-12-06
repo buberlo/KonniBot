@@ -563,7 +563,7 @@ jobs:
       - id: token
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          UPSTREAM: ${{ github.repository == 'milind-soni/OpenMausBot' }}
+          UPSTREAM: ${{ github.repository == 'buberlo/KonniBot' }}
         run: |
           if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
@@ -752,7 +752,7 @@ jobs:
           sudo chmod 4755 release/linux-unpacked/chrome-sandbox
           test "$(stat -c '%U:%G %a' release/linux-unpacked/chrome-sandbox)" = "root:root 4755"
       - name: Verify the installed browser with Ubuntu sandbox restrictions
-        run: node scripts/smoke-browser-bundle.mjs --resources /opt/OpenMausBot/resources
+        run: node scripts/smoke-browser-bundle.mjs --resources /opt/KonniBot/resources
       - name: Launch packaged app and verify lifecycle
         env:
           OMB_KEEP_SMOKE_DIR: "1"

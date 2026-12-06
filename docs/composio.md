@@ -1,22 +1,22 @@
 # Connect apps through Composio
 
-OpenMausBot uses one Composio project API key and one reusable Composio Session. That project key is the only Composio credential users need to provide. The Session enables Composio's multi-account mode with explicit account selection, so one OpenMausBot installation can keep several Slack, Gmail, Calendar, or other accounts connected without silently replacing the first one.
+KonniBot uses one Composio project API key and one reusable Composio Session. That project key is the only Composio credential users need to provide. The Session enables Composio's multi-account mode with explicit account selection, so one KonniBot installation can keep several Slack, Gmail, Calendar, or other accounts connected without silently replacing the first one.
 
 ## Packaged desktop app
 
 1. Open your project's [API Keys page](https://dashboard.composio.dev/~/project/settings/api-keys) in the Composio Dashboard (sign in or create a project first if asked).
 2. Create a project key there if the project has none, then copy it (it begins with `ak_`). The `ck_` key on the personal **Sessions & API Key** page is a different key and won't work.
-3. In OpenMausBot, open **Settings → API keys** and save it under **Self-host connected apps → Composio project key**.
+3. In KonniBot, open **Settings → API keys** and save it under **Self-host connected apps → Composio project key**.
 4. Open **Connected apps** and choose Gmail, GitHub, Slack, or another service. Enter a unique label such as `work` or `personal`, then finish the authorization in your normal browser.
 5. To connect another account for the same app, choose **Add account**, give it a unique label, and finish the second authorization in your browser.
 
-The Connected tab lists every account separately. **Disconnect** revokes only the account named on that row. OpenMausBot asks for a label for every new account and configures Composio to require explicit selection when more than one account could run a tool; a new OAuth flow never silently becomes the default for an existing connection.
+The Connected tab lists every account separately. **Disconnect** revokes only the account named on that row. KonniBot asks for a label for every new account and configures Composio to require explicit selection when more than one account could run a tool; a new OAuth flow never silently becomes the default for an existing connection.
 
 The desktop app validates the key before saving it. The key is encrypted using Electron's operating-system-backed `safeStorage`; the local JSON configuration stores only the non-secret Composio user and Session identifiers.
 
 ## MausBot Cloud
 
-A MausBot Cloud plan includes connected apps: there is no key to add. At every start a Cloud home's server makes sure it has its own installation on OpenMausBot's managed connection service, the same one the packaged desktop app registers with (`server/cloud-connected-apps.ts`, sharing `electron/managed-composio.mjs` with the app):
+A MausBot Cloud plan includes connected apps: there is no key to add. At every start a Cloud home's server makes sure it has its own installation on KonniBot's managed connection service, the same one the packaged desktop app registers with (`server/cloud-connected-apps.ts`, sharing `electron/managed-composio.mjs` with the app):
 
 - The first start registers the installation (`POST /v1/installations`) and keeps its token in `connected-apps-installation.json` in the data folder (`/data/.openmausbot`), owner-only (0600). The token is never written to `config.json`, sent to a client or logged.
 - Every later start serves that token at once and checks it with `GET /v1/me`. Only a refusal (401) registers a new installation; an outage or a rate limit keeps the token, so the Cloud's connected accounts are never stranded.
@@ -58,7 +58,7 @@ schedule that checks the app, or a webhook, does the job instead.
 
 ## Keeping traffic off the managed service
 
-**With your own project key saved**, the desktop app and a Cloud home do not register or check in with OpenMausBot's managed service, and connected apps go to Composio directly. An app-event automation made before the key was saved can still be paused, deleted or restored, but only here: its copy on the service is left alone and removed if you later go back to the service.
+**With your own project key saved**, the desktop app and a Cloud home do not register or check in with KonniBot's managed service, and connected apps go to Composio directly. An app-event automation made before the key was saved can still be paused, deleted or restored, but only here: its copy on the service is left alone and removed if you later go back to the service.
 
 **`OMB_COMPOSIO_BROKER=off`** in the environment of the desktop app, a server or a Cloud home turns the service off whether or not a key is saved: no registration, check-in, tool calls or app events. Connected apps then need your own key, and show the setup message until there is one. A saved installation is kept for if the switch is removed. `OMB_COMPOSIO_BROKER_URL` is not a switch: left blank it means the default service.
 
@@ -88,34 +88,34 @@ COMPOSIO_API_KEY=ak_your_project_key pnpm dev:server
 
 The browser-only development UI can also save a key to the owner-only `~/.openmausbot/config.json` file. Using the environment variable is preferred for headless and shared development machines.
 
-OpenMausBot creates a stable random user identifier for the installation (`openmausbot_…`), stores the returned Session identifier, and reuses that Session across launches. No Gmail, GitHub, Slack, or other provider tokens are stored by OpenMausBot; Composio owns their connection lifecycle.
+KonniBot creates a stable random user identifier for the installation (`openmausbot_…`), stores the returned Session identifier, and reuses that Session across launches. No Gmail, GitHub, Slack, or other provider tokens are stored by KonniBot; Composio owns their connection lifecycle.
 
 ## Apps already connected in your Composio project
 
-Composio keeps each connection under a Composio user, and a connection can't be moved to another user. Apps you connected in Composio's dashboard, its CLI or your own code sit under the user those used (the dashboard and CLI make their own, such as `pg-test-…`; your code may use `default` or its own ids). When you save a project key, and each time you open its row in **Settings → AI → Other services**, OpenMausBot reads the project's connected accounts across all users (at most 10 pages of 50) and groups the active ones by user: user id, app slugs and counts only, never an account's credentials.
+Composio keeps each connection under a Composio user, and a connection can't be moved to another user. Apps you connected in Composio's dashboard, its CLI or your own code sit under the user those used (the dashboard and CLI make their own, such as `pg-test-…`; your code may use `default` or its own ids). When you save a project key, and each time you open its row in **Settings → AI → Other services**, KonniBot reads the project's connected accounts across all users (at most 10 pages of 50) and groups the active ones by user: user id, app slugs and counts only, never an account's credentials.
 
 - If this computer's own user already has active connections, it stays as it is.
-- Otherwise, if exactly one earlier OpenMausBot installation's user has active connections, that user is used (a reinstall, or another computer of yours), as before.
+- Otherwise, if exactly one earlier KonniBot installation's user has active connections, that user is used (a reinstall, or another computer of yours), as before.
 - Otherwise, if exactly one user in the project has active connections, that user is used at once: its apps show as connected and your bots can use them, with nothing to connect again.
 - Otherwise (several users, a listing cut short, or accounts Composio names no user for) nothing changes, and the key's row says **Your Composio account already has connected apps** with a list of those users (`default` first) and **Use these**.
 
-Choosing another user only changes which one this computer uses; nothing in Composio is deleted or revoked, and **Switch back** returns to the user used before. When the chosen user connected an app with one of your own auth configs, OpenMausBot names that config in its Sessions and turns **Tool Router** on for it, since a Session sees an account only through its auth config; when it can't, the row says which apps need connecting again. An app with more than 10 active accounts under one user is named in the row: a Session can use at most 10 of them.
+Choosing another user only changes which one this computer uses; nothing in Composio is deleted or revoked, and **Switch back** returns to the user used before. When the chosen user connected an app with one of your own auth configs, KonniBot names that config in its Sessions and turns **Tool Router** on for it, since a Session sees an account only through its auth config; when it can't, the row says which apps need connecting again. An app with more than 10 active accounts under one user is named in the row: a Session can use at most 10 of them.
 
 Bots whose connected apps are on and not limited to a list use the newly available apps at once, as with any new connection. A bot limited to specific apps keeps its list; add the apps under its **Access** settings.
 
-**Remove** on an app or account of such a user (any user OpenMausBot did not make) does not delete or revoke it in Composio: it stops this computer using it. The Session is made again without that app (`toolkits.disable`), or pinned to the app's remaining accounts (`connected_accounts`). If Composio refuses that Session, nothing changes and the app stays in use, with Composio's answer shown. Connecting that app again here brings its accounts back. A dead account is never deleted from your project when a new sign-in reuses its name: the new account gets the name with a short suffix. Bots can't remove such a user's connections either (its Sessions are made with `enable_connection_removal` off). Accounts of this app's own users are removed and revoked as before.
+**Remove** on an app or account of such a user (any user KonniBot did not make) does not delete or revoke it in Composio: it stops this computer using it. The Session is made again without that app (`toolkits.disable`), or pinned to the app's remaining accounts (`connected_accounts`). If Composio refuses that Session, nothing changes and the app stays in use, with Composio's answer shown. Connecting that app again here brings its accounts back. A dead account is never deleted from your project when a new sign-in reuses its name: the new account gets the name with a short suffix. Bots can't remove such a user's connections either (its Sessions are made with `enable_connection_removal` off). Accounts of this app's own users are removed and revoked as before.
 
 A Team Cloud, or a self-hosted server several people sign in to, never does any of this and does not even list the project's accounts, because every member's bots would then get that person's apps; members keep their own `omb_member_…` users, which are never offered. With the managed service there is nothing to choose. App events are not available with your own key, so nothing there follows the chosen user.
 
 A personal Composio key (`uak_…`) is refused with an explanation: it reaches the apps you connected for yourself in Composio's own app (Composio Connect and Composio's own clients), which live in your organisation's consumer project. A project key can't see those, and using them needs your organisation and project ids as well as the key. Sign in with **Composio Connect** under **Apps** instead (the key's row points there while no key is saved, and when a saved key's project has no connected apps): one connection carries every app authorized there, and every bot whose MCP servers are not limited to a list can use it.
 
-Sessions created by older OpenMausBot versions are upgraded in place by creating a multi-account Session for the same stable Composio user. Connected accounts belong to that user, so existing grants remain available while the new Session adds explicit multi-account routing. Each toolkit is capped at five usable accounts.
+Sessions created by older KonniBot versions are upgraded in place by creating a multi-account Session for the same stable Composio user. Connected accounts belong to that user, so existing grants remain available while the new Session adds explicit multi-account routing. Each toolkit is capped at five usable accounts.
 
 ## Multiple Google and Slack accounts
 
-Yes. Gmail, Google Calendar, Google Drive, and the other Google toolkits can each hold multiple labeled authorizations, and Slack can hold multiple labeled workspace/account authorizations. Accounts are scoped to the OpenMausBot installation's stable Composio user and appear by alias and connected-account ID in **Connected apps**.
+Yes. Gmail, Google Calendar, Google Drive, and the other Google toolkits can each hold multiple labeled authorizations, and Slack can hold multiple labeled workspace/account authorizations. Accounts are scoped to the KonniBot installation's stable Composio user and appear by alias and connected-account ID in **Connected apps**.
 
-If a provider or restricted Composio project policy prevents another authorization, the safe fallback is a separate OpenMausBot installation/configuration using its own Composio project key, which gives it its own Composio user; a second personal installation on the same project key picks up the earlier installation's user instead. Re-authorizing the same single-account Session is not a safe workaround: it can change which grant is selected. Do not share raw provider tokens or place them in bot prompts.
+If a provider or restricted Composio project policy prevents another authorization, the safe fallback is a separate KonniBot installation/configuration using its own Composio project key, which gives it its own Composio user; a second personal installation on the same project key picks up the earlier installation's user instead. Re-authorizing the same single-account Session is not a safe workaround: it can change which grant is selected. Do not share raw provider tokens or place them in bot prompts.
 
 The hosted/managed connected-apps broker exposes the same account-aware response shape and account-specific removal routes as the self-hosted project-key mode; it does not send broker or provider credentials to the renderer.
 
@@ -153,17 +153,17 @@ Each app you connect uses the Composio project's authorization for that app. Unl
 - **Filters, the vacation responder, IMAP and POP settings** need `https://www.googleapis.com/auth/gmail.settings.basic`.
 - **Forwarding addresses, send-as aliases and delegates** need `https://www.googleapis.com/auth/gmail.settings.sharing`.
 
-Without the permission, Google refuses the call with `403 ACCESS_TOKEN_SCOPE_INSUFFICIENT`. Reconnecting the account does not help: the consent screen asks for the same permissions every time. OpenMausBot adds a note to that refusal, so the bot tells you what to change instead of retrying.
+Without the permission, Google refuses the call with `403 ACCESS_TOKEN_SCOPE_INSUFFICIENT`. Reconnecting the account does not help: the consent screen asks for the same permissions every time. KonniBot adds a note to that refusal, so the bot tells you what to change instead of retrying.
 
 To grant the permission:
 
 1. In the [Composio Dashboard](https://dashboard.composio.dev), open your project's **Auth Configs** and create an auth config for the app (for example Gmail) that uses your own OAuth app credentials.
 2. Add the permissions you need to it and keep it enabled.
-3. In OpenMausBot, open **Connected apps** and reconnect the account. The consent screen now asks for the added permissions.
+3. In KonniBot, open **Connected apps** and reconnect the account. The consent screen now asks for the added permissions.
 
-OpenMausBot uses your project's own auth config for an app automatically, in place of the Composio-managed one. If there are several enabled ones for the same app, it uses the most recently created, and it skips disabled ones. Google may require your OAuth app to list the added permissions on its consent screen, and to be verified before people outside your organization can grant them.
+KonniBot uses your project's own auth config for an app automatically, in place of the Composio-managed one. If there are several enabled ones for the same app, it uses the most recently created, and it skips disabled ones. Google may require your OAuth app to list the added permissions on its consent screen, and to be verified before people outside your organization can grant them.
 
-On a MausBot Cloud plan, connected apps run through OpenMausBot's managed connection service rather than your own Composio project, so you cannot add permissions yourself; ask OpenMausBot support instead.
+On a MausBot Cloud plan, connected apps run through KonniBot's managed connection service rather than your own Composio project, so you cannot add permissions yourself; ask KonniBot support instead.
 
 ## Files a tool takes
 
@@ -183,16 +183,16 @@ Some apps, such as Xero and Buffer, have no sign-in that Composio provides: they
 
 With your own Composio project key, create the auth config in the Composio dashboard (**Auth Configs → Create**), keep it enabled, then connect the app. Nothing else is needed:
 
-- A Tool Router Session uses one of your auth configs only while that config is *enabled for Tool Router*. A config you made yourself can have that off, and the dashboard may not show it. When an app is connected (its Connect card appears, you click **Connect**, or a bot's call to it fails for want of a config), OpenMausBot turns it on for the app's config through Composio's API. It changes nothing else in your project, and nothing for apps you don't connect.
-- OpenMausBot then names the config in its Session (`auth_configs`), changing the Session in place, so a bot that is already running keeps its tools and picks the config up on its next call. If Composio won't change the Session, a new one is made under the same Composio user, so existing connections stay.
-- If an app has several enabled auth configs, OpenMausBot uses the most recently created and tells the bot which one in the card's tool result.
-- OpenMausBot reads your project's auth configs at most once a minute, and again right away when Composio reports a missing one, so a config made while a bot is working is found on the next try. If they cannot be read, the Session keeps the ones it last read; if Composio refuses a config, connecting that app says what Composio said.
+- A Tool Router Session uses one of your auth configs only while that config is *enabled for Tool Router*. A config you made yourself can have that off, and the dashboard may not show it. When an app is connected (its Connect card appears, you click **Connect**, or a bot's call to it fails for want of a config), KonniBot turns it on for the app's config through Composio's API. It changes nothing else in your project, and nothing for apps you don't connect.
+- KonniBot then names the config in its Session (`auth_configs`), changing the Session in place, so a bot that is already running keeps its tools and picks the config up on its next call. If Composio won't change the Session, a new one is made under the same Composio user, so existing connections stay.
+- If an app has several enabled auth configs, KonniBot uses the most recently created and tells the bot which one in the card's tool result.
+- KonniBot reads your project's auth configs at most once a minute, and again right away when Composio reports a missing one, so a config made while a bot is working is found on the next try. If they cannot be read, the Session keeps the ones it last read; if Composio refuses a config, connecting that app says what Composio said.
 
-An account you connected in the Composio dashboard belongs to a different Composio user than OpenMausBot's, so OpenMausBot does not see it: connect the app once from OpenMausBot.
+An account you connected in the Composio dashboard belongs to a different Composio user than KonniBot's, so KonniBot does not see it: connect the app once from KonniBot.
 
-A bot can also name one auth config for an app: `COMPOSIO_MANAGE_CONNECTIONS` with `"auth_config_id": "ac_…"` next to a single toolkit, or `toolkits: [{ "name": "xero", "action": "add", "auth_config_id": "ac_…" }]` (`auth_config_override` is read as well). OpenMausBot adds `auth_config_id` to the tool's description so bots can see it. It checks the id in your project before it shows the Connect card (it must exist, belong to that app and be enabled) and keeps the choice in `composio-auth-configs.json` in the data folder, so later Sessions use it while it stays usable.
+A bot can also name one auth config for an app: `COMPOSIO_MANAGE_CONNECTIONS` with `"auth_config_id": "ac_…"` next to a single toolkit, or `toolkits: [{ "name": "xero", "action": "add", "auth_config_id": "ac_…" }]` (`auth_config_override` is read as well). KonniBot adds `auth_config_id` to the tool's description so bots can see it. It checks the id in your project before it shows the Connect card (it must exist, belong to that app and be enabled) and keeps the choice in `composio-auth-configs.json` in the data folder, so later Sessions use it while it stays usable.
 
-OpenMausBot's managed connection service (the desktop default and MausBot Cloud) runs on OpenMausBot's own Composio project, which cannot use an auth config in yours. For such an app it says so in one line: add your own Composio project key in **Settings → API keys**; OpenMausBot then uses your auth config for that app from that project.
+KonniBot's managed connection service (the desktop default and MausBot Cloud) runs on KonniBot's own Composio project, which cannot use an auth config in yours. For such an app it says so in one line: add your own Composio project key in **Settings → API keys**; KonniBot then uses your auth config for that app from that project.
 
 ## Browser authorization recovery
 
@@ -219,7 +219,7 @@ app whose accounts all stopped working shows **Reconnect**, which removes the
 newest stopped account and signs in again under its label; each stopped account
 beside a working one has its own **Reconnect**. When a connected-app call fails
 because the account is signed out (Composio's `USER_NOT_LOGGED_IN`, a 401, or no
-connected account), OpenMausBot adds a note telling the bot to call
+connected account), KonniBot adds a note telling the bot to call
 `COMPOSIO_MANAGE_CONNECTIONS`, which shows the person a reconnect card. That
 tool stays available to a bot with no app grants, and a failed `tools/list` is
 retried once and then answered with the last list the connection service gave.
@@ -262,7 +262,7 @@ The workspace-level connections above say which accounts exist. A second, per-bo
 
 A bot with no grant record at all keeps the legacy behavior: every tool on every connected app it can see. Assigning the first grant switches the bot to exact-tool mode — a service not on the list grants nothing, even when the workspace is connected to it.
 
-**Nothing changes until you assign.** Upgrading OpenMausBot does not alter any bot's access: existing bots keep the all-tools default until someone edits their grants. An emptied grant list is deliberate and means "no tools on any connected app." The one exception is an app a bot's **Apps** switch turns on (its read or write level) that its tool list leaves out: that app gets all of its tools, so a switch that shows an app on always lets the bot use it.
+**Nothing changes until you assign.** Upgrading KonniBot does not alter any bot's access: existing bots keep the all-tools default until someone edits their grants. An emptied grant list is deliberate and means "no tools on any connected app." The one exception is an app a bot's **Apps** switch turns on (its read or write level) that its tool list leaves out: that app gets all of its tools, so a switch that shows an app on always lets the bot use it.
 
 **Imported bots land with no grants.** Shareable packages and team imports never carry grants — an imported bot starts with connected apps off, and any grants it later gets are chosen by the importing workspace. Grants also never appear in exports; only the workspace's own private team backup keeps them.
 

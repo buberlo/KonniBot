@@ -11,6 +11,7 @@ import { aiChoices, aiWorks, firstAis, type FirstAiKind } from "@/lib/onboarding
 import type { InstanceInfo } from "@/state/store";
 import { sameFields, useStoreSelector } from "@/state/store-select";
 import { freeFallback } from "../../../shared/ai-ranking";
+import { ProviderChoice } from "@/components/template-gallery/ProviderChoice";
 import { ConnectAiDialog } from "./ConnectAi";
 import { SignInPill, useSignInPill } from "./SignInPill";
 import { aiRuns, useWelcomeAi } from "./welcome-ai";
@@ -70,13 +71,15 @@ export function FirstAiScreen({ onConnected, onLater, usageData, onUsageData }: 
           ) : maus ? (
             <BotAvatar bot={maus} size={MASCOT_SIZE} />
           ) : (
-            <KonniBotPortrait size={MASCOT_SIZE} label={productName()} />
+            <KonniBotPortrait size={MASCOT_SIZE} label={productName()} pose="happy_formal" />
           )}
         </span>
         <h1 id="welcome-title" className="mt-6 max-w-[560px] text-[28px] font-normal leading-[34px] tracking-[-0.02em] text-ink">
           {t("onboarding.welcome.title", { app: productName() })}
         </h1>
         <p className="mt-2 max-w-[420px] text-[14px] leading-5 text-ink-secondary">{t("onboarding.welcome.connect")}</p>
+        <p className="mt-2 max-w-[460px] text-[13px] leading-5 text-ink-tertiary">{t("provider.standalone")}</p>
+        <div className="mt-4 w-full max-w-[520px] text-left"><ProviderChoice onChosen={onLater} /></div>
         <div data-first-ais="" className="mt-8 flex w-[320px] max-w-full flex-col items-center gap-2">
           {shown.map(({ kind, instance }, index) => (
             <SignInPill key={kind} pill={pills[kind]} instance={instance} quiet={index > 0}

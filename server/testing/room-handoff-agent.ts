@@ -4,8 +4,11 @@ import { spawn } from "node:child_process";
 import { appendFileSync, readFileSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { CONTINUATION_HEADER, USER_MESSAGE_HEADER } from "../turn-context.ts";
 import { waitForExit } from "./cleanup.ts";
+
+// Duplicated so a copied fake CLI starts without the server tree.
+export const USER_MESSAGE_HEADER = "[Now reply to the user's latest message:]";
+export const CONTINUATION_HEADER = "[Current continuation:]";
 
 type AgentsIntegration = { command: string; args: string[]; env: Record<string, string> };
 

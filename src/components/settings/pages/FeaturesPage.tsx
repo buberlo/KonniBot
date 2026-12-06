@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { LocaleKey } from "@/locales";
 import { t } from "@/lib/i18n";
 import { useFeature, type Feature } from "@/lib/use-feature";
+import { ProviderChoice } from "../../template-gallery/ProviderChoice";
 import { api, type ConfigStatus } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { SettingRow, SettingsGroup, SettingsRows, Switch } from "../../SettingsPrimitives";
@@ -13,6 +14,7 @@ const COPY: Record<Feature, { title: LocaleKey; line: LocaleKey }> = {
   suggestedReplies: { title: "settings.features.suggestedReplies", line: "settings.features.suggestedRepliesLine" },
   skillsLibrary: { title: "settings.features.skillsLibrary", line: "settings.features.skillsLibraryLine" },
   promotions: { title: "settings.features.promotions", line: "settings.features.promotionsLine" },
+  templateProvider: { title: "provider.only", line: "provider.onlyLine" },
 };
 
 /** One switch kept in this place's config.json; shown once its server says it knows the switch. */
@@ -56,6 +58,7 @@ export function FeaturesPage() {
         <FeatureRow name="suggestedReplies" />
         {ctx.advanced && <FeatureRow name="skillsLibrary" />}
         <FeatureRow name="promotions" />
+        <ProviderChoice />
       </SettingsRows>
     </SettingsGroup>
   );

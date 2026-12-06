@@ -3,7 +3,7 @@
 The first run lands in the chat. With an AI working, there is no screen at all: MausBot is introduced as the Chief of
 Staff where there is none, and its chat opens with its three lines, its follow-up (written once by the server,
 `POST /api/bots/:id/helper-followup`, from what the app found, never by asking an AI) and chips that offer only what is
-still missing. With no AI working, one screen comes first, "Welcome to OpenMausBot": the sign-ins (Claude, ChatGPT and
+still missing. With no AI working, one screen comes first, "Welcome to KonniBot": the sign-ins (Claude, ChatGPT and
 OpenCode) with "Other ways to connect · Set up later" under them; once an AI answers its one test message, or Set up
 later is pressed, the same chat opens. Someone new (no welcome finished before, no reply yet) has What's new counted as
 seen, so it never covers their first reply; someone upgrading keeps it. The app tour starts only from Settings → Replay
@@ -74,7 +74,7 @@ What each first-run surface depends on, and how it was checked:
 |---|---|---|
 | Desktop app, own server (full bridge, `remoteClient` present) | The two-screen first run, decided without a new request | `src/components/onboarding/WelcomeGate.test.ts`, `src/components/onboarding/WelcomeFlow.test.ts` |
 | Hosted workspace opened inside the desktop app (reduced bridge, no `remoteClient`) | Treated like a browser: the server is asked | `src/components/onboarding/WelcomeGate.test.ts` |
-| Packaged desktop with the organization bridge | An optional "Using OpenMausBot at work?" row under Other ways in Connect an AI; a signed-in Company engine counts as ready | `src/components/onboarding/beats/OrganisationRow.test.ts`, `src/components/onboarding/ConnectAi.test.ts` (fake bridge) |
+| Packaged desktop with the organization bridge | An optional "Using KonniBot at work?" row under Other ways in Connect an AI; a signed-in Company engine counts as ready | `src/components/onboarding/beats/OrganisationRow.test.ts`, `src/components/onboarding/ConnectAi.test.ts` (fake bridge) |
 | Browser, admin of a hosted workspace | The first screen only, with the shared-workspace line, then the chat | `src/components/onboarding/WelcomeGate.test.ts`, `src/components/onboarding/WelcomeFlow.test.ts`, `src/lib/onboarding.test.ts` |
 | Browser, hosted member (no admin scope) | No welcome flow; one dismissible note kept in browser storage; no first-conversation spotlights | `src/components/onboarding/WelcomeGate.test.ts`, `src/components/onboarding/FirstConversationTour.test.ts` |
 | Browser, client-scope session on a server that is not hosted | Nothing new: the flow does not open itself (it could not be saved); Settings replay and spotlights as before | `src/components/onboarding/WelcomeGate.test.ts`, `src/lib/onboarding.test.ts` |

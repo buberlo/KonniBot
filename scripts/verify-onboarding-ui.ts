@@ -74,7 +74,7 @@ await textVisible(`Hey! I'm ${first.name}. I'm new here.`);
 await textVisible("I looked around");
 await screenshot("chat");
 const snap = await snapshot();
-for (const gone of ["Meet OpenMausBot", "Introducing your Chief of Staff", "Create Chief of Staff"]) assert.equal(snap.includes(gone), false, gone);
+for (const gone of ["Meet KonniBot", "Introducing your Chief of Staff", "Create Chief of Staff"]) assert.equal(snap.includes(gone), false, gone);
 assert.equal(await evaluate("document.querySelectorAll('[data-welcome]').length"), 0, "no welcome screen");
 const met = await evaluate("fetch('/api/bots').then(r => r.json()).then(data => data.bots.find(bot => bot.defaultBot && !bot.hidden))");
 assert.equal(met?.welcomed, true, "MausBot is introduced, so its old first-launch card never comes");

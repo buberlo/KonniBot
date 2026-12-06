@@ -86,6 +86,10 @@ export function getDraft(store: Store, id: string): string {
   return value;
 }
 
+export function prefillDraft(id: string, text: string): void {
+  setDraft(getStore(), id, text);
+}
+
 export function setDraft(store: Store, id: string, text: string): void {
   memoryFor(store, textDraftsByStore, fallbackTextDrafts).set(id, text);
   if (store) saveDraftLater(store, id);
