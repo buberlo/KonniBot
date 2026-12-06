@@ -42,6 +42,19 @@ describe("template gallery data", () => {
   });
 });
 
+describe("catalog ranking", () => {
+  const index = galleryIndexSchema.parse(read("public/template-gallery/index.json")).templates;
+  const top = (text: string) => rankTemplates(index, { text, limit: 1 })[0]?.id;
+
+  it("puts the closest template first for a fixed set of jobs", () => {
+    expect(top("write a newsletter")).toBe("newsletter-workflow");
+    expect(top("draft an invoice")).toBe("invoicing-workflow");
+    expect(top("restore a backup")).toBe("proxmox-vzdump-backup-restore-test-v1");
+    expect(top("csat support quality")).toBe("qos-csat-workflow");
+    expect(top("property listing")).toBe("property-listings-workflow");
+  });
+});
+
 describe("template ranking", () => {
   const entries = [
     { id: "newsletter", version: "1.0.0", title: "Newsletter", domain: "content-marketing", category: "newsletter", tags: ["newsletter"], risk: "low" as const, updated: "2026-11-23", purpose: "Draft a newsletter", whenToUse: "When a send is due", workflow: "Outline, draft, review", toolNames: ["email"], targets: ["grokbot"], quality: 0.9, exampleLead: "Example 1", screenshot: "/a.svg" },

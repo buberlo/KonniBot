@@ -1,3 +1,5 @@
+import { packFromFavourites, type LocalPack } from "../../shared/template-effort.ts";
+import { parseShareDocument } from "../../shared/template-activity.ts";
 import { parsePackageDocument, type PackageDocument } from "../../shared/package-format.ts";
 import type { GalleryLanguage, GalleryTone } from "../../shared/template-gallery-edit.ts";
 import { splitExamplePrompt } from "../../shared/template-gallery-plan.ts";
@@ -9,6 +11,7 @@ const START = "konnibot.gallery.start";
 const CHIP = "konnibot.gallery.chip";
 const RECENT = "konnibot.gallery.recent";
 const FAVORITES = "konnibot.gallery.favorites";
+const PACKS = "konnibot.gallery.packs";
 
 export interface SavedTemplate {
   id: string;
@@ -61,6 +64,28 @@ export function newSavedId(): string {
   return `mine-${[...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 }
 
+export function savedFromShare(value: unknown): SavedTemplate | null {
+  const file = parseShareDocument(value);
+  if (!file) return null;
+  return {
+    id: newSavedId(),
+    sourceId: file.id,
+    version: "1.0.0",
+    title: file.title,
+    name: file.title,
+    description: file.purpose,
+    instructions: file.workflow,
+    toolNames: file.tools.map((tool) => tool.name),
+    tone: "plain",
+    language: "follow",
+    savedAt: new Date().toISOString(),
+  };
+}
+
+export function savedFromAny(value: unknown): SavedTemplate | null {
+  return savedFromShare(value) ?? savedFromPackage(value);
+}
+
 export function savedFromPackage(value: unknown): SavedTemplate | null {
   let document: PackageDocument;
   try { document = parsePackageDocument(value); } catch { return null; }
@@ -101,6 +126,24 @@ export function loadRecentIds(): string[] {
 export function rememberTemplate(id: string): string[] {
   const next = [id, ...loadRecentIds().filter((item) => item !== id)].slice(0, 8);
   write(RECENT, JSON.stringify(next));
+  return next;
+}
+
+export function loadLocalPacks(): LocalPack[] {
+  const raw = read(PACKS);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as LocalPack[];
+    return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item.slug === "string" && Array.isArray(item.templateIds)) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveFavouritePack(ids: readonly string[]): LocalPack[] {
+  const pack = packFromFavourites(ids);
+  const next = pack ? [pack, ...loadLocalPacks().filter((item) => item.slug !== pack.slug)].slice(0, 8) : loadLocalPacks();
+  write(PACKS, JSON.stringify(next));
   return next;
 }
 

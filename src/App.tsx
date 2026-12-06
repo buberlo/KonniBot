@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { ChevronLeft, Loader2, Menu } from "lucide-react";
 import { CLOUD_LINK_SETTINGS, openBot, StoreProvider, useStore } from "@/state/store";
 import { sameFields, useStoreSelector } from "@/state/store-select";
@@ -21,7 +21,6 @@ import { cloudAccountBridge, openCloudOnWeb } from "@/lib/cloud-add-web";
 import { parseComputerHelp } from "@/lib/computer-control";
 import { viewerClosedRelease } from "@/components/computer-takeover";
 import { Sidebar } from "@/components/Sidebar";
-import { TemplateProviderHome } from "@/components/template-gallery/TemplateProviderHome";
 import { ChatView } from "@/components/ChatView";
 import { HandoffExchangeHost } from "@/components/HandoffExchange";
 import { useRoomFeed } from "@/components/room-feed/use-room-feed";
@@ -484,7 +483,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
           onOpenComputer={openComputerFromWorkspace}
         />
       ) : provider ? (
-        <TemplateProviderHome />
+        <TemplateProviderGate />
       ) : teamWelcomeOn && team ? (
         <TeamWelcome team={team} invitedBy={teamWelcomeRecord?.invitedBy ?? null} />
       ) : firstRun === "welcome" ? (
@@ -615,6 +614,16 @@ function Application() {
       </StoreProvider>
     </DesktopCapabilitiesProvider>
   );
+}
+
+function TemplateProviderGate() {
+  const [Home, setHome] = useState<ComponentType | null>(null);
+  useEffect(() => {
+    let current = true;
+    void import("@/components/template-gallery/TemplateProviderHome").then((mod) => { if (current) setHome(() => mod.TemplateProviderHome); });
+    return () => { current = false; };
+  }, []);
+  return Home ? <Home /> : null;
 }
 
 export default function App() {

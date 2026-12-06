@@ -77,9 +77,9 @@ export function HarnessExport({ templates, onClose }: { templates: readonly Harn
     setConflicts([]);
     setNote(t("provider.installed"));
   };
-  return <section data-harness-export="" className="space-y-3 rounded-xl border border-hairline/40 px-3 py-3">
+  return <section data-harness-export="" role="region" aria-labelledby="harness-export-title" className="space-y-3 rounded-xl border border-hairline/40 px-3 py-3">
     <div className="flex items-center justify-between gap-2">
-      <h3 className="text-[15px] font-semibold text-ink">{t("provider.exportTitle")}</h3>
+      <h3 id="harness-export-title" className="text-[15px] font-semibold text-ink">{t("provider.exportTitle")}</h3>
       <button type="button" className="text-[13px] text-ink-tertiary hover:text-ink" onClick={onClose}>{t("provider.cancel")}</button>
     </div>
     <label className="text-[13px] text-ink-secondary">{t("provider.target")}

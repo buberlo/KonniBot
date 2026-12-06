@@ -12,6 +12,7 @@ import type { InstanceInfo } from "@/state/store";
 import { sameFields, useStoreSelector } from "@/state/store-select";
 import { freeFallback } from "../../../shared/ai-ranking";
 import { ProviderChoice } from "@/components/template-gallery/ProviderChoice";
+import { SampleRun } from "@/components/template-gallery/SampleRun";
 import { ConnectAiDialog } from "./ConnectAi";
 import { SignInPill, useSignInPill } from "./SignInPill";
 import { aiRuns, useWelcomeAi } from "./welcome-ai";
@@ -78,6 +79,7 @@ export function FirstAiScreen({ onConnected, onLater, usageData, onUsageData }: 
           {t("onboarding.welcome.title", { app: productName() })}
         </h1>
         <p className="mt-2 max-w-[420px] text-[14px] leading-5 text-ink-secondary">{t("onboarding.welcome.connect")}</p>
+        <p className="mt-2 max-w-[460px] text-[13px] leading-5 text-ink-secondary">{t("onboarding.welcome.signInHint")}</p>
         <p className="mt-2 max-w-[460px] text-[13px] leading-5 text-ink-tertiary">{t("provider.standalone")}</p>
         <div className="mt-4 w-full max-w-[520px] text-left"><ProviderChoice onChosen={onLater} /></div>
         <div data-first-ais="" className="mt-8 flex w-[320px] max-w-full flex-col items-center gap-2">
@@ -95,6 +97,7 @@ export function FirstAiScreen({ onConnected, onLater, usageData, onUsageData }: 
           <button type="button" data-welcome-later="" onClick={() => { step("later"); onLater(); }} className="rounded transition-colors hover:text-ink">{t("onboarding.meet.setupLater")}</button>
         </p>
         {failure && <p role="alert" className="mt-2 max-w-[420px] text-[13px] leading-[18px] text-danger">{failure}</p>}
+        <SampleRun />
         {usageData !== null && <label className="mt-8 flex max-w-[420px] cursor-pointer items-start gap-2 text-left text-[12px] leading-[18px] text-ink-secondary">
           <input type="checkbox" data-welcome-usage-data="" checked={usageData} onChange={(event) => onUsageData(event.target.checked)} className="mt-0.5 size-3.5 shrink-0 accent-accent" />
           <span>
