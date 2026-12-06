@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { hasActiveConnection } from "@/lib/connector-status";
 import { preloadConnectedApps } from "@/lib/connected-apps";
 import { needsConnection } from "../../../shared/template-gallery-rank.ts";
+import { estimateRun } from "../../../shared/template-effort.ts";
 import { planSteps, riskSentence, templateBadges, type BadgeDifficulty, type BadgeSetup } from "../../../shared/template-gallery-plan.ts";
 import { connectionMatch } from "../../../shared/template-gallery-show.ts";
 import type { GalleryIndexEntry, GalleryRisk } from "../../../shared/template-gallery.ts";
@@ -14,6 +15,8 @@ import { inputCls } from "../bot-settings/field";
 export const RISK_KEY: Record<GalleryRisk, LocaleKey> = {
   low: "gallery.risk.low", medium: "gallery.risk.medium", high: "gallery.risk.high",
 };
+
+const COST_KEY = { none: "gallery.cost.none", low: "gallery.cost.low", metered: "gallery.cost.metered" } as const satisfies Record<string, LocaleKey>;
 
 const DIFFICULTY_KEY: Record<BadgeDifficulty, LocaleKey> = {
   easy: "gallery.badgeEasy", care: "gallery.badgeCare", careful: "gallery.badgeCareful",
@@ -69,6 +72,7 @@ export function PlanCard(props: {
 }) {
   const connected = useConnectedKeys();
   const steps = planSteps(props.workflow);
+  const effort = estimateRun({ risk: props.risk, toolCount: props.tools.length, workflow: props.workflow });
   const missing = props.tools.some((tool) => needsConnection(tool.name) && !connectionMatch(tool.catalogId ?? tool.name, connected));
   return <section data-gallery-plan={props.id} className="space-y-4">
     <div className="flex items-center gap-3">
@@ -76,6 +80,7 @@ export function PlanCard(props: {
       <div className="min-w-0">
         <h3 className="text-[20px] font-semibold tracking-[-0.01em] text-ink">{props.title}</h3>
         <p className="mt-1 text-[13px] text-ink-secondary">{props.purpose}</p>
+        <p className="mt-1 text-[12px] text-ink-tertiary" data-gallery-effort="">{t("gallery.effort", { minutes: effort.minutes, cost: t(COST_KEY[effort.cost]) })}</p>
       </div>
     </div>
     {steps.length > 0 && <div>

@@ -13403,5 +13403,15 @@
   "onboarding.sample.prompt": "What should the brief cover?",
   "onboarding.sample.placeholder": "A first week with KonniBot",
   "onboarding.sample.run": "Run the sample",
-  "onboarding.sample.again": "Run again"
+  "onboarding.sample.again": "Run again",
+  "gallery.effort": "About {minutes} min · {cost}",
+  "gallery.cost.none": "No extra cost",
+  "gallery.cost.low": "Light use",
+  "gallery.cost.metered": "May use a paid tool",
+  "gallery.importDrop": "Drop a .konnibot-template.json file here, or open one.",
+  "gallery.importUrl": "Template address",
+  "gallery.importUrlPlaceholder": "https://…",
+  "gallery.packFavourites": "Pack from favourites",
+  "gallery.libraryOpen": "Open",
+  "gallery.offlineNote": "The gallery could not be loaded. Saved templates on this computer are still here."
 }

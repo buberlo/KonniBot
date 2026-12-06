@@ -8,7 +8,9 @@ import { useShowThreads } from "@/lib/thread-preferences";
 import { announceNewBot } from "@/lib/new-bot";
 import { createGalleryBot, galleryDraft } from "@/lib/template-gallery-create";
 import { prefillDraft } from "@/lib/drafts";
-import { loadFavoriteIds, loadRecentIds, loadSavedTemplates, loadSeenCatalog, newSavedId, rememberTemplate, removeSavedTemplate, saveTemplate, savedFromPackage, storeSeenCatalog, toggleFavorite, type SavedTemplate } from "@/lib/gallery-library";
+import { loadFavoriteIds, loadLocalPacks, loadRecentIds, loadSavedTemplates, loadSeenCatalog, newSavedId, rememberTemplate, removeSavedTemplate, saveFavouritePack, saveTemplate, savedFromAny, storeSeenCatalog, toggleFavorite, type SavedTemplate } from "@/lib/gallery-library";
+import { serverFetch } from "@/lib/relay-server";
+import { templateImportUrl } from "../../../shared/template-effort.ts";
 import {
   loadGalleryAdapters, loadGalleryDetail, loadGalleryDomains, loadGalleryIndex, loadGalleryManifest, loadGalleryPacks, loadGalleryUseCases, loadMcpCatalog, loadSourceUrls,
 } from "@/lib/template-gallery-client";
@@ -85,6 +87,7 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState<GalleryDetail[] | null>(null);
   const [activity, setActivity] = useState<TemplateActivity>(() => loadActivity());
+  const [localPacks, setLocalPacks] = useState(() => loadLocalPacks());
 
   useEffect(() => {
     let live = true;
@@ -103,7 +106,7 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
         setServers(nextServers);
         setPin(manifest.pin.templates);
       })
-      .catch((cause: unknown) => { if (live) setError(cause instanceof Error ? cause.message : t("gallery.loadError")); });
+      .catch((cause: unknown) => { if (live) { setEntries([]); setError(cause instanceof Error ? cause.message : t("gallery.offlineNote")); } });
     return () => { live = false; };
   }, []);
 
@@ -259,7 +262,24 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
 
   async function importPackage(file: File) {
     try {
-      const next = savedFromPackage(JSON.parse(await file.text()));
+      const next = savedFromAny(JSON.parse(await file.text()));
+      if (!next) throw new Error("empty");
+      setMine(saveTemplate(next));
+      setError("");
+    } catch {
+      setError(t("gallery.importFailed"));
+    }
+  }
+
+  async function importUrl(value: string) {
+    const url = templateImportUrl(value);
+    if (!url) { setError(t("gallery.importFailed")); return; }
+    try {
+      const response = await serverFetch(url);
+      if (!response.ok) throw new Error(String(response.status));
+      const text = await response.text();
+      if (text.length > 1_000_000) throw new Error("large");
+      const next = savedFromAny(JSON.parse(text));
       if (!next) throw new Error("empty");
       setMine(saveTemplate(next));
       setError("");
@@ -330,11 +350,15 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
           recommendedIds={recommendedIds} packedIds={packedIds} favoriteIds={new Set(favoriteIds)} onFavorite={(id) => setFavoriteIds(toggleFavorite(id))}
           recent={recent} favorites={favorites} suggested={suggested}
           mine={mine} onUseSaved={(item) => void useSaved(item)} onRemoveSaved={(id) => setMine(removeSavedTemplate(id))}
-          packs={packs} cases={cases}
+          packs={[...localPacks, ...packs]} cases={cases}
           onOpen={(id) => void loadGalleryDetail(id).then((next) => showDetail(next, "detail")).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : t("gallery.detailMissing")))}
           onStart={(id) => void loadGalleryDetail(id).then((next) => showDetail(next, "plan")).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : t("gallery.detailMissing")))}
           onPack={(slug) => { setPackSlug(slug); setView("pack"); }}
           ask={initialAsk}
+          onImportFile={(file) => void importPackage(file)}
+          onImportUrl={(url) => void importUrl(url)}
+          onPackFavourites={() => setLocalPacks(saveFavouritePack(favoriteIds))}
+          canPack={favoriteIds.length >= 2}
           onMcp={() => setView("mcp")} onGuides={() => setView("guides")} onSources={() => { setView("sources"); if (!sources) void loadSourceUrls().then(setSources).catch(() => setSources([])); }}
         />}
         {view === "detail" && detail && <Detail

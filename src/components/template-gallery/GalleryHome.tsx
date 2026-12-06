@@ -8,6 +8,7 @@ import type { SavedTemplate } from "@/lib/gallery-library";
 import { Select } from "../Select";
 import { KonniHead } from "../KonniHead";
 import { inputCls } from "../bot-settings/field";
+import { nextResultIndex } from "../../../shared/template-effort.ts";
 import { GoalBar, TraitFilters, WindowedCards } from "./GalleryPanels";
 import { IntentAsk } from "./IntentAsk";
 import { SampleRun } from "./SampleRun";
@@ -41,14 +42,13 @@ function CardArt({ src, slug, title }: { src: string; slug: string; title: strin
 }
 
 function moveFocus(event: KeyboardEvent<HTMLElement>) {
-  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") return;
   const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-gallery-result]")];
   const index = buttons.findIndex((button) => button === document.activeElement);
-  if (index < 0) return;
-  const next = buttons[index + (event.key === "ArrowDown" ? 1 : -1)];
-  if (!next) return;
+  const next = nextResultIndex(buttons.length, index, event.key);
+  if (next === null) return;
   event.preventDefault();
-  next.focus();
+  buttons[next]?.focus();
 }
 
 function Filter({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: Array<[string, string]> }) {
@@ -97,6 +97,10 @@ export function GalleryHome(props: {
   packs: GalleryPack[]; cases: GalleryUseCase[];
   onOpen: (id: string) => void; onStart: (id: string) => void; onPack: (slug: string) => void; onMcp: () => void; onGuides: () => void; onSources: () => void;
   ask?: string;
+  onImportFile: (file: File) => void;
+  onImportUrl: (url: string) => void;
+  onPackFavourites: () => void;
+  canPack: boolean;
 }) {
   const card = (entry: GalleryIndexEntry) => <TemplateCard entry={entry} domain={domainTitle(props.domains, entry.domain)} fresh={props.fresh.has(entry.id)} popular={props.packedIds.has(entry.id)} recommended={props.recommendedIds.has(entry.id)} favorite={props.favoriteIds.has(entry.id)} onOpen={() => props.onOpen(entry.id)} onFavorite={() => props.onFavorite(entry.id)} />;
   const row = (title: string, items: GalleryIndexEntry[]) => items.length > 0 && <section>
@@ -106,6 +110,7 @@ export function GalleryHome(props: {
   return <div className="space-y-6" onKeyDown={moveFocus}>
     <IntentAsk autoFocus inputId="gallery-home-ask" initialQuery={props.ask ?? ""} onUse={props.onStart} onOpen={props.onOpen} />
     {props.browsing && <SampleRun compact />}
+    {props.browsing && <LibraryBar onImportFile={props.onImportFile} onImportUrl={props.onImportUrl} onPackFavourites={props.onPackFavourites} canPack={props.canPack} />}
     <label className="block text-[13px] text-ink-secondary">{t("gallery.search")}
       <span className="relative mt-1.5 block">
         <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-tertiary" />
@@ -186,4 +191,23 @@ export function GalleryHome(props: {
       </div>
     </>}
   </div>;
+}
+
+function LibraryBar(props: { onImportFile: (file: File) => void; onImportUrl: (url: string) => void; onPackFavourites: () => void; canPack: boolean }) {
+  const [url, setUrl] = useState("");
+  return <section className="space-y-2 rounded-xl border border-hairline/40 px-3 py-3" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const file = event.dataTransfer.files[0]; if (file) props.onImportFile(file); }}>
+    <p className="text-[13px] text-ink-secondary">{t("gallery.importDrop")}</p>
+    <div className="flex flex-wrap gap-2">
+      <label className="ui-button cursor-pointer">{t("gallery.libraryOpen")}
+        <input type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) props.onImportFile(file); event.target.value = ""; }} />
+      </label>
+      <button type="button" className="ui-button" disabled={!props.canPack} onClick={props.onPackFavourites}>{t("gallery.packFavourites")}</button>
+    </div>
+    <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); if (url.trim()) props.onImportUrl(url); }}>
+      <label className="min-w-0 flex-1 text-[13px] text-ink-secondary">{t("gallery.importUrl")}
+        <input className={`${inputCls} mt-1.5`} value={url} inputMode="url" placeholder={t("gallery.importUrlPlaceholder")} onChange={(event) => setUrl(event.target.value)} />
+      </label>
+      <button type="submit" className="ui-button self-end">{t("gallery.libraryOpen")}</button>
+    </form>
+  </section>;
 }

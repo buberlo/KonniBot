@@ -146,8 +146,14 @@ function tokens(text: string): string[] {
   return [...new Set([...raw, ...extra.map((word) => foldGalleryText(word))].filter((word) => word.length > 1 && !STOP.has(word)))];
 }
 
+const foldedHaystack = new WeakMap<GalleryIndexEntry, string>();
+
 function haystack(entry: GalleryIndexEntry): string {
-  return foldGalleryText([entry.title, entry.domain, entry.category, entry.purpose, entry.whenToUse, entry.workflow, entry.exampleLead, entry.tags.join(" "), entry.toolNames.join(" ")].join("\n"));
+  const cached = foldedHaystack.get(entry);
+  if (cached) return cached;
+  const next = foldGalleryText([entry.title, entry.domain, entry.category, entry.purpose, entry.whenToUse, entry.workflow, entry.exampleLead, entry.tags.join(" "), entry.toolNames.join(" ")].join("\n"));
+  foldedHaystack.set(entry, next);
+  return next;
 }
 
 export function goalForDomain(domain: string): GalleryGoal | "" {

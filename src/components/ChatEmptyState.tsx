@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { api, type Bot } from "@/state/store";
 import { useStoreDispatch } from "@/state/store-select";
 import { useAdvancedMode } from "@/lib/interface-mode";
@@ -9,7 +9,6 @@ import { providerChoiceAsked } from "@/lib/template-provider";
 import { IntentAsk } from "./template-gallery/IntentAsk";
 import { ProviderChoice } from "./template-gallery/ProviderChoice";
 import { GalleryStart } from "./template-gallery/GalleryStart";
-import { TemplateGallery } from "./template-gallery/TemplateGallery";
 
 /** A chat with no messages yet: the bot, its name (renamable in Advanced) and what it is for. */
 export function EmptyChat({ bot }: { bot: Bot }) {
@@ -17,6 +16,13 @@ export function EmptyChat({ bot }: { bot: Bot }) {
   const advanced = useAdvancedMode();
   const [gallery, setGallery] = useState<{ id: string; plan: boolean } | null>(null);
   const [asked, setAsked] = useState(() => providerChoiceAsked());
+  const [Gallery, setGalleryView] = useState<ComponentType<{ initialId: string; planFirst: boolean; onClose: () => void }> | null>(null);
+  useEffect(() => {
+    if (!gallery || Gallery) return;
+    let current = true;
+    void import("./template-gallery/TemplateGallery").then((mod) => { if (current) setGalleryView(() => mod.TemplateGallery); });
+    return () => { current = false; };
+  }, [gallery, Gallery]);
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-16 text-center">
       <BotAvatar bot={bot} state="idle" size={64} motion="none" motionKey={0} />
@@ -42,7 +48,7 @@ export function EmptyChat({ bot }: { bot: Bot }) {
         <IntentAsk onUse={(id) => setGallery({ id, plan: true })} onOpen={(id) => setGallery({ id, plan: false })} />
         <GalleryStart />
       </div>
-      {gallery && <TemplateGallery initialId={gallery.id} planFirst={gallery.plan} onClose={() => setGallery(null)} />}
+      {gallery && Gallery && <Gallery initialId={gallery.id} planFirst={gallery.plan} onClose={() => setGallery(null)} />}
     </div>
   );
 }
