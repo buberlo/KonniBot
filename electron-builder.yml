@@ -1,4 +1,4 @@
-appId: com.konnibot.app
+appId: com.openmausbot.app
 productName: KonniBot
 artifactName: KonniBot-${version}-${arch}.${ext}
 

@@ -45,3 +45,7 @@ build is what Gatekeeper expects before auto-update replaces the app.
 Windows ARM drops native helpers (browser, cloudflared, DuckDB, computer-use)
 when that architecture's bundle is not in `dist-native/`. The installer still
 builds. The x64 installer includes those helpers.
+
+The desktop bundle id stays `com.openmausbot.app`. The computer-use driver
+refuses a different host id, so the product name and the Apps folder are
+KonniBot while that id stays put.

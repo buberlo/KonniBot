@@ -76,7 +76,7 @@ export function mac({ runOk = true, trash = true, enabled = true, desktop = "/Us
     return { code: 0 };
   };
   const shell = trash ? { trashItem: async (p) => { trashed.push(p); await fs.rm(p, { recursive: true }); } } : {};
-  const options = { platform: "darwin", path: path.posix, home: "/Users/u", userData: "/Users/u/Library/Application Support/KonniBot", desktop, fs, run, shell, hostBundleId: "com.konnibot.app", enabled };
+  const options = { platform: "darwin", path: path.posix, home: "/Users/u", userData: "/Users/u/Library/Application Support/KonniBot", desktop, fs, run, shell, hostBundleId: "com.openmausbot.app", enabled };
   return { fs, calls, trashed, options, installer: createAppInstaller(options), dir: "/Users/u/Applications/KonniBot Apps", desktop };
 }
 
