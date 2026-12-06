@@ -63,6 +63,8 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
   const [seen, setSeen] = useState<SeenCatalog | null>(null);
   const [pin, setPin] = useState("");
   const [shown, setShown] = useState(8);
+  const [catalogFailed, setCatalogFailed] = useState(false);
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [entries, setEntries] = useState<GalleryIndexEntry[] | null>(null);
   const [domains, setDomains] = useState<GalleryDomain[]>([]);
   const [packs, setPacks] = useState<GalleryPack[]>([]);
@@ -91,25 +93,33 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
   const [localPacks, setLocalPacks] = useState(() => loadLocalPacks());
 
   useEffect(() => {
-    let live = true;
     setMine(loadSavedTemplates());
     setRecentIds(loadRecentIds());
     setFavoriteIds(loadFavoriteIds());
     setSeen(loadSeenCatalog());
-    void Promise.all([loadGalleryIndex(), loadGalleryDomains(), loadGalleryPacks(), loadGalleryUseCases(), loadGalleryAdapters(), loadMcpCatalog(), loadGalleryManifest()])
-      .then(([nextEntries, nextDomains, nextPacks, nextCases, nextAdapters, nextServers, manifest]) => {
-        if (!live) return;
-        setEntries(nextEntries);
-        setDomains(nextDomains);
-        setPacks(nextPacks);
-        setCases(nextCases);
-        setAdapters(nextAdapters);
-        setServers(nextServers);
-        setPin(manifest.pin.templates);
-      })
-      .catch((cause: unknown) => { if (live) { setEntries([]); setError(cause instanceof Error ? cause.message : t("gallery.offlineNote")); } });
-    return () => { live = false; };
   }, []);
+
+  useEffect(() => {
+    let live = true;
+    void loadGalleryIndex().then((next) => {
+      if (live) { setEntries(next); setCatalogFailed(false); }
+    }).catch(() => {
+      if (live) { setEntries([]); setCatalogFailed(true); }
+    });
+    void loadGalleryDomains().then((next) => { if (live) setDomains(next); }).catch(() => {});
+    void loadGalleryPacks().then((next) => { if (live) setPacks(next); }).catch(() => {});
+    void loadGalleryUseCases().then((next) => { if (live) setCases(next); }).catch(() => {});
+    void loadGalleryManifest().then((next) => { if (live) setPin(next.pin.templates); }).catch(() => {});
+    return () => { live = false; };
+  }, [catalogAttempt]);
+
+  useEffect(() => {
+    if (view !== "detail" && view !== "plan" && view !== "pack" && view !== "guides" && view !== "mcp") return;
+    let live = true;
+    if (view !== "mcp") void loadGalleryAdapters().then((next) => { if (live) setAdapters(next); }).catch(() => {});
+    if (view === "mcp" || view === "detail") void loadMcpCatalog().then((next) => { if (live) setServers(next); }).catch(() => {});
+    return () => { live = false; };
+  }, [view]);
 
   useEffect(() => {
     if (!initialId) return;
@@ -135,7 +145,7 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
   }, [initialId, planFirst]);
 
   function close() {
-    if (entries && pin) storeSeenCatalog({ pin, versions: Object.fromEntries(entries.map((entry) => [entry.id, entry.version])) });
+    if (entries && pin && !catalogFailed) storeSeenCatalog({ pin, versions: Object.fromEntries(entries.map((entry) => [entry.id, entry.version])) });
     onClose();
   }
 
@@ -213,11 +223,11 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
     const names = [...bots];
     try {
       let last: Bot | null = null;
-      for (const id of pack.templateIds) {
-        const full = await loadGalleryDetail(id);
+      const templates = await Promise.all(pack.templateIds.map(loadGalleryDetail));
+      for (const full of templates) {
         const adapter = adapters.find((entry) => entry.id === "grokbot");
         last = await createOne(galleryDraft(full, { name: full.title, description: full.purpose, instructions: instructionsFor(full), tools: full.tools, guide: adapter }), names);
-        setRecentIds(rememberTemplate(id));
+        setRecentIds(rememberTemplate(full.id));
       }
       if (last) { dispatch({ type: "select", id: last.id }); onCreated?.(last); }
       close();
@@ -320,6 +330,10 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
         <h2 ref={headingRef} tabIndex={-1} className="min-w-0 flex-1 text-[17px] font-semibold tracking-[-0.01em] text-ink">{t("gallery.title")}</h2>
         {!page && <button type="button" aria-label={t("gallery.close")} className="flex size-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-ink/[0.06] hover:text-ink" onClick={close}><X size={18} /></button>}
       </header>
+      {catalogFailed && <div className="flex shrink-0 flex-wrap items-center gap-2 px-5 pt-3">
+        <p role="status" className="text-[13px] text-ink-secondary">{t("gallery.offlineNote")}</p>
+        <button type="button" className="ui-button" onClick={() => setCatalogAttempt((attempt) => attempt + 1)}>{t("liveConnection.retry")}</button>
+      </div>}
       {error && <p role="alert" className="shrink-0 px-5 pt-3 text-[13px] text-danger">{error}</p>}
       {importStatus && !error && <p role="status" className="shrink-0 px-5 pt-3 text-[13px] text-ink">{importStatus}</p>}
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
@@ -390,11 +404,11 @@ function GalleryBody({ onClose, initialQuery = "", initialAsk = "", initialId, p
           tools={tools.map((tool) => ({ name: tool.name, why: tool.why, access: tool.versionNotes }))}
           fallback={fallback ? { id: fallback.id, title: fallback.title } : null}
           busy={busy} onConnect={() => { dispatch({ type: "togglePlugins", open: true, surface: "apps" }); close(); }}
-          onFallback={() => { if (fallback) void loadGalleryDetail(fallback.id).then((next) => showDetail(next, "plan")); }}
+          onFallback={() => { if (fallback) void loadGalleryDetail(fallback.id).then((next) => showDetail(next, "plan")).catch(() => setError(t("gallery.detailMissing"))); }}
           onRun={run}
         />}
         {view === "mcp" && <McpList servers={server ? [server] : servers} query={query} onQuery={setQuery} selected={server} onSelect={setServerId} onClear={() => setServerId("")} />}
-        {view === "pack" && pack && <PackView pack={pack} entries={entries ?? []} busy={busy} exportOnly={exportOnly} onOpen={(id) => void loadGalleryDetail(id).then((next) => showDetail(next, "detail"))} onCreate={() => void usePack()} onExport={() => { void Promise.all(pack.templateIds.map((id) => loadGalleryDetail(id))).then(setExporting); }} />}
+        {view === "pack" && pack && <PackView pack={pack} entries={entries ?? []} busy={busy} exportOnly={exportOnly} onOpen={(id) => void loadGalleryDetail(id).then((next) => showDetail(next, "detail")).catch(() => setError(t("gallery.detailMissing")))} onCreate={() => void usePack()} onExport={() => { void Promise.all(pack.templateIds.map((id) => loadGalleryDetail(id))).then(setExporting).catch(() => setError(t("gallery.detailMissing"))); }} />}
         {view === "guides" && <Guides adapters={adapters} />}
         {view === "sources" && <Sources urls={sources} />}
         {exporting && <HarnessExport templates={exporting.map(harnessFromDetail)} onClose={() => setExporting(null)} />}

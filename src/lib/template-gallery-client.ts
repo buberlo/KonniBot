@@ -10,42 +10,28 @@ async function loadJson(path: string): Promise<unknown> {
   return response.json();
 }
 
-let indexPromise: Promise<GalleryIndexEntry[]> | undefined;
-let domainsPromise: Promise<GalleryDomain[]> | undefined;
-let packsPromise: Promise<GalleryPack[]> | undefined;
-let casesPromise: Promise<GalleryUseCase[]> | undefined;
-let adaptersPromise: Promise<GalleryAdapter[]> | undefined;
-let mcpPromise: Promise<McpServerRecord[]> | undefined;
-
-export function loadGalleryIndex(): Promise<GalleryIndexEntry[]> {
-  indexPromise ??= loadJson("/template-gallery/index.json").then((body) => galleryIndexSchema.parse(body).templates);
-  return indexPromise;
+function cachedGalleryLoad<T>(load: () => Promise<T>): () => Promise<T> {
+  let pending: Promise<T> | undefined;
+  return () => pending ??= load().catch((error: unknown) => {
+    pending = undefined;
+    throw error;
+  });
 }
 
-export function loadGalleryDomains(): Promise<GalleryDomain[]> {
-  domainsPromise ??= loadJson("/template-gallery/domains.json").then((body) => galleryDomainSchema.array().parse(body));
-  return domainsPromise;
-}
-
-export function loadGalleryPacks(): Promise<GalleryPack[]> {
-  packsPromise ??= loadJson("/template-gallery/packs.json").then((body) => galleryPackSchema.array().parse(body));
-  return packsPromise;
-}
-
-export function loadGalleryUseCases(): Promise<GalleryUseCase[]> {
-  casesPromise ??= loadJson("/template-gallery/use-cases.json").then((body) => galleryUseCaseSchema.array().parse(body));
-  return casesPromise;
-}
-
-export function loadGalleryAdapters(): Promise<GalleryAdapter[]> {
-  adaptersPromise ??= loadJson("/template-gallery/adapters.json").then((body) => galleryAdapterSchema.array().parse(body));
-  return adaptersPromise;
-}
-
-export function loadMcpCatalog(): Promise<McpServerRecord[]> {
-  mcpPromise ??= loadJson("/template-gallery/mcp.json").then((body) => mcpServerSchema.array().parse((body as { servers: unknown }).servers));
-  return mcpPromise;
-}
+export const loadGalleryIndex = cachedGalleryLoad(async (): Promise<GalleryIndexEntry[]> =>
+  galleryIndexSchema.parse(await loadJson("/template-gallery/index.json")).templates);
+export const loadGalleryDomains = cachedGalleryLoad(async (): Promise<GalleryDomain[]> =>
+  galleryDomainSchema.array().parse(await loadJson("/template-gallery/domains.json")));
+export const loadGalleryPacks = cachedGalleryLoad(async (): Promise<GalleryPack[]> =>
+  galleryPackSchema.array().parse(await loadJson("/template-gallery/packs.json")));
+export const loadGalleryUseCases = cachedGalleryLoad(async (): Promise<GalleryUseCase[]> =>
+  galleryUseCaseSchema.array().parse(await loadJson("/template-gallery/use-cases.json")));
+export const loadGalleryAdapters = cachedGalleryLoad(async (): Promise<GalleryAdapter[]> =>
+  galleryAdapterSchema.array().parse(await loadJson("/template-gallery/adapters.json")));
+export const loadMcpCatalog = cachedGalleryLoad(async (): Promise<McpServerRecord[]> => {
+  const body = await loadJson("/template-gallery/mcp.json") as { servers: unknown };
+  return mcpServerSchema.array().parse(body.servers);
+});
 
 export function loadGalleryDetail(id: string): Promise<GalleryDetail> {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) return Promise.reject(new Error("Unknown template"));
