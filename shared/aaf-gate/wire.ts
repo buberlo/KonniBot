@@ -1,4 +1,4 @@
-import type { Limit, Policy, ToolClass } from "./policy.ts";
+import type { Decision, Limit, Policy, ToolClass } from "./policy.ts";
 
 export type GateAuditEvent = {
   sequence: number;
@@ -27,3 +27,10 @@ export type GateCommand =
   | { operation: "policy"; policy: Policy }
   | { operation: "verify" }
   | { operation: "simulate"; tool: string; args: unknown; unattended: boolean };
+
+
+/** The local desktop's authenticated connection to the AAF Gate route. */
+export interface GateBridge {
+  request(principal: string): Promise<GateStatus>;
+  request(principal: string, command: GateCommand): Promise<Decision | GateVerify | { ok: true }>;
+}

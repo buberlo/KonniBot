@@ -2173,6 +2173,18 @@ function createWindow({ deferNavigation = false } = {}) {
 }
 
 // From main so macOS attributes the Screen Recording prompt to the app, not the server.
+ipcMain.handle("aaf-gate:request", localOnly("aaf-gate:request", async (event, principal, command) => {
+  fromAppWindow(event, mainWindow);
+  if (desktopRemoteAccess || typeof principal !== "string" || !/^(?:\*|[\w-]{1,128})$/.test(principal)) {
+    throw new Error("AAF Gate requires a local workspace and a valid bot.");
+  }
+  const route = `/api/aaf-gate?bot=${encodeURIComponent(principal)}`;
+  const method = command === undefined ? "GET" : "POST";
+  const body = command === undefined ? undefined : JSON.stringify(command);
+  const response = await localServerRequest(route, { method, body, headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error("AAF Gate could not complete the request.");
+  return response.json();
+}));
 ipcMain.handle("screen:frame", localOnly("screen:frame", async () => {
   if (process.platform !== "darwin" && process.platform !== "win32") return null;
   const sources = await desktopCapturer.getSources({

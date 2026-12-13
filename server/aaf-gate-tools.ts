@@ -17,7 +17,7 @@ const classes: Record<ToolClass, readonly string[]> = {
   draft: [
     "AskUserQuestion", "ask_user", "create_options_card", "show_widget", "show_draft", "show_html",
     "propose_team_setup", "propose_bot_deletion", "propose_profile", "propose_model", "propose_team_memory",
-    "request_credential", "request_sign_in", "EMAIL_SAVE_DRAFT", "GMAIL_CREATE_EMAIL_DRAFT", "decide", "extract",
+    "request_credential", "request_sign_in", "EMAIL_SAVE_DRAFT", "GMAIL_CREATE_EMAIL_DRAFT", "GMAIL_UPDATE_DRAFT", "decide", "extract",
   ],
   internal_write: [
     "Bash", "Write", "Edit", "MultiEdit", "NotebookEdit", "TodoWrite", "Task", "Agent", "TaskCreate", "TaskUpdate",
@@ -66,8 +66,9 @@ export function classifyGateTool(tool: string, input: unknown): ToolClass | null
   const name = tool.replace(/^mcp__(?:agents|browser|data|email|device|computer)__/, "");
   const browser = name.startsWith("agent_browser_") ? parseToolCall(name, args) : null;
   const call = browser?.ok ? { name: browser.call.name, arguments: browser.call.input } : resolveAgentsCall(name, args);
+  const rawAction = (call.arguments as Record<string, unknown>).action;
   const action = call.name === "EMAIL_READ_MESSAGE" && args.save_attachments === true ? "save_attachments"
     : call.name === "select_computer" && args.surface ? "select"
-    : typeof call.arguments.action === "string" ? call.arguments.action : "";
+    : typeof rawAction === "string" ? rawAction : "";
   return classify(mapping, call.name, action);
 }

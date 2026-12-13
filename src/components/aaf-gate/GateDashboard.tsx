@@ -65,7 +65,10 @@ export function GateDashboard({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const controller = new AbortController();
     const load = (background: boolean) => {
-      void api<GateStatus>(path, { signal: controller.signal, background, timeoutMs: 8000 }).then((data) => {
+      if (background && document.hidden) return;
+      const request = window.ogb?.aafGate?.request(principal)
+        ?? api<GateStatus>(path, { signal: controller.signal, background, timeoutMs: 8000 });
+      void request.then((data) => {
         if (!controller.signal.aborted) setSnapshot(data);
       }).catch(() => {
         if (!controller.signal.aborted && !background) setError(t("gate.failed"));
@@ -74,7 +77,7 @@ export function GateDashboard({ onClose }: { onClose: () => void }) {
     load(false);
     const interval = window.setInterval(() => load(true), 3000);
     return () => { controller.abort(); window.clearInterval(interval); };
-  }, [path, refresh]);
+  }, [path, principal, refresh]);
 
   const policy = draft ?? snapshot?.policy;
   const locked = !snapshot || busy;
@@ -84,9 +87,8 @@ export function GateDashboard({ onClose }: { onClose: () => void }) {
     try {
       if (command.operation === "verify") setVerified(null);
       if (command.operation === "simulate") setSimulation(null);
-      const data = await api<Decision | GateVerify>(path, {
-        method: "POST", body: JSON.stringify(command), timeoutMs: 8000,
-      });
+      const data = await (window.ogb?.aafGate?.request(principal, command)
+        ?? api<Decision | GateVerify>(path, { method: "POST", body: JSON.stringify(command), timeoutMs: 8000 }));
       if (command.operation === "verify") setVerified(data as GateVerify);
       else if (command.operation === "simulate") setSimulation(data as Decision);
       else {
