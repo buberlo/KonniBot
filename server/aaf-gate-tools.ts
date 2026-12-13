@@ -1,0 +1,73 @@
+import { classify, type ToolClass } from "../shared/aaf-gate/policy.ts";
+import { resolveAgentsCall } from "../shared/agents-tool-names.ts";
+import { KNOWN_READ_SLUGS } from "../shared/outbound.ts";
+import { EMAIL_READ_TOOL_NAMES } from "../shared/email.ts";
+import { PHONE_TOOL_NAMES, isPhoneWrite, phoneToolSends } from "../packages/phone-protocol/src/phone-apps.ts";
+import { parseToolCall } from "./browser/tools.ts";
+
+const classes: Record<ToolClass, readonly string[]> = {
+  read: [
+    "Read", "screenshot", "Glob", "Grep", "LS", "WebSearch", "WebFetch", "ToolSearch", "ListMcpResourcesTool", "ReadMcpResourceTool",
+    "tool_result_read", "list_shared_computers", "list_room_targets", "assignment_status", "list_bots", "usage_limits",
+    "list_rooms", "list_threads", "list_models", "list_team_setup", "list_team_library", "x_search", "research_search",
+    "research_endpoint", "what_changed", "meeting_status", "check_app_hosting", "session_search", "trigger_info",
+    "list_waits", "board_list", "skills_list", "list_unread_notifications", "data_describe", ...EMAIL_READ_TOOL_NAMES, ...KNOWN_READ_SLUGS, "COMPOSIO_SEARCH_TOOLS", "COMPOSIO_GET_TOOL_SCHEMAS",
+    "agent_browser_status", "agent_browser_snapshot", "agent_browser_read", "agent_browser_screenshot", "agent_browser_wait",
+  ],
+  draft: [
+    "AskUserQuestion", "ask_user", "create_options_card", "show_widget", "show_draft", "show_html",
+    "propose_team_setup", "propose_bot_deletion", "propose_profile", "propose_model", "propose_team_memory",
+    "request_credential", "request_sign_in", "EMAIL_SAVE_DRAFT", "GMAIL_CREATE_EMAIL_DRAFT", "decide", "extract",
+  ],
+  internal_write: [
+    "Bash", "Write", "Edit", "MultiEdit", "NotebookEdit", "TodoWrite", "Task", "Agent", "TaskCreate", "TaskUpdate",
+    "EnterPlanMode", "ExitPlanMode", "Skill", "shared_computer", "coordinate_bots", "select_computer", "reset_cloud_computer",
+    "close_thread", "rename_thread", "set_main_thread", "chat_folders", "run_workflow", "workflow_edit", "start_thread",
+    "burst", "vm_exec", "attach_file", "post_to_room", "post_to_thread", "create_bot", "manage_room", "fill_login",
+    "research_call", "edit_image", "generate_image", "generate_video", "generate_speech", "leave_meeting",
+    "post_meeting_notes", "memory_update", "retry_thread", "memory_log", "trigger", "delete_trigger", "wait_until",
+    "cancel_wait", "check_back", "board_add", "board_update", "skill_manage", "mcp_server", "app_settings",
+    "mark_notifications_read", "data_load", "data_sql", "data_show", "data_export", "EMAIL_MOVE_MESSAGES",
+    "ask_for_computer", "agent_browser_open", "agent_browser_navigate", "agent_browser_click", "agent_browser_fill",
+    "agent_browser_type", "agent_browser_press", "agent_browser_select", "agent_browser_check", "agent_browser_hover",
+    "agent_browser_drag", "agent_browser_scroll", "agent_browser_upload", "agent_browser_eval", "agent_browser_dialog",
+    "agent_browser_tabs", "agent_browser_close", "computer", "computer_use", "bash",
+  ],
+  send: ["EMAIL_SEND_MESSAGE", "GMAIL_SEND_EMAIL", "GMAIL_SEND_DRAFT", "OUTLOOK_SEND_EMAIL", "OUTLOOK_SEND_DRAFT", "send_voice_note", "post_in_meeting_chat", "join_meeting", "message_person", "report_bug", "share"],
+  publish: ["publish_page", "unpublish_page", "publish_app"],
+  status_transition: [],
+  review_solicitation: [],
+  listing_write: [],
+  price_change: [],
+  ad_spend: [],
+  purchase: [],
+  delete_internal: [],
+  delete_external: [],
+};
+
+const mapping: Record<string, ToolClass> = Object.fromEntries(
+  (Object.entries(classes) as [ToolClass, readonly string[]][]).flatMap(([toolClass, names]) =>
+    names.map((name) => [`${name}:*`, toolClass]),
+  ),
+);
+for (const name of PHONE_TOOL_NAMES) {
+  mapping[`${name}:*`] = phoneToolSends(name) ? "send" : isPhoneWrite(name) ? "internal_write" : "read";
+}
+for (const name of ["chat_folders", "agent_browser_tabs", "app_settings", "manage_room"]) {
+  mapping[`${name}:list`] = "read";
+}
+mapping["computer:screenshot"] = "read";
+mapping["computer_use:screenshot"] = "read";
+mapping["select_computer:"] = "read";
+mapping["EMAIL_READ_MESSAGE:save_attachments"] = "internal_write";
+
+export function classifyGateTool(tool: string, input: unknown): ToolClass | null {
+  const args = input && typeof input === "object" && !Array.isArray(input) ? input as Record<string, unknown> : {};
+  const name = tool.replace(/^mcp__(?:agents|browser|data|email|device|computer)__/, "");
+  const browser = name.startsWith("agent_browser_") ? parseToolCall(name, args) : null;
+  const call = browser?.ok ? { name: browser.call.name, arguments: browser.call.input } : resolveAgentsCall(name, args);
+  const action = call.name === "EMAIL_READ_MESSAGE" && args.save_attachments === true ? "save_attachments"
+    : call.name === "select_computer" && args.surface ? "select"
+    : typeof call.arguments.action === "string" ? call.arguments.action : "";
+  return classify(mapping, call.name, action);
+}

@@ -63,6 +63,20 @@ export function agentsMcp(env: NodeJS.ProcessEnv): (msg: Json) => Promise<Json |
           const unknown = `Unknown tool: ${name}`;
           return bridged ? textResult(id, unknown, true) : rpcErr(id, -32602, unknown);
         }
+        if (env.OMB_COMMS_TOKEN) {
+          try {
+            const verdict = await context.client.apiResponse("/api/internal/aaf-gate/check", {
+              method: "POST",
+              body: JSON.stringify({ tool: name, args }),
+              signal: AbortSignal.timeout(6000),
+            });
+            if (!verdict.ok || verdict.body.allowed !== true) {
+              return textResult(id, String(verdict.body.error ?? "AAF Gate could not verify this tool call."), true);
+            }
+          } catch {
+            return textResult(id, "AAF Gate could not verify this tool call.", true);
+          }
+        }
         const startedAt = Date.now();
         try {
           const { text, isError, passthrough } = await callTool(name, args, context);

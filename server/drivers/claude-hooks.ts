@@ -14,7 +14,11 @@ export function claudeHookSettings(helperPath: string, platform: NodeJS.Platform
   // Claude Code holds a tool's result until its synchronous hooks exit, and every hook starts a process (on Windows the
   // whole Electron binary). An async hook holds nothing; 2.1.308 still kills one at its timeout (2.1.325 does not), so it
   // gets room for a slow start. The matchers keep a process from starting for events whose reply the harness never sends.
+  const preTool = platform === "win32"
+    ? { ...hook, args: [helperPath, "pre-tool"] }
+    : { ...hook, command: `${hook.command} pre-tool` };
   return {
+    PreToolUse: [{ matcher: "", hooks: [preTool] }],
     PostToolUse: [{ matcher: "", hooks: [{ ...hook, async: true, timeout: 60 }] }],
     PostToolUseFailure: [{ matcher: "Bash", hooks: [hook] }],
     PreCompact: [{ matcher: "", hooks: [hook] }],
