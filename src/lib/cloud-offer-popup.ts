@@ -9,7 +9,7 @@ import { whatsNewAudience } from "@/lib/whats-new";
 
 /** The popup's campaign, on its events: its notice id, which a later campaign replaces to show it once more. */
 export const CLOUD_OFFER_CAMPAIGN = CLOUD_OFFER_NOTICE;
-/** Where its Get MausBot Cloud starts a checkout, on the Cloud's funnel. */
+/** Where its Get KonniBot Cloud starts a checkout, on the Cloud's funnel. */
 export const CLOUD_OFFER_SOURCE = "update_popup";
 /** How long the window has to be quiet (nothing else on screen, no bot working) before it shows. */
 export const CLOUD_OFFER_IDLE_MS = 4_000;
@@ -20,11 +20,11 @@ export function reportCloudOffer(action: CloudOfferAction): void {
   track("cloud_offer_popup", { action, campaign: CLOUD_OFFER_CAMPAIGN });
 }
 
-/** What decides whether this person is offered MausBot Cloud: none of them is the person's own data. */
+/** What decides whether this person is offered KonniBot Cloud: none of them is the person's own data. */
 export interface CloudOfferFacts {
   /** This computer's own page in the desktop app with its Cloud sign-in: never a Cloud's page, a server's, or client mode. */
   here: boolean;
-  /** This desktop sells MausBot Cloud (main's `cloudOffered`); null until main has said. */
+  /** This desktop sells KonniBot Cloud (main's `cloudOffered`); null until main has said. */
   sold: boolean | null;
   branded: boolean;
   /** An organization runs this desktop; null while that is read. */
@@ -38,7 +38,7 @@ export interface CloudOfferFacts {
 }
 
 /**
- * Whether the popup is for this person: true for someone with no MausBot Cloud plan (signed out, or signed in with no
+ * Whether the popup is for this person: true for someone with no KonniBot Cloud plan (signed out, or signed in with no
  * plan, no team and nothing being bought), false for everyone else, and null while that isn't known yet. A plan whose
  * state can't be checked now (an Admin that can't be reached, a sign-in to renew) is false, so nothing is counted seen
  * and a later launch asks again.

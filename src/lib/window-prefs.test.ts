@@ -1,6 +1,7 @@
+// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { applyWindowPref, reportWindowPrefs, windowPrefValues } from "./window-prefs";
+import { applyWindowPref, exportWindowSettings, importWindowSettings, reportWindowPrefs, windowPrefValues } from "./window-prefs";
 
 const values = new Map<string, string>();
 beforeEach(() => {
@@ -47,6 +48,22 @@ describe("window preferences", () => {
     const [url, init] = fetched.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("/api/window-prefs");
     expect(JSON.parse(String(init.body)).values).toMatchObject({ "general.sendKey": "shift-enter" });
+  });
+
+  it("round-trips portable preferences", async () => {
+    applyWindowPref({ kind: "window-pref", id: "general.sendKey", value: "mod-enter" });
+    const document = await exportWindowSettings();
+    expect(JSON.parse(document).preferences).not.toHaveProperty("remote.relay");
+    values.clear();
+    importWindowSettings(document);
+    expect(values.get("omb-send-key")).toBe("mod-enter");
+  });
+
+  it("validates the whole file before applying any preferences", () => {
+    expect(() => importWindowSettings(JSON.stringify({
+      version: 1, preferences: { "general.sendKey": "mod-enter", "remote.relay": true },
+    }))).toThrow();
+    expect(values.has("omb-send-key")).toBe(false);
   });
 
   it("leaves out a preference whose desktop bridge this window lacks, so the server refuses it here", async () => {

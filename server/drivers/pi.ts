@@ -1,4 +1,4 @@
-import { piModelId } from "./pi-model-id.ts";
+import { piModelId } from "./pi-model-id.ts"; import { gateConnection } from "./aaf-gate-client.ts";
 import { RuntimeNoticeError, runtimeErrorText } from "./runtime-notice-error.ts";
 // The pi coding agent (@earendil-works/pi-coding-agent) over its own stdio JSON-RPC mode
 // (`pi --mode rpc`), not ACP. pi is BYOK and reads auth.json from its agent folder itself, so this driver
@@ -410,7 +410,7 @@ export const PiDriver: ProviderDriver<PiConfig> = {
       const mcpTempDir = mkdtempSync(join(tmpdir(), "omb-pi-mcp-"));
       const scopeReadyPath = toolScope !== undefined ? join(mcpTempDir, "scope-ready.json") : undefined;
       try {
-        writeFileSync(join(mcpTempDir, "mcp.json"), JSON.stringify({ mcpServers: mcpServers ?? {}, toolScope, scopeReadyPath, approvalMode: turn.approvalMode, askUser, menu: piToolMenu(turn, models.options.find((option) => option.id === turn.model)?.contextWindow) }), { mode: 0o600 });
+        writeFileSync(join(mcpTempDir, "mcp.json"), JSON.stringify({ mcpServers: mcpServers ?? {}, toolScope, scopeReadyPath, approvalMode: turn.approvalMode, askUser, gate: gateConnection(turn.integrations?.agents?.env), menu: piToolMenu(turn, models.options.find((option) => option.id === turn.model)?.contextWindow) }), { mode: 0o600 });
       } catch (err) {
         // A partial file could still hold credentials.
         try {
@@ -841,7 +841,7 @@ export const PiDriver: ProviderDriver<PiConfig> = {
           ready = receipt.ok === true && JSON.stringify(receipt.toolScope) === JSON.stringify(toolScope);
         } catch { /* Missing or malformed readiness is never a grant. */ }
         if (!ready) {
-          const message = "Pi tool selection enforcement is unavailable. Update Pi and check the OpenMausBot extension before retrying.";
+          const message = "Pi tool selection enforcement is unavailable. Update Pi and check the KonniBot extension before retrying.";
           emit({ ...base(threadId, turnId), type: "runtime.error", message });
           settle(false);
           throw new Error(message);

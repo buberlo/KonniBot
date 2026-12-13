@@ -51,7 +51,7 @@ function sidebar() {
   return { ada, bea, maus, from, commit };
 }
 
-describe("MausBot landing in the sidebar", () => {
+describe("KonniBot landing in the sidebar", () => {
   it.each(["svg", "portrait"])("glides the rows down and flies the %s avatar into the new top slot", (kind) => {
     const s = sidebar();
     if (kind === "portrait") {

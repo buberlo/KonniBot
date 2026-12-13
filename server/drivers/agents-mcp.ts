@@ -10,6 +10,7 @@ import { DEFER_TOOLS_ENV, withDeferMarks } from "./agents-claude-defer.ts";
 import { callTool, capResult, toolCallContextFromEnv } from "./agents-call.ts";
 import { sendToolReceipt } from "./agents-timing.ts";
 import type { Json } from "./agents-client.ts";
+import { checkDriverTool } from "./aaf-gate-client.ts";
 import { capToolListResult, toolLimitFromEnv } from "../tool-count-limit.ts";
 import { fitToolListForBudget, toolSchemaProfileFromEnv } from "../tool-schema-profile.ts";
 
@@ -54,8 +55,13 @@ export function agentsMcp(env: NodeJS.ProcessEnv): (msg: Json) => Promise<Json |
         const called = { name: params.name as string, arguments: (params.arguments ?? {}) as Json };
         // Security: past the bridge a use_tool call is a direct call: same unknown-tool check, callTool and result bounds.
         const bridged = bridge ? await bridge.route(called.name, called.arguments) : undefined;
-        if (bridged && "answer" in bridged) return textResult(id, bridged.answer.text, bridged.answer.isError);
-        const { name, arguments: args } = bridged ?? called;
+        const finishesInBridge = bridged && "answer" in bridged;
+        const { name, arguments: args } = finishesInBridge ? called : bridged ?? called;
+        if (env.OMB_AAF_GATE === "1") {
+          const refusal = await checkDriverTool(context.client, name, args);
+          if (refusal) return textResult(id, refusal, true);
+        }
+        if (finishesInBridge) return textResult(id, bridged.answer.text, bridged.answer.isError);
         // An alias runs only where the tool it names is listed: never a way to a tool this turn was not given.
         const runs = resolveAgentsCall(name, args).name;
         if (!available.some((t) => t.name === runs)) {

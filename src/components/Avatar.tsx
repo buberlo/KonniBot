@@ -21,8 +21,10 @@ import { useFestivalDress, wornBody } from "@/lib/festival-dress";
 import { t } from "@/lib/i18n";
 import { CarvedAvatar, vivid } from "./CarvedAvatar";
 import { ObjectAvatar } from "./ObjectAvatar";
-import { KonniBotPortrait } from "./KonniBotPortrait";
-import { DEFAULT_BOT_COLOR, type DefaultBotMark } from "../../shared/default-bot";
+import { KonniHead } from "./KonniHead";
+import { konniHeadShape } from "@/lib/konni-head";
+import type { KonniPose } from "./konni-poses";
+import type { DefaultBotMark } from "../../shared/default-bot";
 import { steelBodyImage } from "@/lib/steel-body";
 
 export const EYE_SCALE = 1.12;
@@ -224,6 +226,7 @@ export const MausAvatar = memo(forwardRef(MausAvatarComponent));
 export type BotAvatarProps = Omit<MausAvatarProps, "color" | "gradient"> & {
   readable?: boolean;
   bot: {
+    id?: string;
     name?: string;
     color: MausColor;
     defaultBot?: DefaultBotMark;
@@ -254,7 +257,7 @@ export function resolveBotAvatarOutcome(params: {
   return "flatImage";
 }
 
-export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotProps }: BotAvatarProps) {
+export function BotAvatar({ bot, size = 44, label, readable = false, pose, ...mascotProps }: BotAvatarProps & { pose?: KonniPose }) {
   const profile = botAvatarProfile(bot);
   const festival = useFestivalDress();
   const [imageFailed, setImageFailed] = useState(false);
@@ -269,11 +272,12 @@ export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotPr
 
   if (outcome !== "flatImage") {
     const bodyId = wornBody(bot.mascotBody, bot.color, festival);
-    if (bot.defaultBot && bot.color === DEFAULT_BOT_COLOR && (bodyId === undefined || bodyId === "cursor")
-      && !bot.mascotBodyColor && !bot.mascotFaceColor && !bot.mascotMaterial) {
+    const chosenHead = bot.avatarUrl?.startsWith("/konnibot/avatars/") === true;
+    const costume = Boolean((bodyId && bodyId !== "cursor") || bot.mascotFaceColor || bot.mascotBodyColor || bot.mascotMaterial);
+    if (chosenHead || !costume) {
       return (
-        <span {...avatarMarks("bot", "picture")} data-bot-state={mascotProps.state ?? "idle"} className="inline-flex shrink-0">
-          <KonniBotPortrait size={size} label={label ?? bot.name} animated={mascotProps.animated} />
+        <span {...avatarMarks("bot", "mascot")} data-bot-state={mascotProps.state ?? "idle"} data-pose={pose} className="inline-flex shrink-0">
+          <KonniHead id={bot.id} defaultBot={Boolean(bot.defaultBot)} shape={konniHeadShape(profile.avatarCrop)} size={size} label={label ?? bot.name} color={bot.color} chosenUrl={chosenHead ? bot.avatarUrl : undefined} />
         </span>
       );
     }

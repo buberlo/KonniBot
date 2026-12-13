@@ -1,11 +1,20 @@
 // One page of a headless Chrome in a throwaway profile, driven over the DevTools protocol, for the verify-* scripts that
 // photograph a Vite preview.
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
-export const CHROME_PATH = process.env.OMB_CDP_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME_CANDIDATES = [
+  process.env.OMB_CDP_CHROME,
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/google-chrome-stable",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+].filter((path): path is string => Boolean(path));
+
+export const CHROME_PATH = CHROME_CANDIDATES.find((path) => existsSync(path)) ?? CHROME_CANDIDATES[0]!;
 
 export interface HeadlessPage {
   send: (method: string, params?: object) => Promise<any>;
@@ -32,6 +41,7 @@ async function within<T>(work: Promise<T>, ms: number, error: () => Error): Prom
 
 export async function openHeadlessChrome(profile: string): Promise<HeadlessPage> {
   const chrome = spawn(CHROME_PATH, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--no-default-browser-check", "--use-mock-keychain",
+    ...(process.platform === "linux" ? ["--no-sandbox", "--disable-dev-shm-usage"] : []),
     `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"], { stdio: "ignore" });
   const ended = new Promise<void>((done) => { chrome.once("exit", () => done()); });
   let spawnError: Error | undefined;

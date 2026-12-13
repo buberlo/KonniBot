@@ -17,24 +17,24 @@ If this computer can already sign in to a Mac or Linux machine with SSH (a Mac m
 3. keeps it running as you: a systemd user unit on Linux, a LaunchAgent on macOS;
 4. connects through an SSH tunnel it keeps open, and pairs itself, so nothing on that machine is opened to the network.
 
-Running it again repairs the install. The server's row in **Devices** has **Update** (goes back to the old version if the new one doesn't start), **Uninstall** (your data stays) and **Reconnect**. On Linux, if the last screen asks for it, run `sudo loginctl enable-linger <you>` once on that machine so the server keeps running when neither you nor this app is signed in there. [Self-hosting in the repository](https://github.com/milind-soni/OpenMausBot/blob/main/docs/self-hosting.md#from-the-desktop-app-with-no-terminal) lists every file it writes.
+Running it again repairs the install. The server's row in **Devices** has **Update** (goes back to the old version if the new one doesn't start), **Uninstall** (your data stays) and **Reconnect**. On Linux, if the last screen asks for it, run `sudo loginctl enable-linger <you>` once on that machine so the server keeps running when neither you nor this app is signed in there. [Self-hosting in the repository](https://github.com/milind-soni/KonniBot/blob/main/docs/self-hosting.md#from-the-desktop-app-with-no-terminal) lists every file it writes.
 
 ## On a server, with one command
 
 On a fresh Ubuntu 22.04 or 24.04 server (x86-64) with a domain name pointing at it, the installer checks the server, installs MausBot with Docker under `/opt/openmausbot` and ends with HTTPS on your domain:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/deploy/install.sh | sudo sh -s -- --domain maus.example.com
+curl -fsSL https://raw.githubusercontent.com/milind-soni/KonniBot/main/deploy/install.sh | sudo sh -s -- --domain maus.example.com
 ```
 
 Add `--check` to only check the server; it changes nothing. Run the command again to update or repair, and `--uninstall` to stop the server while keeping your data. [Deploy on a VPS](/docs/self-hosting/deploy-vps#quick-start-one-command-on-your-own-domain) lists every check, the files it writes and how the first admin signs in.
 
-**Who needs it:** you need no licence to self-host for yourself or to run the open-source core (Apache 2.0). A team or company needs the Server plan's licence only to run the business features in production: Installations and hosted sign-in, budgets, your own prices, your brand and seats (company sign-in is planned). The plan also connects your server to MausBot for updates and backups. See [Who needs it](/docs/self-hosting/server-plan#who-needs-it) and [LICENSING.md](https://github.com/milind-soni/OpenMausBot/blob/main/LICENSING.md).
+**Who needs it:** you need no licence to self-host for yourself or to run the open-source core (Apache 2.0). A team or company needs the Server plan's licence only to run the business features in production: Installations and hosted sign-in, budgets, your own prices, your brand and seats (company sign-in is planned). The plan also connects your server to MausBot for updates and backups. See [Who needs it](/docs/self-hosting/server-plan#who-needs-it) and [LICENSING.md](https://github.com/milind-soni/KonniBot/blob/main/LICENSING.md).
 
 ## On your own computer, or by hand
 
 1. Run MausBot on your personal macOS, Windows, or Ubuntu computer.
-2. Install and authenticate the agent CLIs you want to use separately; the npm OpenMausBot package does not include them. Use the same operating-system account for setup and the running server.
+2. Install and authenticate the agent CLIs you want to use separately; the npm KonniBot package does not include them. Use the same operating-system account for setup and the running server.
 3. Add optional third-party keys only for the services you need.
 4. Keep the harness on loopback.
 5. Use it from other devices by pairing them. `openmausbot serve` prints one pairing link for the way in you choose; paste it into the desktop app under **＋ → Connect to another computer**, open it in a browser, or scan its QR with a phone.

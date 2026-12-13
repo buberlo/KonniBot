@@ -14,6 +14,7 @@ import { WorkspaceBackupSettings } from "../../WorkspaceBackupSettings";
 import { WorkspacesSection } from "../../WorkspacesSection";
 import { AdvancedPagePart } from "../AdvancedSection";
 import { useSettingsShell } from "../settings-shell";
+import { WindowSettingsTransfer } from "../WindowSettingsTransfer";
 import { MoveSection } from "./PlacePages";
 
 export function VaultPage() {
@@ -25,18 +26,21 @@ export function SpendingPage() {
 }
 
 export function ImportExportPage() {
-  return <AdminOnly>
-    <WorkspaceBackupSettings layout={({ importRow, exportRow }) => <>
-      <SettingsGroup label={t("settings.data.bringIn")} block="bring-in">
-        <ImportSettings>{importRow}</ImportSettings>
-      </SettingsGroup>
-      <SettingsGroup label={t("settings.data.takeOut")} block="take-out">
-        <SettingsRows>{exportRow}</SettingsRows>
-        <CompanyBackupSettings />
-      </SettingsGroup>
-      <MoveSection />
-    </>} />
-  </AdminOnly>;
+  return <>
+    <WindowSettingsTransfer />
+    <AdminOnly>
+      <WorkspaceBackupSettings layout={({ importRow, exportRow }) => <>
+        <SettingsGroup label={t("settings.data.bringIn")} block="bring-in">
+          <ImportSettings>{importRow}</ImportSettings>
+        </SettingsGroup>
+        <SettingsGroup label={t("settings.data.takeOut")} block="take-out">
+          <SettingsRows>{exportRow}</SettingsRows>
+          <CompanyBackupSettings />
+        </SettingsGroup>
+        <MoveSection />
+      </>} />
+    </AdminOnly>
+  </>;
 }
 
 export function DataPage() {

@@ -1,11 +1,12 @@
-// Security invariant: a confined turn acts on words nobody here wrote, and every engine pre-allows OpenMausBot's own tools
-// (only the harness can tell them apart). So of OpenMausBot's own routes it reaches only what this list names, and a route
+// Security invariant: a confined turn acts on words nobody here wrote, and every engine pre-allows KonniBot's own tools
+// (only the harness can tell them apart). So of KonniBot's own routes it reaches only what this list names, and a route
 // nobody listed is refused:
 // - reads of this conversation's own work and what the bot may see;
 // - what waits on a person's card (asks, proposed changes, a tool the engine asks about first);
 // - handing work on, which carries the lineage (server/host/outside-lineage.ts).
 const EXACT: ReadonlySet<string> = new Set([
   "POST /api/internal/hook",
+  "POST /api/internal/aaf-gate/check",
   "POST /api/internal/tool-timing",
   "GET /api/internal/tool-result",
   "POST /api/internal/tool-result",

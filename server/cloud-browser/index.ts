@@ -110,6 +110,8 @@ export function createCloudBrowser(deps: CloudBrowserDeps) {
   /** Woken (or found awake) by an open here and not yet let sleep. */
   let awake = false;
   let leverCleanupAt = -Infinity;
+  /** Bumped when this browser is closed, so a deletion already in flight does not land on a later one. */
+  let cleanupToken = 0;
   let ttlRefreshedAt = 0;
   /** How many bots' Chromes this Cloud's sandbox takes at once, as the relay last said (by its size). */
   let chromesAllowed = BROWSER_SANDBOX_CHROMES;
@@ -334,10 +336,12 @@ export function createCloudBrowser(deps: CloudBrowserDeps) {
     leverCleanupAt = now();
     const ops = deps.ops();
     if (!ops) return;
+    const token = cleanupToken;
     void (async () => {
       const box = await ops.find();
-      if (!box) return;
+      if (token !== cleanupToken || !box) return;
       const removed = await ops.remove(box.id);
+      if (token !== cleanupToken) return;
       log(`browser sandbox: ${removed ? "deleted" : "deletion requested and journaled"} after a day with every browser kept in the home`);
       rails.asleep();
     })().catch((error: unknown) => log(`browser sandbox: could not delete it yet (${error instanceof Error ? error.name : "error"}); retrying within the hour`));
@@ -498,6 +502,7 @@ export function createCloudBrowser(deps: CloudBrowserDeps) {
       return rails.report();
     },
     closeAll(): void {
+      cleanupToken += 1;
       if (sweep) clearInterval(sweep);
       sweep = null;
       for (const companion of companions.values()) companion.close();

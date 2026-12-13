@@ -37,7 +37,7 @@ describe("the Teams popup", () => {
   it("each audience has its own buttons: invite for a team's admins, Got it for its members, Start a team and Not now for everyone else", async () => {
     let popup = await show({ kind: "start", inApp: true, url: "https://cloud.example/pro/buy" });
     expect(popup.getAttribute("role")).toBe("dialog");
-    expect(popup.textContent).toContain("MausBot is better with your team");
+    expect(popup.textContent).toContain("KonniBot is better with your team");
     expect(popup.textContent).toContain("$40 a month for 2 people, $20 for each extra person.");
     expect(buttons(popup)).toEqual(["Start a team", "See Team plans", "Not now", "Close"]);
     expect(document.activeElement?.textContent, "focus starts at its main button").toBe("Start a team");
@@ -85,7 +85,7 @@ describe("the Teams popup", () => {
     expect(faces.map(face => face.dataset.teamsFace)).toEqual(["Ada", "Ben", "Cleo", "Dara"]);
     expect(faces.map(face => face.style.getPropertyValue("--face"))).toEqual(["0", "1", "2", "3"]);
     for (const face of faces) expect(face.className).toContain("teams-face-in");
-    expect(avatars.at(-1)?.animated).toBe(true);
+    expect(popup.querySelector("[data-teams-picture]")?.hasAttribute("data-animated")).toBe(true);
     const css = readFileSync(join(process.cwd(), "src", "styles.css"), "utf8").replace(/\r\n/g, "\n");
     const ms = (pattern: RegExp) => Number(pattern.exec(css)![1]);
     const card = ms(/\.teams-card-in \{ animation: teams-card-in (\d+)ms/), face = ms(/\.teams-face-in \{ animation: teams-face-in (\d+)ms/);
@@ -100,6 +100,6 @@ describe("the Teams popup", () => {
     expect(css).toMatch(/:root\[data-reduced-motion="true"\] \.teams-card-in,\n:root\[data-reduced-motion="true"\] \.teams-face-in \{\n  animation: none !important;/);
     document.documentElement.dataset.reducedMotion = "true";
     await show({ kind: "got-it" });
-    expect(avatars.at(-1)?.animated).toBe(false);
+    expect(document.querySelector("[data-teams-picture]")?.hasAttribute("data-animated")).toBe(false);
   });
 });

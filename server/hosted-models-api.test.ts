@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -9,6 +9,7 @@ import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { readRegistry, writeRegistry } from "./testing/registry.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const HAS_ENTERPRISE_LAYER = existsSync(join(ROOT, "enterprise/server/workspace-access.ts"));
 const TOKEN = `omb_workspace_${"s".repeat(43)}`;
 const ORIGINAL_TEXT = "Preserve this synthetic conversation through model changes.";
 const INITIAL = {
@@ -112,6 +113,7 @@ async function expectCatalog(grants: Grants) {
 }
 
 beforeAll(async () => {
+  if (!HAS_ENTERPRISE_LAYER) return;
   layer = mkdtempSync(join(tmpdir(), "omb-hosted-model-layer-"));
   mkdirSync(join(layer, "server"));
   writeFileSync(join(layer, "server/index.ts"), `
@@ -177,6 +179,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
+  if (!HAS_ENTERPRISE_LAYER) return;
   await waitForExit(child, { signal: "SIGTERM" });
   if (fixture) {
     const evidencePath = `${fixture.info.logPath}.hosted-models.json`;
@@ -187,7 +190,7 @@ afterAll(async () => {
   if (layer) await removeTempDir(layer);
 });
 
-describe("hosted model policy in the full runtime", () => {
+describe.skipIf(!HAS_ENTERPRISE_LAYER)("hosted model policy in the full runtime", () => {
   it("advertises only assignments and reconciles saved choices without changing conversation history", async () => {
     await expectCatalog(INITIAL);
     const health = await api("GET", "/api/health/hosted");

@@ -1,6 +1,7 @@
 // The window's own preferences, as the server's app_settings tool reaches them: a `window-pref` frame is applied with
 // the preference's setter, and every setter reports the current values back so a bot can read them. Some live behind the
 // desktop app's bridge; where that bridge is absent they read as undefined, which the server takes as "not here".
+import { z } from "zod";
 import { WINDOW_PREFS, type WindowPrefFrame, type WindowPrefId, type WindowPrefValue } from "../../shared/app-settings";
 import { usageDataOn } from "./usage-data";
 import { saveUsageData } from "./privacy-switches";
@@ -112,6 +113,40 @@ export async function windowPrefValues(): Promise<Partial<Record<WindowPrefId, u
   const ids = Object.keys(PREFS) as WindowPrefId[];
   const values = await Promise.all(ids.map((id) => Promise.resolve().then(() => PREFS[id].read()).catch(() => undefined)));
   return Object.fromEntries(ids.flatMap((id, index) => (values[index] === undefined ? [] : [[id, values[index]]])));
+}
+
+const portablePrefs = z.object(WINDOW_PREFS).pick({
+  "appearance.skin": true,
+  "appearance.advanced": true,
+  "appearance.font": true,
+  "appearance.chatWidth": true,
+  "appearance.userBubbles": true,
+  "appearance.showThreads": true,
+  "appearance.toolsLayout": true,
+  "appearance.pinnedCircles": true,
+  "appearance.universalPins": true,
+  "appearance.usageIndicator": true,
+  "appearance.composerOrder": true,
+  "general.sendKey": true,
+  "general.followUp": true,
+  "general.notificationSounds": true,
+  "general.notificationFeed": true,
+}).partial().strict();
+
+const portableSettings = z.strictObject({ version: z.literal(1), preferences: portablePrefs });
+
+export async function exportWindowSettings(): Promise<string> {
+  const preferences = Object.fromEntries(await Promise.all(
+    Object.keys(portablePrefs.shape).map(async (id) => [id, await PREFS[id as WindowPrefId].read()]),
+  ));
+  return JSON.stringify(portableSettings.parse({ version: 1, preferences }), null, 2);
+}
+
+export function importWindowSettings(text: string): void {
+  const { preferences } = portableSettings.parse(JSON.parse(text));
+  for (const [id, value] of Object.entries(preferences)) {
+    applyWindowPref({ kind: "window-pref", id: id as WindowPrefId, value });
+  }
 }
 
 let report: ReturnType<typeof setTimeout> | null = null;

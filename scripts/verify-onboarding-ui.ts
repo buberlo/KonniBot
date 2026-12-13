@@ -38,10 +38,13 @@ const screenshot = (name: string) => ui("screenshot", "--out", resolve(evidence,
 const openSettings = async () => {
   await click("Onboarding fixture");
   await click("Settings");
-  // Simple Settings keeps the replay with the version, on Updates; it reopens on the page it was left on.
-  await delay(400);
-  if (!(await snapshot()).includes("Replay app tour")) await click("Updates");
-  await textVisible("Replay app tour");
+  const appSelected = () => evaluate("document.querySelector('[data-settings-page=app]')?.getAttribute('aria-current') === 'page'");
+  const advanced = () => evaluate("document.querySelector('[data-settings-advanced-switch]')?.getAttribute('aria-checked') === 'true'");
+  if (!(await appSelected())) await click("This browser Saved in this browser");
+  await poll(appSelected, true, "This browser selected");
+  if (!(await advanced())) await click("Advanced mode");
+  await poll(advanced, true, "Advanced mode for Settings replay");
+  await textVisible('button "Replay"');
 };
 const holdConfigWrite = () => evaluate(`(() => {
   const original = window.fetch.bind(window);
@@ -61,11 +64,11 @@ const holdConfigWrite = () => evaluate(`(() => {
 // suppression; only this fixture browser's localStorage is cleared. The name
 // is the one the person already gave (the welcome no longer asks for it).
 await evaluate("fetch('/api/config', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({profile:{name:'Onboarding fixture'}})}).then(r => r.ok)");
-// The standard fixture has MausBot met already (no first-launch card); a new install's has met nobody yet.
+// The standard fixture has KonniBot met already (no first-launch card); a new install's has met nobody yet.
 await evaluate("fetch('/api/bots').then(r => r.json()).then(data => Promise.all(data.bots.filter(bot => bot.defaultBot).map(bot => fetch('/api/bots/' + bot.id, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({welcomed:false})}).then(r => r.ok)))).then(oks => oks.length > 0 && oks.every(Boolean))");
 // A new install opens in Simple mode; this page's own writes after the clear would otherwise read as an earlier run.
 await evaluate("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('omb-advanced-mode', '0'); setTimeout(() => { location.search = '?onboarding=1'; }, 0); true");
-// With an AI working (the fixture's fake engine), the first run shows no screen: it lands in MausBot's chat.
+// With an AI working (the fixture's fake engine), the first run shows no screen: it lands in KonniBot's chat.
 const first = await evaluate("fetch('/api/bots').then(r => r.json()).then(data => data.bots.find(bot => bot.chiefOfStaff && !bot.hidden))");
 assert.ok(first?.name, "the Chief");
 const composer = `Message ${first.name}`;
@@ -74,10 +77,10 @@ await textVisible(`Hey! I'm ${first.name}. I'm new here.`);
 await textVisible("I looked around");
 await screenshot("chat");
 const snap = await snapshot();
-for (const gone of ["Meet OpenMausBot", "Introducing your Chief of Staff", "Create Chief of Staff"]) assert.equal(snap.includes(gone), false, gone);
+for (const gone of ["Meet KonniBot", "Introducing your Chief of Staff", "Create Chief of Staff"]) assert.equal(snap.includes(gone), false, gone);
 assert.equal(await evaluate("document.querySelectorAll('[data-welcome]').length"), 0, "no welcome screen");
 const met = await evaluate("fetch('/api/bots').then(r => r.json()).then(data => data.bots.find(bot => bot.defaultBot && !bot.hidden))");
-assert.equal(met?.welcomed, true, "MausBot is introduced, so its old first-launch card never comes");
+assert.equal(met?.welcomed, true, "KonniBot is introduced, so its old first-launch card never comes");
 const followups = await evaluate(`fetch('/api/threads/${first.threadId}/messages?limit=20').then(r => r.json()).then(data => data.messages.filter(message => message.helperFollowup).length)`);
 assert.equal(followups, 1, "its follow-up is written once, as a message the model reads");
 assert.equal((await config()).profile.email, "", "the welcome saves no email");
@@ -111,7 +114,7 @@ console.log("PASS connected default selected automatically; first message succee
 // The app tour still runs from Settings. Complete every live-interface step and verify its server record. A missing
 // optional browser tab may skip itself, but every required anchor must work.
 await openSettings();
-await click("Replay app tour");
+await click("Replay");
 for (const step of TOUR_STEPS) {
   if ((await config()).onboarding.hintsSeen.includes(step.id)) continue;
   await poll(() => evaluate("Boolean(document.querySelector('[data-tour-card] button'))"), true, step.id);
@@ -126,7 +129,7 @@ assert.equal(await evaluate("document.querySelectorAll('[data-welcome], [data-to
 console.log("PASS full app tour from Settings, saved progress, reload stays dismissed");
 
 await openSettings();
-await click("Replay app tour");
+await click("Replay");
 await textVisible("This is where you talk to your bots");
 await holdConfigWrite();
 await click("Next");
@@ -154,9 +157,9 @@ await evaluate(`(() => {
   };
   return true;
 })()`);
-await click("Replay app tour");
+await click("Replay");
 await textVisible("Couldn't save your progress");
-await click("Replay app tour");
+await click("Replay");
 await textVisible("This is where you talk to your bots");
 await click("Skip tour");
 await poll(async () => (await config()).onboarding.hintsSeen.filter((id: string) => id.startsWith("tour.")).length, TOUR_STEPS.length, "legacy replay saved");

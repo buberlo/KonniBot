@@ -9,7 +9,6 @@ import { setAdvancedMode, useAdvancedMode } from "@/lib/interface-mode";
 import { SIMPLE_ONLY } from "@/lib/simple-only";
 import { useStoreSelector } from "@/state/store-select";
 import { InitialsAvatar } from "../Avatar";
-import { KonniBotPortrait } from "../KonniBotPortrait";
 import { PlaceMark } from "../PlacesRail";
 import { profileInitials } from "../SidebarProfileMenu";
 import { Switch, SettingsTag } from "../SettingsPrimitives";
@@ -44,7 +43,7 @@ export function PlaceBadge({ place, size }: { place: Pick<SettingsPlace, "kind" 
 export function AppIcon({ size }: { size: number }) {
   return (
     <span className="relative inline-flex shrink-0 rounded-[6px] bg-raised">
-      <KonniBotPortrait size={size} />
+      <img src="/konnibot/logo-mark.png" alt="" width={size} height={size} className="size-full object-contain" />
       <span aria-hidden="true" className="absolute inset-0 rounded-[6px] shadow-[inset_0_0_0_0.5px_var(--settings-edge)]" />
     </span>
   );

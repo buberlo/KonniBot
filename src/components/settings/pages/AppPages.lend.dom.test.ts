@@ -11,7 +11,7 @@ vi.mock("../settings-shell", () => ({ useSettingsShell: () => ({
   ctx: { desktop: true, advanced, client: false, home: false, here: true, cloud: false },
   place: { kind: "server", name: "hetzner-1", color: null, named: true }, go: vi.fn(),
 }) }));
-vi.mock("../settings-context", () => ({ useOtherPlaces: () => [], versionLine: () => "MausBot 0.1.178" }));
+vi.mock("../settings-context", () => ({ useOtherPlaces: () => [], versionLine: () => "KonniBot 0.1.178" }));
 vi.mock("../inert", () => ({ useSwitchToComputer: () => ({ name: "This computer" }), InertRow: ({ title }: { title: string }) => createElement("div", { "data-inert": title }) }));
 vi.mock("@/state/store-select", () => ({ useStoreDispatch: () => vi.fn() }));
 vi.mock("../../ConnectedWorkspacesSettings", () => ({ ConnectedWorkspacesSettings: ({ label }: { label: string }) => createElement("section", { "data-your-computers": label }) }));
@@ -30,7 +30,7 @@ const mount = async (children?: ReactNode) => {
   await act(async () => { await Promise.resolve(); await Promise.resolve(); });
 };
 
-beforeEach(() => { setLocale("en"); advanced = false; host = document.createElement("div"); document.body.append(host); });
+beforeEach(() => { localStorage.clear(); setLocale("en"); advanced = false; host = document.createElement("div"); document.body.append(host); });
 afterEach(async () => { await act(async () => root?.unmount()); root = null; host.remove(); });
 
 it("Simple mode shows Your computers on This computer's own page, as Advanced does", async () => {
@@ -60,4 +60,30 @@ it("on a server's own page, once lent, Choose what it can use opens This compute
   expect(choose, "the server page's switch offers Choose once on").toBeTruthy();
   await act(async () => { (choose as HTMLButtonElement).click(); });
   expect(lendComputer.choose).toHaveBeenCalledWith(null);
+});
+
+it("validates an Edition preview from Settings and keeps Core available after remount", async () => {
+  Object.assign(window, { ogb: { environments: { state: vi.fn() } } });
+  await mount();
+  const edition = () => host.querySelector<HTMLElement>('[data-settings-block="edition"]')!;
+  const enter = async (value: string) => {
+    const input = edition().querySelector("input")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => { edition().querySelector<HTMLButtonElement>('button[type="submit"]')!.click(); });
+  };
+  expect(edition().textContent).toContain("Core (Free)");
+  await enter("wrong-format");
+  expect(edition().querySelector('[role="status"]')?.textContent).toContain("Use the format");
+  await enter("KONNI-TEAM-1234-ABCD-56XY");
+  expect(edition().querySelector('[role="status"]')?.textContent).toContain("Team preview saved");
+  expect(edition().querySelector("input")?.value).toBe("");
+  await act(async () => root!.unmount());
+  await mount();
+  expect(edition().textContent).toContain("Core (Free)");
+  expect(edition().textContent).toContain("Team preview saved");
+  await act(async () => { edition().querySelector<HTMLButtonElement>('button[type="button"]')!.click(); });
+  expect(edition().textContent).not.toContain("Team preview saved");
 });

@@ -1,7 +1,7 @@
 {
   "$schema": "./releases.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-30T16:45:15Z",
+  "updatedAt": "2026-12-05T16:16:00Z",
   "releases": [
     {
       "version": "0.1.187",
@@ -328,7 +328,7 @@
           "title": "Models and providers",
           "items": [
             "**Codex: several ChatGPT accounts on a Cloud.** Each account signs in with a device code and keeps its own login, with its own email and sign-out in Settings.",
-            "**Codex: group chats no longer fill your Codex history.** Room messages used to leave a saved Codex chat each, titled \"Context from OpenMausBot…\". They no longer do.",
+            "**Codex: group chats no longer fill your Codex history.** Room messages used to leave a saved Codex chat each, titled \"Context from KonniBot…\". They no longer do.",
             "**Claude on a custom endpoint stays under the 20-image limit.** On an Anthropic-compatible endpoint set in Settings, older images in a long conversation are folded away so new requests are not refused. Anthropic's own service is unchanged.",
             "**ModelGo** is in the main Providers list in Settings → AI, right after Google Gemini, instead of under More providers. New installs see ModelGo's sponsor card again on their first launch, after the first reply.",
             "**Antigravity CLI:** bots keep their team, browser and connected-apps tools from the first message.",
@@ -460,7 +460,7 @@
             "**Skill Burger.** While a bot works, a small card in the chat's corner stacks one layer for each real step it takes: an app action, a command that changed something, a file it wrote, a page it opened. Save a run as a workflow skill the bot can repeat.",
             "**Memory per conversation.** A bot used for separate matters, such as one conversation per client, now keeps each matter's notes in that conversation. What it learns about you still applies everywhere.",
             "**The Library tab shows everything a bot made**, across all its conversations, newest first. It's also much faster to open for bots with many conversations or big histories.",
-            "**Teammates on other servers.** In Advanced mode, an admin can add a bot that lives on another OpenMausBot server, and your bots can hand it work like any teammate. Settings → You and your bots → Teammates on other servers.",
+            "**Teammates on other servers.** In Advanced mode, an admin can add a bot that lives on another KonniBot server, and your bots can hand it work like any teammate. Settings → You and your bots → Teammates on other servers.",
             "**Bots ask teammates for as many redos as the work needs.** A teammate on another server gets at most 4 redos per request.",
             "**Change a setting for many bots at once.** A bot can apply one change to several bots, or all of them, with a single Undo.",
             "**`/fork`** in the message box opens the fork panel.",

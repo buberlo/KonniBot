@@ -4,15 +4,15 @@ import { cn } from "@/lib/cn";
 import type { CloudOfferView } from "@/lib/cloud-offer-popup";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
-import { MausAvatar } from "./Avatar";
+import { KonniHead } from "./KonniHead";
 import { NotNowButton, PRIMARY_BUTTON } from "./NoticeCard";
 
 export const CLOUD_OFFER_POPUP = "[data-cloud-offer-popup]";
 const TITLE = "cloud-offer-popup-title";
 const POINTS: readonly LocaleKey[] = ["cloudOffer.alwaysOn", "cloudOffer.phone", "cloudOffer.noSetup"];
 
-/** Once per desktop (AppNotices, src/lib/cloud-offer-popup.ts): what MausBot Cloud gives, its price lines when the Admin's
- * offer was read, and one way in. Get MausBot Cloud, Not now, × and Escape end it for good. */
+/** Once per desktop (AppNotices, src/lib/cloud-offer-popup.ts): what KonniBot Cloud gives, its price lines when the Admin's
+ * offer was read, and one way in. Get KonniBot Cloud, Not now, × and Escape end it for good. */
 export function CloudOfferPopup({ view, onBuy, onDismiss }: { view: CloudOfferView; onBuy: () => void; onDismiss: () => void }) {
   // Focus goes to the dialog itself, never its buy button, so a key meant for the composer can't open checkout.
   useEffect(() => {
@@ -42,7 +42,7 @@ export function CloudOfferPopup({ view, onBuy, onDismiss }: { view: CloudOfferVi
     <div className="ui-scrim fixed inset-0 z-50 flex items-center justify-center p-4 motion-reduce:animate-none">
       <div role="dialog" aria-modal="true" aria-labelledby={TITLE} data-cloud-offer-popup="" tabIndex={-1}
         className="ui-modal animate-pop-in relative outline-none flex w-[min(380px,calc(100vw-32px))] flex-col items-center border-0 px-6 pb-3 pt-8 text-center text-ink motion-reduce:animate-none">
-        <div aria-hidden="true"><MausAvatar color="chrome" size={52} state="idle" animated={false} /></div>
+        <div aria-hidden="true"><KonniHead defaultBot size={52} /></div>
         <h2 id={TITLE} className="mt-5 text-[19px] font-semibold leading-6 tracking-[-0.012em]">{t("cloudOffer.title")}</h2>
         <ul className="mt-3 flex flex-col gap-1.5 self-stretch text-start text-[14px] leading-5 text-ink-secondary">
           {POINTS.map(point => <li key={point} className="flex items-start gap-2">

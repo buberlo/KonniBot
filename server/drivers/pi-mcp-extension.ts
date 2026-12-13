@@ -1,5 +1,6 @@
+import { driverGate, gateManagedByProxy, type GateConnection } from "./aaf-gate-client.ts";
 // pi's MCP client: pi core ships none ("does not include built-in MCP"), so this extension, loaded with
-// `-e`, mounts every server in the OMB_MCP_CONFIG file as pi tools. OpenMausBot's proxies speak raw
+// `-e`, mounts every server in the OMB_MCP_CONFIG file as pi tools. KonniBot's proxies speak raw
 // JSON-RPC 2.0 over stdio, one frame per line, without Content-Length framing.
 import { Type, type TObjectOptions, type TSchema, type TSchemaOptions } from "typebox";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
@@ -36,6 +37,7 @@ interface McpConfig {
   toolScope?: unknown;
   scopeReadyPath?: string;
   approvalMode?: string;
+  gate?: GateConnection;
   /** Register the ask_user tool: the driver sets it when the turn may ask. */
   askUser?: boolean;
   /** Lists the tools that fit up front and reaches the rest through one tool search; without it every tool is listed. */
@@ -618,12 +620,13 @@ export default async function (pi: PiExtensionApi): Promise<void> {
   try {
     config = JSON.parse(readFileSync(configPath, "utf8")) as McpConfig;
   } catch {
-    throw new Error("OpenMausBot Pi MCP configuration could not be read");
+    throw new Error("KonniBot Pi MCP configuration could not be read");
   }
-  if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("OpenMausBot Pi MCP configuration is invalid");
+  if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("KonniBot Pi MCP configuration is invalid");
   const parsed = parseToolScope(config.toolScope);
   if (!parsed.ok) throw new Error(parsed.error);
   const scope = parsed.scope;
+  const gate = driverGate(config.gate);
   if (scope !== undefined && (typeof pi.getActiveTools !== "function" || typeof pi.setActiveTools !== "function")) throw new Error("Pi tool selection enforcement APIs are unavailable");
 
   const used = new Set<string>();
@@ -641,7 +644,13 @@ export default async function (pi: PiExtensionApi): Promise<void> {
     if (scope !== undefined && (enforcementFailed || typeof event?.toolName !== "string" || !allowed(event.toolName))) {
       return { block: true, reason: "Tool selection excludes this tool" };
     }
-    if (event?.toolName !== "bash" && event?.toolName !== "powershell") return;
+    if (event?.toolName !== "bash" && event?.toolName !== "powershell") {
+      const name = event?.toolName;
+      if (config.gate && typeof name === "string" && !identities.has(name) && !searchTools.has(name)) {
+        return gate(name, event?.input).then((reason) => reason ? { block: true, reason } : undefined);
+      }
+      return;
+    }
     const input = event.input;
     if (!input || typeof input !== "object" || Array.isArray(input)) return;
     const args = input as Record<string, unknown>;
@@ -650,6 +659,7 @@ export default async function (pi: PiExtensionApi): Promise<void> {
     if (typeof args.timeout !== "number" || !Number.isFinite(args.timeout) || args.timeout <= 0 || args.timeout > SHELL_MAX_TIMEOUT_SECONDS) {
       return { block: true, reason: `Shell timeout must be in seconds, greater than 0 and at most ${SHELL_MAX_TIMEOUT_SECONDS}. Use 90 for 90 seconds, not 90000. Run longer services in the background and check them with bounded commands.` };
     }
+    if (config.gate) return gate(event.toolName, args).then((reason) => reason ? { block: true, reason } : undefined);
   });
 
   if (scope !== undefined) {
@@ -737,6 +747,10 @@ export default async function (pi: PiExtensionApi): Promise<void> {
         summarizeParams(input) || `Run ${serverName}:${target}`,
       );
       if (!allowed) return { content: [{ type: "text" as const, text: "Blocked by the user." }], details: {} };
+    }
+    if (!gateManagedByProxy(serverName, def.env)) {
+      const blocked = await gate(`mcp__${serverName}__${target ?? toolName}`, input, signal);
+      if (blocked) throw new Error(blocked);
     }
     const res = await client.callTool(toolName, params, signal);
     if (res.isError) {
@@ -834,8 +848,11 @@ export default async function (pi: PiExtensionApi): Promise<void> {
         description: tool.description as string,
         parameters: toTypebox(tool.inputSchema),
         async execute(_toolCallId, params, signal, _onUpdate, ctx) {
-          if (listed === SEARCH_TOOL) return answer(await directory.search(params));
-          if (listed === DESCRIBE_TOOL) return answer(directory.describe(params));
+          if (listed === SEARCH_TOOL || listed === DESCRIBE_TOOL) {
+            const blocked = await gate(listed, params, signal);
+            if (blocked) throw new Error(blocked);
+            return listed === SEARCH_TOOL ? answer(await directory.search(params)) : answer(directory.describe(params));
+          }
           const call = directory.call(params);
           if ("answer" in call) return answer(call.answer);
           const entry = catalog.get(call.name)!;

@@ -14,7 +14,7 @@ import { PersonFace } from "./TeamOwner";
 import { DEVS_TAG } from "../../shared/devs-mention";
 
 /** One row of the @ list: a bot, a teammate on a Team Cloud, a whole department, everyone, or (typed, never offered)
- * the MausBot team (@devs). */
+ * the KonniBot team (@devs). */
 export type MentionChoice = { id: string; name: string; bot?: Bot; person?: TeamPerson; team?: { count: number }; all?: { count: number }; devs?: true };
 
 type MentionSection = "people" | "bots" | "groups";

@@ -11,13 +11,7 @@
 @import "@fontsource-variable/geist-mono";
 
 .konnibot-portrait {
-  background: url("./assets/konnibot/portrait.webp") center / contain no-repeat;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-reduced-motion="true"]) .konnibot-portrait[data-animated="true"] {
-    background-image: url("./assets/konnibot/portrait-animated.webp");
-  }
+  object-fit: contain;
 }
 
 /* Phones and tablets have no hover, and Tailwind only applies `hover:` and

@@ -66,12 +66,12 @@ describe("mascot facial feature colors", () => {
     }
   });
 
-  it("cuts the features out of the body when no colour is set", () => {
-    expect(renderBot({ color: "chrome", mascotFaceColor: null })).toContain('stroke="#1E2833"');
-    for (const markup of [renderBot({ mascotBody: "ghost" }), renderBot({})]) {
-      expect(markup).toContain("<mask");
-      expect(markup).not.toMatch(/stroke="#(?:ffffff|0d0a10)"/);
-    }
+  it("cuts the features out of a chosen body when no colour is set", () => {
+    expect(render({ color: "chrome" })).toContain('stroke="#1E2833"');
+    const markup = renderBot({ mascotBody: "ghost" });
+    expect(markup).toContain("<mask");
+    expect(markup).not.toMatch(/stroke="#(?:ffffff|0d0a10)"/);
+    expect(renderBot({})).toContain("konnibot-portrait");
   });
 
   it("does not paint features over an uploaded image", () => {
@@ -82,12 +82,14 @@ describe("mascot facial feature colors", () => {
 });
 
 describe("BotAvatar's two avatar outcomes", () => {
-  it("uses the portrait for the built-in bot with its default look", () => {
-    const markup = renderBot({ defaultBot: {}, name: "My helper", color: "chrome", mascotBody: "cursor" });
+  it("uses a head for the built-in bot and for every other bot on the default look", () => {
+    const markup = renderBot({ id: "helper", defaultBot: {}, name: "My helper", color: "chrome", mascotBody: "cursor" });
     expect(markup).toContain("konnibot-portrait");
+    expect(markup).toContain("default_avatar_");
     expect(markup).toContain('aria-label="My helper"');
-    expect(markup).toContain('data-animated="false"');
-    expect(renderBot({ color: "chrome", mascotBody: "cursor" })).not.toContain("konnibot-portrait");
+    const other = renderBot({ id: "scout", color: "chrome", mascotBody: "cursor" });
+    expect(other).toContain("konnibot-portrait");
+    expect(other).toContain("/konnibot/avatars/squircle/avatar_");
   });
 
   it("uses a built-in bot's selected body or photo", () => {
@@ -123,16 +125,17 @@ describe("BotAvatar's two avatar outcomes", () => {
     expect(markup).not.toContain("radialGradient");
   });
 
-  it("renders the gradient mascot when the crop is mascot, image or not", () => {
+  it("renders the head when the crop is mascot, even if an old image url is still stored", () => {
     const markup = renderBot({ avatarUrl: "/api/attachments/cat.webp", avatarCrop: "mascot" });
-    expect(markup).not.toContain("<img");
-    expect(markup).toContain("<svg");
+    expect(markup).not.toContain("/api/attachments/cat.webp");
+    expect(markup).toContain("konnibot-portrait");
+    expect(markup).not.toContain("<svg");
   });
 
-  it("falls back to the gradient mascot when a flat crop has no valid image", () => {
-    const markup = renderBot({ avatarUrl: undefined, avatarCrop: "circle" });
-    expect(markup).not.toContain("<img");
-    expect(markup).toContain("<svg");
+  it("uses a round head when a circle crop has no uploaded image", () => {
+    const markup = renderBot({ id: "ada", avatarUrl: undefined, avatarCrop: "circle" });
+    expect(markup).toContain("/konnibot/avatars/round/");
+    expect(markup).not.toContain("<svg");
   });
 });
 
@@ -140,6 +143,7 @@ describe("theme hooks on faces", () => {
   it("marks a bot's picture, its gradient, carved and object mascots, and leaves a decorative mascot unmarked", () => {
     expect(renderBot({ avatarUrl: "/api/attachments/a.png", avatarCrop: "circle" })).toMatch(/<span data-avatar="picture" data-avatar-kind="bot"/);
     expect(renderBot({})).toMatch(/<span data-avatar="mascot" data-avatar-kind="bot"/);
+    expect(renderBot({})).toContain("konnibot-portrait");
     expect(renderBot({ mascotBody: "ghost" })).toMatch(/<span data-avatar="mascot" data-avatar-kind="bot"/);
     expect(renderBot({ mascotBody: "obj-ghost" })).toMatch(/<span data-avatar="mascot" data-avatar-kind="bot"/);
     expect(render({})).not.toContain("data-avatar");

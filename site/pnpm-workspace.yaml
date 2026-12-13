@@ -1,0 +1,2 @@
+# This file stops pnpm from walking up into the desktop app workspace.
+packages: []

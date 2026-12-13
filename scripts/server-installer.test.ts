@@ -467,9 +467,9 @@ describe.skipIf(!posix)("deploy/install.sh", () => {
   it("says in one line whether the server took the licence, from its own notice, never echoing the licence", () => {
     const licence = "omb1.eyJ2IjoxfQ.c2lnbmF0dXJlLW9ubHktZm9yLXRlc3Rz";
     const refused = run(["--domain", "maus.example.com"], { env: { OMB_LICENSE_KEY: licence,
-      FAKE_EDITION: '{"edition":"oss","features":[],"notice":"enterprise layer disabled: OMB_LICENSE_KEY signature does not match any OpenMausBot signing key"}' } });
+      FAKE_EDITION: '{"edition":"oss","features":[],"notice":"enterprise layer disabled: OMB_LICENSE_KEY signature does not match any KonniBot signing key"}' } });
     expect(refused.status).toBe(0);
-    expect(refused.stdout).toContain("  note  The licence was not accepted: enterprise layer disabled: OMB_LICENSE_KEY signature does not match any OpenMausBot signing key\n");
+    expect(refused.stdout).toContain("  note  The licence was not accepted: enterprise layer disabled: OMB_LICENSE_KEY signature does not match any KonniBot signing key\n");
     expect(refused.all).not.toContain(licence);
     const accepted = run(["--domain", "maus.example.com"], { env: { OMB_LICENSE_KEY: licence, FAKE_EDITION: '{"edition":"enterprise","customer":"Acme","features":["admin"]}' } });
     expect(accepted.stdout).toContain("  ok    The licence was accepted.\n");

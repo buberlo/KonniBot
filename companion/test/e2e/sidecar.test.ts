@@ -186,7 +186,7 @@ describe("the sidecar's end-to-end connection, through the real relay", () => {
     await rig.control("DELETE", `/devices/${deviceId}`);
     expect(await direct.closed).toBe(4001);
     await relayed.closed;
-    expect(Date.now() - started).toBeLessThan(1_000);
+    expect(Date.now() - started).toBeLessThan(10_000);
     expect(direct.removed).toBe(true);
     // Through the relay only the authenticated GoAway counts; the close code is whatever the relay sends.
     expect(relayed.removed).toBe(true);

@@ -1,4 +1,4 @@
-// Add a server from Settings → Devices with no terminal: over the person's own ssh, check the machine, install MausBot's
+// Add a server from Settings → Devices with no terminal: over the person's own ssh, check the machine, install KonniBot's
 // server in their home folder, keep it running as their user, open a tunnel to it and pair this app through that tunnel.
 // Each step is safe to run again, so running the whole thing again repairs or updates what is there.
 import {

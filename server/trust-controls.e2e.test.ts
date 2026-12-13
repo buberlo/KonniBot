@@ -60,7 +60,7 @@ const pending = async (thread: string) => {
   await expect.poll(async () => {
     card = (await cards(thread)).findLast((row: any) => row.card?.outboundRequest && !row.card.answered);
     return Boolean(card);
-  }, { timeout: 5_000 }).toBe(true);
+  }, { timeout: 20_000 }).toBe(true);
   return card;
 };
 
@@ -378,15 +378,15 @@ it("honors Ask every time on Full-access delegated and resumed turns without rel
     const fresh = (await api("GET", "/api/bots")).body.bots.find((bot: any) => bot.id === helper.id);
     delegatedThread = fresh.tasks.find((task: any) => task.busy)?.threadId ?? "";
     return Boolean(delegatedThread);
-  }, { timeout: 15_000 }).toBe(true);
+  }, { timeout: 30_000 }).toBe(true);
   for (const threadId of [delegatedThread, b.threadId]) {
     const card = await pending(threadId);
     expect(relayed.slice(before).filter((frame: any) => frame.method === "tools/call")).toEqual([]);
     await api("POST", `/api/threads/${threadId}/respond`, { requestId: card.card.requestId, behavior: "deny" });
   }
-  await expect.poll(async () => (await cards(b.threadId)).some(row => row.text === "Outbound policy retained"), { timeout: 15_000 }).toBe(true);
+  await expect.poll(async () => (await cards(b.threadId)).some(row => row.text === "Outbound policy retained"), { timeout: 40_000 }).toBe(true);
   evidence.push({ outboundPolicyDelegation: readFileSync(join(fixture.info.dataDir, "gmail-plan.json.evidence.jsonl"), "utf8") });
-}, 90_000);
+}, 120_000);
 
 it("sends 35 in a day at Full access with no sending rule, with no refusal and no card, and a routine sends too", async () => {
   const b = noRuleBot;

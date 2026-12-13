@@ -10,7 +10,9 @@ import { type Bot } from "@/state/store";
 import { mayRename, useTeamPeople } from "@/state/team-people";
 import { EVERYDAY_BODY_IDS, FESTIVAL_IDS, FESTIVALS, isCarvedBody, type BotBodyId } from "../../../shared/bot-body";
 import { useFestivalDress, wornBody } from "@/lib/festival-dress";
+import { KONNI_HEADS, konniHeadUrl } from "@/lib/konni-head";
 import { MausAvatar } from "../Avatar";
+import { KonniHead } from "../KonniHead";
 import { AvatarImageGenerator } from "../AvatarImageGenerator";
 import { AvatarFraming, OrganizationAvatarIcons, RESET_MASCOT_PATCH, useAvatarImage, type AvatarPatch } from "../avatar-editing";
 import { Segmented } from "./rows";
@@ -142,6 +144,18 @@ export function AvatarEditorCard({ bot, activeState, onPatch, onClose }: {
       <div className="p-3">
         {tab === "bot" && (
           <>
+            <div className="mb-2 grid grid-cols-6 gap-1.5" role="group" aria-label={t("mausbotWelcome.look")}>
+              <button type="button" aria-pressed={!bot.avatarUrl} aria-label={t("botPanel.avatar.reset")} disabled={busy}
+                onClick={() => onPatch({ avatarUrl: null, avatarCrop: "mascot", mascotBody: "cursor", mascotFaceColor: null, mascotBodyColor: null, mascotMaterial: null })}
+                className={cn("flex h-[58px] items-center justify-center rounded-xl", !bot.avatarUrl ? "bg-ink/[0.08] ring-[1.5px] ring-inset ring-ink/25" : "hover:bg-ink/[0.05]")}>
+                <KonniHead id={bot.id} defaultBot={Boolean(bot.defaultBot)} size={40} />
+              </button>
+              {KONNI_HEADS.map((id) => <button key={id} type="button" aria-pressed={bot.avatarUrl === konniHeadUrl(id)} aria-label={id} disabled={busy}
+                data-konni-pick={id} onClick={() => onPatch({ avatarUrl: konniHeadUrl(id), avatarCrop: "mascot", mascotBody: "cursor", mascotFaceColor: null, mascotBodyColor: null, mascotMaterial: null })}
+                className={cn("flex h-[58px] items-center justify-center rounded-xl", bot.avatarUrl === konniHeadUrl(id) ? "bg-ink/[0.08] ring-[1.5px] ring-inset ring-ink/25" : "hover:bg-ink/[0.05]")}>
+                <KonniHead chosenUrl={konniHeadUrl(id)} size={40} />
+              </button>)}
+            </div>
             <div className="grid grid-cols-5 gap-1.5">
               {EVERYDAY_BODY_IDS.map((id) => bodyButton(id, bodyName(id)))}
             </div>

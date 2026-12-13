@@ -11,7 +11,11 @@ const MAX_INPUT_BYTES = 1024 * 1024;
 const url = process.env.OMB_HOOK_URL ?? "";
 const tokenFile = process.env.OMB_HOOK_TOKEN_FILE ?? "";
 
-const done = (out?: string) => {
+const preTool = process.argv[2] === "pre-tool";
+const denial = (reason: string) => JSON.stringify({
+  hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason },
+});
+const done = (out = preTool ? denial("AAF Gate could not verify this tool call.") : undefined) => {
   if (out === undefined) process.exit(0);
   process.stdout.write(out, () => process.exit(0));
 };
@@ -63,6 +67,11 @@ async function main(): Promise<void> {
       redirect: "error",
       signal: controller.signal,
     });
+    if (preTool) {
+      const body = await response.json() as { allowed?: unknown; error?: unknown };
+      if (response.ok && body.allowed === true) return done("");
+      return done(typeof body.error === "string" ? denial(body.error) : undefined);
+    }
     if (!response.ok) return done();
     const body = (await response.json().catch(() => null)) as { hookSpecificOutput?: unknown; context?: unknown } | null;
     if (body && typeof body === "object" && body.hookSpecificOutput && typeof body.hookSpecificOutput === "object") {

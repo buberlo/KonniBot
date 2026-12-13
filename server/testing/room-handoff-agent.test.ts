@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { removeTempDir } from "./cleanup.ts";
-import { ownTurnText, runRoomHandoffAgent } from "./room-handoff-agent.ts";
+import { CONTINUATION_HEADER as harnessContinuation, USER_MESSAGE_HEADER as harnessUser } from "../turn-context.ts";
+import { CONTINUATION_HEADER, ownTurnText, runRoomHandoffAgent, USER_MESSAGE_HEADER } from "./room-handoff-agent.ts";
 
 async function withMcp(script: string, test: (run: () => Promise<string>, dir: string) => Promise<void>) {
   const dir = mkdtempSync(join(tmpdir(), "omb-handoff-process-"));
@@ -48,6 +49,11 @@ const RESPONDER = `require("node:readline").createInterface({ input: process.std
   const request = JSON.parse(line);
   process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: request.id, result: {} }) + "\\n");
 });`;
+
+it("uses the same turn markers the harness writes", () => {
+  expect(USER_MESSAGE_HEADER).toBe(harnessUser);
+  expect(CONTINUATION_HEADER).toBe(harnessContinuation);
+});
 
 it("reads a turn's own words: a replayed history and recalled passages are not the turn's", () => {
   const replayed = "[This conversation received an update outside your provider session. The complete current history follows so you can use that update in your next response:]\n\nUser: OTHER-JOB\n\n[Now reply to the user's latest message:]\n\nTHIS-JOB";

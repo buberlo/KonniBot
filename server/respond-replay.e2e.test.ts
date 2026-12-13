@@ -31,26 +31,42 @@ const api = async (method: string, path: string, body?: unknown): Promise<{ stat
 };
 
 async function start() {
-  child = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], {
-    cwd: join(SERVER_DIR, ".."),
-    env: {
-      ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
-      ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-      HOME: home, USERPROFILE: home, OMB_PORT: String(PORT), OMB_WEBHOOK_PORT: String(PORT + 1),
-    },
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  child.stdout!.on("data", (c) => (log += c));
-  child.stderr!.on("data", (c) => (log += c));
-  const deadline = Date.now() + 20_000;
-  for (;;) {
-    try {
-      if ((await fetch(`${BASE}/api/health`)).ok) return;
-    } catch {
+  const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  for (let attempt = 0; attempt < 4; attempt++) {
+    log = "";
+    child = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], {
+      cwd: join(SERVER_DIR, ".."),
+      env: {
+        ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
+        ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
+        HOME: home, USERPROFILE: home, OMB_PORT: String(PORT), OMB_WEBHOOK_PORT: String(PORT + 1),
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const current = child;
+    current.stdout!.on("data", (c) => { if (child === current) log += c; });
+    current.stderr!.on("data", (c) => { if (child === current) log += c; });
+    const deadline = Date.now() + (attempt === 0 ? 20_000 : 8_000);
+    let blocked = false;
+    while (Date.now() < deadline) {
+      if (log.includes("EADDRINUSE") || current.exitCode !== null) { blocked = true; break; }
+      try {
+        if ((await fetch(`${BASE}/api/health`)).ok) return;
+      } catch {
+      }
+      await pause(150);
     }
-    if (Date.now() > deadline) throw new Error(`server never came up:\n${log}`);
-    await new Promise((r) => setTimeout(r, 150));
+    if (!blocked) {
+      try {
+        if ((await fetch(`${BASE}/api/health`)).ok) return;
+      } catch {
+      }
+      throw new Error(`server never came up:\n${log}`);
+    }
+    await waitForExit(current, { signal: "SIGTERM", graceMs: 1_000 });
+    await pause(750);
   }
+  throw new Error(`server never came up:\n${log}`);
 }
 
 async function waitFor<T>(read: () => Promise<T | null | undefined>, ms = 30_000): Promise<T | null> {

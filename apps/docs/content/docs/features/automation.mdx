@@ -64,7 +64,7 @@ Each run starts fresh by default. For work that builds on last time, such as a Q
 
 ### Run when the app starts
 
-If your computer is often off when a routine is due, open the routine's **Advanced** options and turn on **Also run when OpenMausBot starts**. The routine then runs once each time MausBot opens, as well as on its schedule. Its run logs show these runs as **On startup**. A routine that MausBot is already catching up on at startup runs once, not twice, and an occurrence missed by more than 12 hours is covered by the startup run instead of being reported as missed. Switching to another workspace and back, or MausBot recovering from a crash, doesn't count as opening the app again. Pausing a routine stops its startup runs too. It's available for repeating routines, and you can also ask the bot in chat to turn it on.
+If your computer is often off when a routine is due, open the routine's **Advanced** options and turn on **Also run when KonniBot starts**. The routine then runs once each time MausBot opens, as well as on its schedule. Its run logs show these runs as **On startup**. A routine that MausBot is already catching up on at startup runs once, not twice, and an occurrence missed by more than 12 hours is covered by the startup run instead of being reported as missed. Switching to another workspace and back, or MausBot recovering from a crash, doesn't count as opening the app again. Pausing a routine stops its startup runs too. It's available for repeating routines, and you can also ask the bot in chat to turn it on.
 
 ### A routine's own model
 
@@ -93,7 +93,7 @@ The bot first checks its connected-app events with `trigger_info action=events a
 Connect GitHub and allow the bot to use it under **Access**.
 Use the event and repository settings returned by that catalog.
 Available events and branch settings depend on Composio's event type.
-App events require OpenMausBot's managed connected apps; they do not support your own Composio key.
+App events require KonniBot's managed connected apps; they do not support your own Composio key.
 
 Use a repository webhook when the catalog does not offer the event you need:
 
