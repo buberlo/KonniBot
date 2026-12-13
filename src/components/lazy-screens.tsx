@@ -172,3 +172,4 @@ export function preloadScreens(hostname = location.hostname): () => void {
     cancelWait();
   };
 }
+export const GateDashboard = pureScreen(lazyScreen("GateDashboard", async () => (await import("./aaf-gate/GateDashboard")).GateDashboard));

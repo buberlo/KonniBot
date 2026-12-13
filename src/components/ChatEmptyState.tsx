@@ -8,12 +8,15 @@ import { RenameTitle } from "./RenameTitle";
 import { providerChoiceAsked } from "@/lib/template-provider";
 import { IntentAsk } from "./template-gallery/IntentAsk";
 import { ProviderChoice } from "./template-gallery/ProviderChoice";
+import { Shield } from "lucide-react";
+import { GateDashboard } from "./lazy-screens";
 import { GalleryStart } from "./template-gallery/GalleryStart";
 
 /** A chat with no messages yet: the bot, its name (renamable in Advanced) and what it is for. */
 export function EmptyChat({ bot }: { bot: Bot }) {
   const dispatch = useStoreDispatch();
   const advanced = useAdvancedMode();
+  const [gate, setGate] = useState(false);
   const [gallery, setGallery] = useState<{ id: string; plan: boolean } | null>(null);
   const [asked, setAsked] = useState(() => providerChoiceAsked());
   const [Gallery, setGalleryView] = useState<ComponentType<{ initialId: string; planFirst: boolean; onClose: () => void }> | null>(null);
@@ -47,7 +50,9 @@ export function EmptyChat({ bot }: { bot: Bot }) {
         {!asked && <ProviderChoice onChosen={() => setAsked(true)} />}
         <IntentAsk onUse={(id) => setGallery({ id, plan: true })} onOpen={(id) => setGallery({ id, plan: false })} />
         <GalleryStart />
+        {!window.ogb?.remoteClient?.active && <button type="button" className="ui-button mt-2" onClick={() => setGate(true)} title={t("gate.home")}><Shield size={16} aria-hidden />{t("gate.title")}</button>}
       </div>
+      {gate && <GateDashboard onClose={() => setGate(false)} />}
       {gallery && Gallery && <Gallery initialId={gallery.id} planFirst={gallery.plan} onClose={() => setGallery(null)} />}
     </div>
   );

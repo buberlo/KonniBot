@@ -1,0 +1,29 @@
+import type { Limit, Policy, ToolClass } from "./policy.ts";
+
+export type GateAuditEvent = {
+  sequence: number;
+  principal: string;
+  at: number;
+  operation: string;
+  outcome: string;
+  tool?: string;
+  toolClass: ToolClass | null;
+  reason?: string;
+  hash: string;
+};
+
+export type GateStatus = {
+  policy: Policy;
+  bots: { id: string; name: string }[];
+  stopped: boolean;
+  globallyStopped: boolean;
+  meters: (Limit & { toolClass: ToolClass; used: number })[];
+  events: GateAuditEvent[];
+};
+
+export type GateVerify = { ok: boolean; count: number; firstBreak: number | null };
+export type GateCommand =
+  | { operation: "stop"; stopped: boolean }
+  | { operation: "policy"; policy: Policy }
+  | { operation: "verify" }
+  | { operation: "simulate"; tool: string; args: unknown; unattended: boolean };

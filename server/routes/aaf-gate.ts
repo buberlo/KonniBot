@@ -20,7 +20,7 @@ export function createGateRoutes(gate: () => GateStore, bots: () => { id: string
         return limit ? [{ toolClass, used: store.used(principal, toolClass, limit.windowSeconds), ...limit }] : [];
       });
       return json(res, 200, {
-        bots: list.map(({ id, name }) => ({ id, name })), policy, stopped: store.stopped(principal), meters,
+        bots: list.map(({ id, name }) => ({ id, name })), policy, stopped: store.stopped(principal), globallyStopped: store.stopped("*"), meters,
         events: store.audit(100, principal === "*" ? undefined : principal),
       });
     }
