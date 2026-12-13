@@ -1304,6 +1304,9 @@ export const Sidebar = memo(function Sidebar({ open, onClose, collapseToIcons = 
         </div>
       </div>}
       {!q && <TeamSideSwitch compact={density === "icons"} listOnly={phone} />}{!q && <SidebarInboxRow icons={density === "icons"} large={!advanced} running={showAttention ? attentionHasRunningWork(attention) : hasCrossBotRunningWork(state.bots, state.pendingQueued, state.groups)} onOpened={phone ? onClose : undefined} />}
+      {!q && !remoteClient && teamSettingsAllowed !== false && <button type="button" className={cn("ui-button ui-button-ghost mx-2", density === "icons" ? "justify-center" : "justify-start")} onClick={() => setGateOpen(true)} aria-label={t("gate.title")} title={t("gate.title")}>
+        <Shield size={16} aria-hidden />{density !== "icons" && t("gate.title")}
+      </button>}
       {universalPins && pinnedBots.length > 0 && !simpleDesk && (
         <SidebarPinnedArea resizable={pinnedCircles && density !== "icons" && !phone}>
           {density !== "icons" && !pinnedCircles && (
