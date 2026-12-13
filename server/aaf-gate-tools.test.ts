@@ -28,4 +28,5 @@ it("classifies the resolved operation and denies tool names outside the catalog"
   expect(classifyGateTool("EMAIL_SEND_MESSAGE", {})).toBe("send");
   expect(classifyGateTool("mcp__unregistered__Read", {})).toBeNull();
   expect(classifyGateTool("mcp_gmail_create_draft", {})).toBe("draft");
+  expect(classifyGateTool("Bash", { command: "echo fixture" })).toBe("unrestricted");
 });

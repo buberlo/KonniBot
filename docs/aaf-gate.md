@@ -6,16 +6,16 @@ Open **AAF Gate** in the sidebar, the sidebar’s **+** menu beside Template Gal
 
 | Preset | Behavior |
 | --- | --- |
-| Balanced | Allows classified reads, drafts, and internal writes, subject to existing KonniBot permissions. Internal writes in unattended runs are configurable and start enabled. The preset uses 1,000 calls per class, per bot, per hour. |
+| Balanced | Allows classified reads, drafts, internal writes, and general-purpose execution, subject to existing KonniBot permissions. Internal writes and general-purpose execution in unattended runs are configurable and start enabled. The preset uses 1,000 calls per class, per bot, per hour. |
 | Read-only | Allows classified reads. The starting allowance is 160 calls per bot per hour. |
-| Pilot 1 | Allows reads and drafts in unattended runs, and internal writes in attended runs. It blocks sends. The hourly allowances are 160 reads, 40 drafts, and 80 internal writes per bot. |
+| Pilot 1 | Allows reads and drafts in unattended runs, and internal writes in attended runs. It blocks sends and general-purpose execution, including shells and browser actions that can submit forms. The hourly allowances are 160 reads, 40 drafts, and 80 internal writes per bot. |
 | Off | Bypasses class and call-limit decisions. The kill switch and audit still apply, along with KonniBot’s ordinary permissions. |
 
 Choose a preset to populate the policy editor, adjust individual class levels or call limits, then save. A call that requires approval uses an existing approval path where one is connected. The connected-app relay uses its existing outbound control, and paired-phone sends use the phone confirmation flow. Dispatches without a connected approval path return `approval_required`. AAF Gate preserves the restrictions of KonniBot’s existing permissions.
 
 The kill switch applies at the next covered dispatch. Pause one bot or select **All bots** to pause the workspace. Resuming all bots lifts the workspace stop while preserving individual stops. Calls that have already started can finish. Each bot’s call allowance uses a rolling window and counts admissions, including decisions sent to an approval path. A denial does not consume an allowance.
 
-The test bench evaluates a tool name and JSON arguments under the saved policy. Select a bot to include that bot’s current stop and usage. Simulations leave the tools, audit, and allowance untouched. AAF Gate classifies tool operations. For example, a browser tab listing is a read, while opening a tab changes browser state.
+The test bench evaluates a tool name and JSON arguments under the saved policy. Select a bot to include that bot’s current stop and usage. Simulations leave the tools, audit, and allowance untouched. AAF Gate classifies tool operations. For example, a browser tab listing is a read, while opening a tab is a general-purpose computer action.
 
 ## Audit
 

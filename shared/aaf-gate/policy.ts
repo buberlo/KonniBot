@@ -1,6 +1,6 @@
 // Adapted from aaf-gate by Konrad Kern. Licensed under Apache-2.0.
 export const maximumLevels = {
-  read: 4, draft: 4, internal_write: 4, status_transition: 3,
+  read: 4, draft: 4, internal_write: 4, unrestricted: 4, status_transition: 3,
   send: 3, publish: 3, review_solicitation: 3, listing_write: 3,
   price_change: 3, ad_spend: 3, purchase: 1, delete_internal: 3, delete_external: 1,
 } as const;
@@ -72,7 +72,8 @@ export function decide(
   if (policy.preset === "off") return { outcome: "allow", reason: "gate_off", toolClass, level: null };
   if (!toolClass || !Object.hasOwn(maximumLevels, toolClass)) return deny("action_class_unknown");
   const unattendedAllowed = toolClass === "read" || toolClass === "draft" ||
-    (toolClass === "internal_write" && policy.preset === "balanced" && policy.allowUnattendedInternalWrites === true);
+    ((toolClass === "internal_write" || toolClass === "unrestricted") &&
+      policy.preset === "balanced" && policy.allowUnattendedInternalWrites === true);
   const cap = context.unattended && !unattendedAllowed ? 2 : 4;
   const level = Math.min(cap, maximumLevels[toolClass], policy.levels[toolClass] ?? 0) as Level;
   if (level < 3) return deny(`level_L${level}`, level);

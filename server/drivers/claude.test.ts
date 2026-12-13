@@ -113,11 +113,12 @@ describe("ClaudeDriver.decodeConfig", () => {
     expect(Object.keys(claudeHookSettings("/tmp/helper.ts"))).toContain("PostToolUseFailure");
   });
 
-  it("starts a hook process that holds the engine only where the harness replies: a failed shell call and a compaction", () => {
+  it("runs synchronous policy, failed shell, and compaction hooks", () => {
     type Entry = { matcher: string; hooks: Array<{ async?: boolean; timeout: number }> };
     const settings = claudeHookSettings("/tmp/helper.ts", "linux") as Record<string, Entry[]>;
     const held = Object.entries(settings).map(([event, [entry]]) => [event, entry!.matcher, entry!.hooks[0]!.async ?? false]);
     expect(held).toEqual([
+      ["PreToolUse", "", false],
       ["PostToolUse", "", true],
       ["PostToolUseFailure", "Bash", false],
       ["PreCompact", "", false],
@@ -1934,7 +1935,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
       await recorder.until((e) => e.type === "turn.completed");
       const seen = JSON.parse(readFileSync(dump, "utf8"));
       expect(realpathSync(seen.cwd)).toBe(realpathSync(thread));
-      expect(seen.settings.hooks.PreToolUse).toEqual([guard]);
+      expect(seen.settings.hooks.PreToolUse).toEqual([guard, expect.objectContaining({ matcher: "" })]);
       expect(seen.settings.hooks.Stop).toEqual([{ hooks: [{ type: "command", command: "/opt/guards/notify.sh" }] }]);
       expect(Object.keys(seen.settings.hooks)).toEqual(expect.arrayContaining(Object.keys(claudeHookSettings("/helper.ts"))));
       expect(seen.settings.enabledPlugins).toEqual({ "guard@team": true });
@@ -2220,7 +2221,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     await recorder.until((e) => e.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     expect(seen.argv[seen.argv.indexOf("--setting-sources") + 1]).toBe("project");
-    expect(seen.settings.hooks.PreToolUse).toEqual(userHooks.PreToolUse);
+    expect(seen.settings.hooks.PreToolUse).toEqual([expect.objectContaining({ matcher: "" }), ...userHooks.PreToolUse]);
     expect(Object.keys(seen.settings.hooks)).toEqual(expect.arrayContaining(Object.keys(claudeHookSettings("/helper.ts"))));
     expect(seen.settings.hooks.SessionStart).toEqual(expect.arrayContaining(userHooks.SessionStart));
     expect(seen.settings).not.toHaveProperty("permissions");
