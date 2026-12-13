@@ -14,7 +14,7 @@ function place(states: HandoffStatus[] = []) {
   const asked: HandoffAsk[] = [];
   const waits: number[] = [];
   const host: MoveHost = {
-    bots: () => [{ name: "MausBot", job: "Chief of Staff" }, { name: "Scout" }],
+    bots: () => [{ name: "KonniBot", job: "Chief of Staff" }, { name: "Scout" }],
     handOff: async (ask) => {
       if (ask.task === "refuse me") throw new HandoffRefused("KonniBot is paused. Tell the person to turn it back on.");
       asked.push(ask);
@@ -90,7 +90,7 @@ describe("the move MCP a Bot in Grok Bot talks to", () => {
   it("keeps a sent Bot as the importer reads it, whether it came as an object or as JSON text, and counts it in the status", async () => {
     const to = link();
     expect((await call(to, "move_status")).text).toBe("Connected to KonniBot. 0 Bots, 0 pages and 0 files received so far and waiting for the person to import. This link stays on until the person turns it off, and its address never changes. To move a Bot, send it in this order: its setup with send_export, one Bot per call, with its handover note; then each of its pages with send_page; then each of its files with send_file. To have KonniBot do something, call hand_off_task.");
-    expect((await call(link(place().host), "move_status")).text).toContain("KonniBot's bots: MausBot (Chief of Staff); Scout.");
+    expect((await call(link(place().host), "move_status")).text).toContain("KonniBot's bots: KonniBot (Chief of Staff); Scout.");
     const crowd: MoveHost = { ...place().host, bots: () => Array.from({ length: 34 }, (_, index) => ({ name: `Bot ${index}` })) };
     expect((await call(link(crowd), "move_status")).text).toMatch(/Bot 29; and 4 more\.$/);
     const sent = await call(to, "send_export", { document: {

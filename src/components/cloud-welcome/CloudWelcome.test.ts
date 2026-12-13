@@ -101,7 +101,7 @@ afterEach(() => {
 });
 
 describe("CloudWelcome on a Team Cloud", () => {
-  const OWN = { id: "mine", threadId: "tm", name: "MausBot", defaultBot: { person: "nuno@acme.test" } };
+  const OWN = { id: "mine", threadId: "tm", name: "KonniBot", defaultBot: { person: "nuno@acme.test" } };
   const FIRST = { id: "b2", threadId: "t2", name: "Poppy", chiefOfStaff: true };
   beforeEach(() => { fixture.state.config.team = { id: "team-acme", name: "Acme" }; fixture.state.bots = [OWN, FIRST]; });
 

@@ -64,7 +64,7 @@ The driver reports the engine unavailable when the SDK is missing.
 
 ## Usage
 
-MausBot does not read Grok Build's usage: nothing trades the key for a
+KonniBot does not read Grok Build's usage: nothing trades the key for a
 dashboard token. `server/plan-usage.ts` lists no Grok Build account, the
 limit tools call it `unsupported` with a pointer to Cursor's dashboard
 (`server/engine-limits.ts`), and Settings → Usage shows a signed-in Grok Build

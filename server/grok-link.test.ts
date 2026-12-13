@@ -121,7 +121,7 @@ describe("the Grok Bot link", () => {
   it("holds a task_status without keeping other calls waiting, and turns away a ninth call at once", async () => {
     const held: Array<() => void> = [];
     const host: GrokMoveHost = {
-      bots: () => [{ name: "MausBot" }],
+      bots: () => [{ name: "KonniBot" }],
       recent: () => [],
       handOff: async () => ({ taskId: "task_1", bot: "KonniBot", title: "From an outside agent: wait" }),
       status: (_taskId, waitMs) => (waitMs ? new Promise((done) => held.push(() => done({ title: "From an outside agent: wait", state: "done", on: ["KonniBot"], result: "Finished." }))) : Promise.resolve(null)),

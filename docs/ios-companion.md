@@ -8,10 +8,10 @@ an KonniBot account of its own.
 
 ## Use My Cloud on your phone
 
-With MausBot Cloud, pair the phone with your Cloud instead of your computer, and
+With KonniBot Cloud, pair the phone with your Cloud instead of your computer, and
 it keeps working while the computer is off.
 
-1. Install MausBot on your phone from the App Store or Google Play.
+1. Install KonniBot on your phone from the App Store or Google Play.
 2. In the desktop app, open the menu under your name and choose **Connect
    your phone · to your Cloud (always on)**. (**Settings → Devices → Pair with
    My Cloud** does the same.) The app opens your Cloud in its
@@ -188,7 +188,7 @@ and `ios/project.yml` narrowly allows insecure HTTP for `ts.net` subdomains.
 Turning the switch off stops answering on the tailnet address; it never changes
 anything in your Tailscale.
 
-Each way in (Same Wi-Fi, Anywhere through MausBot, Tailscale, the HTTPS
+Each way in (Same Wi-Fi, Anywhere through KonniBot, Tailscale, the HTTPS
 address) is its own switch and stays off until you turn it on. While nothing is
 paired and no code is open, the phone link sleeps: nothing listens and there is
 no relay connection. A desktop that is only a client of another computer starts

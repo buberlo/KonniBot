@@ -12,7 +12,7 @@ const bots = [
 ];
 
 describe("schedulableBots", () => {
-  it("on a team lists only the bots the person can chat with, their own MausBot and no teammate's", () => {
+  it("on a team lists only the bots the person can chat with, their own KonniBot and no teammate's", () => {
     expect(schedulableBots(bots, { me: OLIVE }).map((bot) => bot.id)).toEqual(["scout", "olives-mausbot"]);
   });
 
@@ -31,7 +31,7 @@ describe("mayRename", () => {
     expect(mayRename({ yourAccess: undefined }, null)).toBe(true);
   });
 
-  it("on a team: an admin any bot, a member only one they can edit or their own MausBot", () => {
+  it("on a team: an admin any bot, a member only one they can edit or their own KonniBot", () => {
     expect(mayRename({ yourAccess: "chat" }, { admin: true, me: OLIVE })).toBe(true);
     expect(mayRename({ yourAccess: "chat" }, member)).toBe(false);
     expect(mayRename({ yourAccess: "view" }, member)).toBe(false);
@@ -42,7 +42,7 @@ describe("mayRename", () => {
 });
 
 describe("offersChief", () => {
-  it("offers the Chief of Staff choice to a team's admins for the team's bots, never for a person's own MausBot or to a member", () => {
+  it("offers the Chief of Staff choice to a team's admins for the team's bots, never for a person's own KonniBot or to a member", () => {
     expect(offersChief({}, null)).toBe(true);
     expect(offersChief({ defaultBot: { person: "a@acme.test" } }, null)).toBe(true);
     expect(offersChief({}, { admin: true })).toBe(true);

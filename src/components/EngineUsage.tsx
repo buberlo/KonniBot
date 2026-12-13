@@ -133,7 +133,7 @@ const USAGE_ELSEWHERE = {
 type UnavailableUsage = EngineLimit & { usageUnavailable: true; usageElsewhere: keyof typeof USAGE_ELSEWHERE };
 const isUnavailableUsage = (limit: EngineLimit): limit is UnavailableUsage => "usageUnavailable" in limit && limit.usageUnavailable === true;
 
-/** Direct ChatGPT OAuth has no supported quota endpoint, and MausBot does not read Grok Build's. Show the signed-in
+/** Direct ChatGPT OAuth has no supported quota endpoint, and KonniBot does not read Grok Build's. Show the signed-in
  * account, never another account's numbers. */
 function unavailableUsage(instances: readonly InstanceInfo[], limits: readonly EngineLimit[]): UnavailableUsage[] {
   const listed = new Set(limits.map((limit) => limit.engine));

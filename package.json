@@ -37,6 +37,7 @@
     "templates": "node --experimental-strip-types scripts/konnibot-templates.ts",
     "gate": "node --experimental-strip-types scripts/konnibot-gate.ts",
     "templates:mcp": "node --experimental-strip-types scripts/template-mcp.ts",
+    "konnibot": "node --experimental-strip-types server/openmausbot.ts",
     "omb": "node --experimental-strip-types server/openmausbot.ts",
     "pair": "node --experimental-strip-types server/openmausbot.ts pair",
     "dev:server": "node --experimental-strip-types server/dev-server.ts",

@@ -7,7 +7,7 @@ included allowances; everything on this page applies to all of them. Each
 customer gets one Fly app with one `home` machine that is always on, a volume
 at `/data`, and TLS at `https://<app>.fly.dev`. The desktop app, the phone and
 the web are windows onto it. Local use of the app is unchanged and free.
-Customers read its name as **MausBot Cloud** wherever they meet it (the
+Customers read its name as **KonniBot Cloud** wherever they meet it (the
 app, the Admin's pages, emails); "OMB Cloud" is this page's shorthand, and
 the app itself is still KonniBot.
 
@@ -65,7 +65,7 @@ Contract version: `1` (`cloudContractVersion` on the wire).
       credit lasts and nothing of the person's own can run, a line says so
       (with the amount where the desktop app knows it), and **Use my credit for
       now** moves on.
-   3. **Files and apps**, optional: **Share folders** opens Settings → MausBot
+   3. **Files and apps**, optional: **Share folders** opens Settings → KonniBot
       Cloud in this computer's window, one click from Files (a browser is told
       to use the desktop app), and **Connect apps** opens Connected apps on the
       Cloud.
@@ -138,7 +138,7 @@ sign-in instead of the welcome flow, which describes the person's own computer
 
 ### Use My Cloud on your phone
 
-1. Install MausBot on your phone from the App Store or Google Play.
+1. Install KonniBot on your phone from the App Store or Google Play.
 2. The menu under your name → **Connect your phone · to your Cloud (always on)**, or
    **Settings → Devices → Pair with My Cloud**. The Cloud opens in
    the app window at its phone pairing.
@@ -428,7 +428,7 @@ says "sign in again on your computer". A check that names no machine for the
 account ends it (a stopped machine named without its address does not). A
 call placed while a saved sign-in is still restoring, in the first seconds
 after launch, waits for it (at most 5 seconds) rather than being refused.
-Signing out of MausBot Cloud takes it away at once, and so do another
+Signing out of KonniBot Cloud takes it away at once, and so do another
 account, companion client mode and restarting the app before a check succeeds
 (the last verified Cloud is kept in memory only); every other server's page
 stays refused. In a web browser, the browser asks for the microphone for
@@ -860,14 +860,14 @@ On the Cloud home (`server/shared-computers.ts`, `server/index.ts`):
   apps and screen or a terminal, when it was last online (written at most once
   a minute) and last used (a page opened through its internet connection
   counts, at most once a minute), and whether it stopped lending (paused there,
-  or signed out of MausBot Cloud). Never a
+  or signed out of KonniBot Cloud). Never a
   folder name or path, a secret or anything a job carried; kept 90 days.
 - **What bots are told.** `list_shared_computers` lists online computers with
   their `device` ("PC", "Mac" or "computer"). When none is online it adds
   `offline` and a `say` sentence naming the computer, its kind and when it was
   last online ("Their PC ASH-PC is lent to My Cloud but offline (last online
   …)"), or that it no longer lends itself (paused there, or signed out of
-  MausBot Cloud, and how to resume). The Cloud prompt names the
+  KonniBot Cloud, and how to resume). The Cloud prompt names the
   person's computer the same way and tells bots never to call a PC a Mac; an
   offline `shared_computer` call says the same.
 - The server refuses operations outside the scopes the Mac registered before
@@ -1215,7 +1215,7 @@ provider outage. So on a Cloud home (`server/engine-memory.ts`):
   home it never told has no such limit. What a bot's own turn starts always goes through,
   and a teammate's hand-off never takes that one thread from the person.
 - **How many bots a Starter Cloud makes and keeps awake.** Any number; five of them,
-  beside its MausBot and its Chief of Staff, take turns (`STARTER_AWAKE_LIMIT` in
+  beside its KonniBot and its Chief of Staff, take turns (`STARTER_AWAKE_LIMIT` in
   `server/host/starter-awake.ts`), from the same signed plan, and the rest are paused with
   everything they know kept. An archived bot or one that moved away isn't counted. The awake
   set is written down (`starter-awake.json`) while every bot still fits, so a bot made past
@@ -1605,7 +1605,7 @@ keeps the token owner-only in `/data/.openmausbot/connected-apps-installation.js
 (never in a backup, a move or `config.json`), checks it with the service, and
 retries with backoff while the service is down, without holding up the start.
 An owner's own Composio project key still wins. The details are in
-[composio.md](composio.md#mausbot-cloud). `OMB_COMPOSIO_BROKER_URL` (env, not
+[composio.md](composio.md#konnibot-cloud). `OMB_COMPOSIO_BROKER_URL` (env, not
 secret, optional) points a Cloud at another service, such as a staging one.
 
 For a paid plan the Admin also sets `OMB_CLOUD_CONNECTED_APPS_GRANT` (secret):
@@ -2333,7 +2333,7 @@ notice queue (below), on this computer's page and on My Cloud's own page.
 Customers couldn't find how to cancel: the plan card only said **Manage in
 your browser**. Now, while the session's `renewal` says this account pays for a
 plan that runs, the plan card in Settings (Usage & billing → Plan in Simple
-mode, MausBot Cloud in Advanced) and on the Cloud's own page in home mode
+mode, KonniBot Cloud in Advanced) and on the Cloud's own page in home mode
 (`CloudPlanOnCloud`) shows **Cancel trial** during a free trial and **Cancel
 plan** otherwise (`src/components/CloudCancelPlan.tsx`). Someone in a team's
 Cloud never sees it: the Admin sends no `renewal` for a Cloud they don't pay
@@ -2342,7 +2342,7 @@ for.
 Its sheet asks "Before you go: what's the main reason?" with one-tap chips
 (Missing a feature, Too expensive, Hard to set up, Didn't work as I expected,
 Not using it right now, Something else; tap again to let one go), two optional
-boxes ("What did you expect MausBot to do?", "What could we have done
+boxes ("What did you expect KonniBot to do?", "What could we have done
 better?"), "Rather talk it through? Book 30 minutes with Milind", and **Keep my
 plan** and **Cancel my trial** / **Cancel my plan**. Cancelling never needs an
 answer. The page sends only the survey's words: `cloudAccount.cancelPlan` on
@@ -2399,7 +2399,7 @@ launch: What's new comes first, and the card waits for a later one.
    shows nothing and keeps nothing. Never during setup (the
    welcome, the tour), before a new install's first reply, a call, a move,
    another dialog, busy work or an update being offered, and never in the
-   launch MausBot's first-launch card took. In the launch a new install's
+   launch KonniBot's first-launch card took. In the launch a new install's
    welcome finished, it comes once the first chat has had its first reply.
    `lib/whats-new.ts` decides the slides (`whatsNewCarousel`), in this order:
    - **Your own server, no terminal needed**, on this computer's page of the
@@ -2412,7 +2412,7 @@ launch: What's new comes first, and the card waits for a later one.
      key**, and **Add key** where this person may save one. Once the slide has
      been on screen, closing What's new counts the card seen; closed before
      it, the card still comes on a later launch.
-   - **Meet the new MausBot Cloud**: on this computer's page of a desktop that
+   - **Meet the new KonniBot Cloud**: on this computer's page of a desktop that
      sells the Cloud and no organization runs, for someone with no Cloud plan
      (signed out, or signed in with none).
    - **Team**: for anyone who can start a team (on the website, or in the
@@ -2449,10 +2449,10 @@ launch: What's new comes first, and the card waits for a later one.
    unless focus has moved on. `whats_new` ([docs/analytics.md](analytics.md))
    counts each slide seen and each step.
 2. **The card after the update** (`CloudTrialIntro`, id `cloud-trial-intro-v1`):
-   MausBot Cloud's free trial for someone signed out or with no plan who
+   KonniBot Cloud's free trial for someone signed out or with no plan who
    has used the app before this launch, only while the Admin offers a trial
    (it waits for one), and never on a desktop whose first-run welcome
-   showed its MausBot Cloud step. Its numbers are the Admin's: the trial's
+   showed its KonniBot Cloud step. Its numbers are the Admin's: the trial's
    days, the lowest monthly price, the Claude credit and money-back. At most
    once a calendar day, on at most three days (one for someone who closed the
    earlier Pro card), kept in browser storage and the workspace's hint record;
@@ -2564,7 +2564,7 @@ page alike (`ogb.cloudPlan`), so the meter reads the same on both (`src/componen
   month at this level: it comes back when one reaches 100%, and next month. Never shown in a browser, without a paid plan,
   or on a Team Cloud unless the plan whose usage it is is that team's (only the person who pays for a team sees its usage;
   its members never do).
-- **Settings → General → MausBot Cloud usage**, while there is a paid plan: every allowance with its meter, when they
+- **Settings → General → KonniBot Cloud usage**, while there is a paid plan: every allowance with its meter, when they
   start over, and Upgrade to the next plan (the others as links), "You're on the top plan" on Max, or "To change your
   team's plan, write to us" on a team's plan.
 - **Upgrade, one tap and a confirm.** Upgrade asks main for a preview (`ogb.cloudPlan.upgradePreview(plan, source)`,
@@ -2605,10 +2605,10 @@ only.
 
 ## Add a Cloud
 
-The one way to buy MausBot Cloud in the app, the same for every way in:
+The one way to buy KonniBot Cloud in the app, the same for every way in:
 What's new, the card after the update, **Show me how**, **Add a
 Cloud…** in the server menu (the sidebar's and the menu bar's Server menu),
-Settings (the Cloud card in General, and MausBot Cloud), and the routine
+Settings (the Cloud card in General, and KonniBot Cloud), and the routine
 screen's note.
 
 - **The menu item.** Main adds **Add a Cloud…** under the saved servers only
@@ -2631,7 +2631,7 @@ screen's note.
   the menu is.
 - **The dialog** (`components/CloudAddDialog.tsx`, one state→view function,
   `lib/cloud-plan` `cloudAddView`) covers the buying journey only: the offer
-  (the night card: MausBot Cloud's name and one line over a linocut night sky
+  (the night card: KonniBot Cloud's name and one line over a linocut night sky
   where the three bots ride a cloud while this computer's laptop sleeps, with
   Compare plans in the card; then one card
   per plan the Admin sells, side by side on a wide sheet and stacked in a

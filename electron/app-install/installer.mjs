@@ -18,7 +18,7 @@ const MANIFEST = "installed.json";
 /**
  * `platform`, `path` (the platform's flavour), `home`, `userData` (this app's data folder), `appData` (Windows roaming
  * folder), `desktop` (the Desktop folder on macOS and Windows; Linux asks xdg-user-dir), `dataHome` (Linux XDG data
- * folder), `executable` (MausBot's own executable or AppImage), `hostBundleId` (MausBot's macOS bundle id), `enabled`
+ * folder), `executable` (KonniBot's own executable or AppImage), `hostBundleId` (KonniBot's macOS bundle id), `enabled`
  * (false in an unpackaged build), and the effects: `fs` (node:fs/promises shape), `run(file, args)` resolving
  * `{ code, stdout }`, `shell` (Electron's: `trashItem`, `writeShortcutLink`, `readShortcutLink`), `resizePng(png, side)`
  * returning a PNG or null, `log(line)`.
@@ -392,7 +392,7 @@ export function createAppInstaller(options) {
       return removed;
     }),
 
-    /** Windows and Linux launchers name MausBot's executable: after it moved (a new AppImage, another install folder)
+    /** Windows and Linux launchers name KonniBot's executable: after it moved (a new AppImage, another install folder)
      * each one is written again with the current one. */
     refreshTargets: () => serial(async () => {
       if (!enabled || platform === "darwin") return [];

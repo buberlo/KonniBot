@@ -11,8 +11,8 @@ export const CLOUD_OFFER_POPUP = "[data-cloud-offer-popup]";
 const TITLE = "cloud-offer-popup-title";
 const POINTS: readonly LocaleKey[] = ["cloudOffer.alwaysOn", "cloudOffer.phone", "cloudOffer.noSetup"];
 
-/** Once per desktop (AppNotices, src/lib/cloud-offer-popup.ts): what MausBot Cloud gives, its price lines when the Admin's
- * offer was read, and one way in. Get MausBot Cloud, Not now, × and Escape end it for good. */
+/** Once per desktop (AppNotices, src/lib/cloud-offer-popup.ts): what KonniBot Cloud gives, its price lines when the Admin's
+ * offer was read, and one way in. Get KonniBot Cloud, Not now, × and Escape end it for good. */
 export function CloudOfferPopup({ view, onBuy, onDismiss }: { view: CloudOfferView; onBuy: () => void; onDismiss: () => void }) {
   // Focus goes to the dialog itself, never its buy button, so a key meant for the composer can't open checkout.
   useEffect(() => {

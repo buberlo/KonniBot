@@ -277,8 +277,8 @@ describe("Move from Grok Bot", () => {
     await act(async () => button("Get the link")!.click());
     await tick();
     expect(host.querySelector<HTMLInputElement>('input[aria-label="Link for Grok Bot"]')!.value).toBe(link);
-    expect(shown()).toContain("open Connect apps, choose Add a custom connector at the bottom, name it MausBot, paste this as the Server URL, then choose Add plugin");
-    await act(async () => button("Add the MausBot bot in Grok Bot")!.click());
+    expect(shown()).toContain("open Connect apps, choose Add a custom connector at the bottom, name it KonniBot, paste this as the Server URL, then choose Add plugin");
+    await act(async () => button("Add the KonniBot bot in Grok Bot")!.click());
     expect(openExternal).toHaveBeenCalledWith("https://x.ai/bot/3i4Tvjckmdk05UwntFeNo");
     expect(host.querySelector("[data-grok-move-arrived]")).toBeNull();
 
@@ -344,7 +344,7 @@ describe("Move from Grok Bot", () => {
     await tick();
     expect(counts()).toMatchObject({ Pages: 2, Files: 1 });
     expect(host.querySelector("[data-grok-move-pages]")!.textContent).toBe("Pages: Applications, Offers");
-    expect(host.querySelector("[data-grok-move-no-setup]")!.textContent).toBe("Pages or files arrived for Scout, but not the setup. Ask the MausBot bot in Grok Bot to send the setup too, then they come over.");
+    expect(host.querySelector("[data-grok-move-no-setup]")!.textContent).toBe("Pages or files arrived for Scout, but not the setup. Ask the KonniBot bot in Grok Bot to send the setup too, then they come over.");
     await importIt();
     expect(asked).toEqual([{ botId: "b1", grokName: "Job Search" }]);
     expect(counts()).toMatchObject({ Pages: 2, Files: 1 });
@@ -393,7 +393,7 @@ describe("Move from Grok Bot", () => {
     await paste(EXPORT);
     await importIt();
     expect(counts()).not.toHaveProperty("Pages");
-    expect(shown()).toContain("Pages and files come over through the link: ask the MausBot bot in Grok Bot to send them, then choose Import again.");
+    expect(shown()).toContain("Pages and files come over through the link: ask the KonniBot bot in Grok Bot to send them, then choose Import again.");
   });
 
   it("leaves the link up when the dialog closes", async () => {

@@ -40,7 +40,7 @@ beforeEach(() => {
   reach = "connected";
   calls = [];
   f.dispatch.mockReset();
-  f.state = { config: {}, bots: [{ id: "chief", name: "MausBot", threadId: "t0", tasks: [{ threadId: "t1" }, { threadId: "t2" }] }], groups: [] };
+  f.state = { config: {}, bots: [{ id: "chief", name: "KonniBot", threadId: "t0", tasks: [{ threadId: "t1" }, { threadId: "t2" }] }], groups: [] };
   f.api.mockReset();
   f.api.mockImplementation(async (path: string, init?: { method?: string }) => {
     calls.push(`${init?.method ?? "GET"} ${path}`);
@@ -58,10 +58,10 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-describe("Settings → AI: MausBot MCP", () => {
+describe("Settings → AI: KonniBot MCP", () => {
   it("is off until turned on, then shows the link, its Copy and where to paste it, and turns off", async () => {
     await render();
-    expect(shown()).toContain("MausBot MCP");
+    expect(shown()).toContain("KonniBot MCP");
     expect(shown()).toContain("Lets your agents, like Claude Code, Codex, Cursor or Grok Bot, hand tasks to KonniBot.");
     expect(host.querySelector('input[aria-label="Your MCP link"]')).toBeNull();
     await act(async () => button("Get the link")!.click());

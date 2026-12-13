@@ -2,11 +2,11 @@
 
 # KonniBot
 
-**Konrad Kern's desktop for a team of AI agents. A modified fork of [OpenMausBot](https://github.com/milind-soni/OpenMausBot).**
+**A standalone, local-first desktop workspace for autonomous AI agents.**
 
 [**Source**](https://github.com/buberlo/KonniBot) &nbsp;·&nbsp; [Download](https://github.com/buberlo/KonniBot/releases)
 
-<sub>KonniBot is bring-your-own-agent and local-first, on the models you already have. It is not affiliated with Supamaus Software, xAI, Meta, OpenAI or Manus. OpenMausBot and MausBot are trademarks of Supamaus Software.</sub>
+
 
 Every bot in the sidebar is a real agent — Claude or Codex running locally under the hood — with its own
 personality, its own model, its own cloud computer, and its own connected apps.
@@ -45,41 +45,13 @@ Talk to them like contacts. Watch them work. Approve what matters.
 
 > ⚠️ **No affiliation with any cryptocurrency.** KonniBot has no token. Any coin using the KonniBot, Maus, or SupaMaus name is not created, endorsed, or affiliated with this project or its maintainer. I have received no tokens, payment, or allocation from anyone, and I will not be endorsing any token.
 
-## Why
+## What KonniBot does
 
-One assistant in one box is the wrong shape for agents. KonniBot is an independent, open-source project inspired by **Grok Bot** —
-it keeps the idea (AI as a *messaging app*: a roster of bots you chat with, each with its own personality,
-memory of its thread, model, computer, and apps) and rebuilds it open, local-first, and on the agents you
-already have:
+- **Autonomous desktop and multi-channel agents.** Run agents with the models and subscriptions you already use. Give each bot its own workspace, tools and connected channels.
+- **Template Gallery and Cross-Harness Provider.** Find reusable agent setups by task and adapt them to the coding assistant or harness you already use.
+- **AAF Gate.** Apply deterministic allow, ask and deny policy to covered calls. Use call limits, a kill switch and a tamper-evident audit log to control unattended work.
 
-- **Bring your own agents.** Bots run on the `claude` and `codex` CLIs installed on your own machine, or on
-  Grok Build, which ships with the app — your existing logins and subscriptions, no new accounts, no proxy in the middle. Point any engine at a
-  custom CLI binary (a versioned build or wrapper) in **Settings → Engines**.
-- **Local first.** One small harness server on `127.0.0.1` owns every agent process. Transcripts, keys, and
-  events live in `~/.openmausbot`, not a cloud.
-- **Agents with hands.** Each bot can use a cloud Linux desktop, an isolated Local VM, or—where the platform
-  safety boundary is currently certified—your own computer, plus 500+ apps through Composio. Host control is
-  available on macOS and Ubuntu Xorg after explicit opt-in. Ubuntu Wayland host control remains disabled while
-  issue #345 is resolved.
-
-## The open-source alternative to Grok Bot, Muse, dots and Cue
-
-Four closed personal-agent products shipped in seven weeks of 2026, and each one keeps the model, the
-computer and your data on its maker's side of the line. KonniBot is the open-source version of that
-shape: a team of agents in a chat app, each with its own model, its own computer and its own connected
-apps, running on your machine under Apache 2.0. If you searched for an *open Muse*, *open dots*, an
-*open-source Grok Bot*, an *open Instinct* or an *open Cue*, this is the repository.
-
-| Looking for | What it is | How KonniBot differs | Read more |
-| --- | --- | --- | --- |
-| **Open source Grok Bot** | xAI's roster of bots on one shared cloud computer, Grok only, from a SuperGrok or Cursor plan | Same roster shape; any model per bot; your own machine; approval cards | [Grok Bot vs KonniBot](https://www.openmausbot.com/blog/grok-bot-vs-openmausbot) |
-| **Open Muse** | Meta's single personal agent in a Meta cloud VM, US and Canada only | A team instead of one agent; runs anywhere; data in `~/.openmausbot` | [Meta Muse alternative](https://www.openmausbot.com/blog/open-source-alternative-to-meta-muse) |
-| **Open dots** | OpenAI's always-on agent inside ChatGPT, GPT only, Pro and Business Premium plans | Several agents; your Claude, ChatGPT or Grok Build login; no plan required | [OpenAI dots alternative](https://www.openmausbot.com/blog/openai-dots-alternative) |
-| **Open Cue** | Manus's invite-only agents with their own phone, email and wallet | No invite; OAuth instead of passwords; open source | [Cue by Manus alternative](https://www.openmausbot.com/blog/open-source-alternative-to-cue-by-manus) |
-| **Open Instinct** | Spear Street's invite-only agent that holds your passwords on a cloud computer | Ask for approval when you want it; signs in over OAuth; your machine | [Instinct AI alternative](https://www.openmausbot.com/blog/instinct-ai-alternative) |
-
-All five side by side: [Muse vs Grok Bot vs Dots vs Cue](https://www.openmausbot.com/blog/muse-vs-grok-bot-vs-dots-vs-cue),
-and a decision guide in five questions: [Which AI agent should I use?](https://www.openmausbot.com/blog/which-ai-agent-should-i-use)
+Core includes the full local app, core templates and the local AAF Gate. See [Third-party notices](THIRD_PARTY_NOTICES.md) for attribution and [compatibility identifiers](docs/konnibot-compat-identifiers.md) for inherited technical names.
 
 ## Features
 
@@ -440,24 +412,24 @@ see [Other model providers](apps/docs/content/docs/providers/model-providers.mdx
 
 ## Privacy
 
-Settings → Privacy starts with **Off the grid** (off by default, or `OMB_OFF_THE_GRID=1` on a server): on, MausBot sends
+Settings → Privacy starts with **Off the grid** (off by default, or `OMB_OFF_THE_GRID=1` on a server): on, KonniBot sends
 nothing about you or how you use it. Under it are two switches, both on by default. **Share usage data and fetch website icons** sends anonymous
 product events, @devs bug reports and requests for icons the app does not ship; turning it off also asks Gemini CLI,
 Qwen Code and Kimi CLI to turn off their own telemetry. **Daily check-in** sends one anonymous event a day so active installs can be counted. Never
 keys, names, addresses or conversations. On a server, `OMB_TELEMETRY=0` or `DO_NOT_TRACK=1` turns the first off for every
 page, and `OMB_DAILY_CHECKIN=0` the second. [`docs/analytics.md`](docs/analytics.md) lists everything each one sends and
-every host MausBot contacts.
+every host KonniBot contacts.
 
 ## Run from a terminal or on a server
 
 With Node 24 or newer, install once and run:
 
 ```sh
-npm install -g openmausbot
-openmausbot
+pnpm install
+pnpm konnibot
 ```
 
-Or use `npx openmausbot` without a global install. First launch guides you with
+From the repository, use `pnpm konnibot` for the headless CLI. First launch guides you with
 arrow-key choices: choose AI access, sign in or paste a hidden API key, choose
 a model, and optionally connect a phone. Next time, the same command reuses your
 saved setup and opens KonniBot on this computer. Keep the terminal open; Ctrl-C stops
@@ -488,11 +460,11 @@ in the Vault, and `config.json` holds only a pointer to it).
 See the [short setup guide](docs/cli-onboarding.md) for account differences,
 phone choices, credential storage, and cancellation.
 
-For a server on a VPS or an always-on computer, run `npx openmausbot serve`
+For a server on a VPS or an always-on computer, run `pnpm konnibot serve`
 with one way in: `--public-url` behind your own cloudflared, Caddy or nginx,
 `--domain` for a certificate on your own domain, `--tailscale` for your
 tailnet, `--lan` for this network only, or `--tunnel` (after
-`npx openmausbot account login`) for a free MausBot web address. It prints one
+`pnpm konnibot account login`) for a free KonniBot web address. It prints one
 pairing link; paste it into the desktop app under **＋ → Connect to a
 server**. The short path for each install method (npx, Docker, a service) is
 at the top of [docs/self-hosting.md](docs/self-hosting.md); a server from

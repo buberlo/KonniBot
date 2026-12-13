@@ -57,6 +57,8 @@ extraResources:
     to: licenses/KonniBot-LICENSE.txt
   - from: NOTICE
     to: licenses/KonniBot-NOTICE.txt
+  - from: THIRD_PARTY_NOTICES.md
+    to: licenses/THIRD_PARTY_NOTICES.md
   # cloudflared is distributed under Apache-2.0 as a separate executable.
   # KonniBot itself uses the same full license text; ship another named
   # copy so the third-party executable's terms remain unambiguous.
