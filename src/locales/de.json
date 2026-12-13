@@ -5219,6 +5219,7 @@
   "gate.unattended": "Unbeaufsichtigt",
   "gate.simulate": "Simulieren",
   "gate.invalidJson": "Gib gültiges JSON für die Werkzeugargumente ein.",
+  "gate.allowUnattendedWrites": "Unbeaufsichtigte interne Änderungen erlauben",
   "gate.audit": "Prüfprotokoll",
   "gate.filter": "Entscheidungen filtern",
   "gate.allEvents": "Alle Ereignisse",

@@ -7,6 +7,7 @@ import { classifyGateTool } from "../server/aaf-gate-tools.ts";
 
 const help = `Usage: pnpm gate <status|stop|resume|audit|verify|preset|simulate|check> --data-dir DIR [--bot ID]
   audit [--summary] [--limit N]
+  verify [--anchor sha256:HASH]
   preset <balanced|read-only|pilot-1|off>
   simulate|check <tool> [--args JSON] [--unattended]
 Use --data-dir or OMB_DATA_DIR to select an existing workspace or harness directory.
@@ -18,6 +19,7 @@ function main(): number {
     options: {
       "data-dir": { type: "string" },
       bot: { type: "string" },
+      anchor: { type: "string" },
       args: { type: "string", default: "{}" },
       unattended: { type: "boolean" },
       summary: { type: "boolean" },
@@ -63,7 +65,8 @@ function main(): number {
         return 0;
       }
       case "verify": {
-        const result = gate.verify();
+        if (values.anchor !== undefined && !/^sha256:[0-9a-f]{64}$/.test(values.anchor)) throw new Error("Provide a SHA-256 chain head.");
+        const result = gate.verify(values.anchor);
         print(result);
         return result.ok ? 0 : 1;
       }

@@ -11,6 +11,7 @@ export type Preset = "balanced" | "read-only" | "pilot-1" | "off";
 export type Limit = { windowSeconds: number; maxCalls: number };
 export type Policy = {
   preset: Preset;
+  allowUnattendedInternalWrites?: boolean;
   levels: Partial<Record<ToolClass, Level>>;
   limits: Partial<Record<ToolClass, Limit>>;
 };
@@ -39,13 +40,14 @@ export function presetPolicy(preset: Preset): Policy {
       limits[toolClass] = { windowSeconds: 3600, maxCalls: 1000 };
     }
   }
-  return { preset, levels, limits };
+  return { preset, levels, limits, ...(preset === "balanced" ? { allowUnattendedInternalWrites: true } : {}) };
 }
 
 export function validPolicy(value: unknown): value is Policy {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const { preset, levels, limits } = value as Policy;
+  const { preset, levels, limits, allowUnattendedInternalWrites } = value as Policy;
   if (!["balanced", "read-only", "pilot-1", "off"].includes(preset)) return false;
+  if (allowUnattendedInternalWrites !== undefined && typeof allowUnattendedInternalWrites !== "boolean") return false;
   if (!levels || typeof levels !== "object" || Array.isArray(levels)) return false;
   if (!limits || typeof limits !== "object" || Array.isArray(limits)) return false;
   return Object.entries(levels).every(([name, level]) =>
@@ -69,7 +71,9 @@ export function decide(
   if (!validPolicy(policy)) return deny("invalid_policy");
   if (policy.preset === "off") return { outcome: "allow", reason: "gate_off", toolClass, level: null };
   if (!toolClass || !Object.hasOwn(maximumLevels, toolClass)) return deny("action_class_unknown");
-  const cap = context.unattended && toolClass !== "read" && toolClass !== "draft" ? 2 : 4;
+  const unattendedAllowed = toolClass === "read" || toolClass === "draft" ||
+    (toolClass === "internal_write" && policy.preset === "balanced" && policy.allowUnattendedInternalWrites === true);
+  const cap = context.unattended && !unattendedAllowed ? 2 : 4;
   const level = Math.min(cap, maximumLevels[toolClass], policy.levels[toolClass] ?? 0) as Level;
   if (level < 3) return deny(`level_L${level}`, level);
   const limit = policy.limits[toolClass];

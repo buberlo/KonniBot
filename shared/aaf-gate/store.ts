@@ -3,6 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { hashValue } from "./canon.ts";
 import { decide, presetPolicy, validPolicy } from "./policy.ts";
 import type { Decision, Policy, ToolClass } from "./policy.ts";
+import type { GateAuditBody, GateAuditEvent } from "./wire.ts";
 
 const genesis = "sha256:" + "0".repeat(64);
 
@@ -72,7 +73,7 @@ export class GateStore {
   #append(event: Record<string, unknown>, principal: string, outcome: string, at: number, toolClass: ToolClass | null = null) {
     const head = this.#head();
     const sequence = head.sequence + 1;
-    const body = { ...event, principal, outcome, at, toolClass, sequence, previousHash: head.hash };
+    const body = { version: 1, ...event, principal, outcome, at, toolClass, sequence, previousHash: head.hash };
     const hash = hashValue(body);
     this.#db.prepare("INSERT INTO gate_audit VALUES (?, ?, ?, ?, ?, ?, ?)").run(
       sequence, JSON.stringify(body), hash, principal, toolClass, outcome, at,
@@ -128,7 +129,11 @@ export class GateStore {
         if (key) {
           const receipt = this.#db.prepare("SELECT * FROM gate_receipts WHERE principal = ? AND key = ?").get(call.principal, key);
           if (receipt) {
-            if (receipt.hash !== requestHash) return { outcome: "deny", reason: "idempotency_conflict", toolClass: call.toolClass, level: null, sequence: null };
+            if (receipt.hash !== requestHash) {
+              const reason = "idempotency_conflict";
+              const sequence = this.#append({ operation: "decide", tool: call.tool, reason, requestHash }, call.principal, "deny", this.#clock(), call.toolClass);
+              return { outcome: "deny", reason, toolClass: call.toolClass, level: null, sequence };
+            }
             const previous = JSON.parse(String(receipt.decision)) as Decision & { sequence: number };
             if (previous.outcome !== "allow" || !this.stopped(call.principal)) return previous;
           }
@@ -150,40 +155,59 @@ export class GateStore {
     }
   }
 
-  audit(limit = 100, principal?: string) {
+  audit(limit = 100, principal?: string): GateAuditEvent[] {
     return this.#db.prepare(`
       SELECT body, hash FROM gate_audit WHERE (? IS NULL OR principal = ?) ORDER BY sequence DESC LIMIT ?
     `).all(principal ?? null, principal ?? null, Math.max(1, Math.min(1000, limit))).map((row) =>
-      ({ ...JSON.parse(String(row.body)) as Record<string, unknown>, hash: String(row.hash) }),
+      ({ ...JSON.parse(String(row.body)) as GateAuditBody, hash: String(row.hash) }),
     );
   }
 
   summary(principal?: string) {
-    return this.#db.prepare(`
-      SELECT outcome, count(*) AS count FROM gate_audit WHERE (? IS NULL OR principal = ?) GROUP BY outcome
+    const rows = this.#db.prepare(`
+      SELECT class, outcome, count(*) AS count FROM gate_audit
+      WHERE (? IS NULL OR principal = ?) AND json_extract(body, '$.operation') = 'decide'
+      GROUP BY class, outcome
     `).all(principal ?? null, principal ?? null);
+    const byClass: Record<string, Record<string, number>> = Object.create(null);
+    const byOutcome: Record<string, number> = Object.create(null);
+    let total = 0;
+    for (const row of rows) {
+      const toolClass = String(row.class ?? "unknown");
+      const outcome = String(row.outcome);
+      const count = Number(row.count);
+      (byClass[toolClass] ??= Object.create(null))[outcome] = count;
+      byOutcome[outcome] = (byOutcome[outcome] ?? 0) + count;
+      total += count;
+    }
+    return { total, byClass, byOutcome };
   }
 
-  verify() {
-    const rows = this.#db.prepare("SELECT * FROM gate_audit ORDER BY sequence").all();
-    const head = this.#head();
-    let previousHash = genesis;
-    for (const [index, row] of rows.entries()) {
-      const sequence = index + 1;
-      try {
-        const body = JSON.parse(String(row.body));
-        if (row.sequence === sequence && body.sequence === sequence && body.previousHash === previousHash &&
-          body.principal === row.principal && body.toolClass === row.class && body.outcome === row.outcome &&
-          body.at === row.at && hashValue(body) === row.hash) {
-          previousHash = String(row.hash);
-          continue;
+  verify(anchor?: string) {
+    return this.#transaction(() => {
+      const count = Number(this.#db.prepare("SELECT count(*) AS total FROM gate_audit").get()?.total);
+      const head = this.#head();
+      let previousHash = genesis;
+      let anchored = !anchor || anchor === genesis;
+      let sequence = 0;
+      for (const row of this.#db.prepare("SELECT * FROM gate_audit ORDER BY sequence").iterate()) {
+        sequence += 1;
+        try {
+          const body = JSON.parse(String(row.body));
+          if (row.sequence === sequence && body.sequence === sequence && body.previousHash === previousHash &&
+            body.principal === row.principal && body.toolClass === row.class && body.outcome === row.outcome &&
+            body.at === row.at && hashValue(body) === row.hash) {
+            previousHash = String(row.hash);
+            anchored ||= previousHash === anchor;
+            continue;
+          }
+        } catch {
+          return { ok: false, count, firstBreak: sequence, head, anchored };
         }
-      } catch {
-        return { ok: false, count: rows.length, firstBreak: sequence, head };
+        return { ok: false, count, firstBreak: sequence, head, anchored };
       }
-      return { ok: false, count: rows.length, firstBreak: sequence, head };
-    }
-    const ok = head.sequence === rows.length && head.hash === previousHash;
-    return { ok, count: rows.length, firstBreak: ok ? null : rows.length + 1, head };
+      const intact = head.sequence === count && head.hash === previousHash;
+      return { ok: intact && anchored, count, firstBreak: intact ? null : count + 1, head, anchored };
+    });
   }
 }

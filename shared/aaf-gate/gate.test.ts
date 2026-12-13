@@ -26,7 +26,10 @@ it("applies Pilot 1 limits, class levels and unattended ceilings", () => {
   expect(decide(pilot, "send", attended).outcome).toBe("deny");
   expect(decide(pilot, "internal_write", attended).outcome).toBe("allow");
   expect(decide(pilot, "internal_write", { ...attended, unattended: true })).toMatchObject({ outcome: "deny", level: 2 });
-  expect(decide(presetPolicy("balanced"), "send", attended).outcome).toBe("needs_approval");
+  const balanced = presetPolicy("balanced");
+  expect(decide(balanced, "send", attended).outcome).toBe("needs_approval");
+  expect(decide(balanced, "internal_write", { ...attended, unattended: true }).outcome).toBe("allow");
+  expect(decide({ ...balanced, allowUnattendedInternalWrites: false }, "internal_write", { ...attended, unattended: true }).outcome).toBe("deny");
   expect(decide({ ...pilot, limits: {} }, "read", attended).reason).toBe("budget_unconfigured");
 });
 
@@ -51,7 +54,7 @@ it("counts admissions in a rolling per-bot window and replays idempotent decisio
     expect(gate.simulate(read).outcome).toBe("allow");
     expect(gate.used(read.principal, "read", 60)).toBe(0);
     expect(gate.check(read).outcome).toBe("allow");
-    expect(gate.summary("scout")).toEqual([{ outcome: "allow", count: 2 }, { outcome: "deny", count: 1 }]);
+    expect(gate.summary("scout")).toEqual({ total: 4, byOutcome: { allow: 2, deny: 2 }, byClass: { read: { allow: 2, deny: 2 } } });
   } finally { gate.close(); }
 });
 
@@ -71,7 +74,10 @@ it("persists individual and global stops and detects edits and truncation", () =
     expect(opened.stopped("scout")).toBe(true);
     opened.setStopped("*", false);
     expect(opened.check(read).outcome).toBe("allow");
-    expect(opened.verify()).toMatchObject({ ok: true, count: 6 });
+    const verified = opened.verify();
+    expect(verified).toMatchObject({ ok: true, count: 6 });
+    expect(opened.verify(verified.head.hash)).toMatchObject({ ok: true, anchored: true });
+    expect(opened.verify(hashValue("other chain"))).toMatchObject({ ok: false, anchored: false });
     const attacker = new DatabaseSync(file);
     try {
       expect(() => attacker.exec("UPDATE gate_audit SET body = '{}' WHERE sequence = 2")).toThrow("AUDIT_APPEND_ONLY");

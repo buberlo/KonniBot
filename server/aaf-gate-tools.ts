@@ -15,12 +15,13 @@ const classes: Record<ToolClass, readonly string[]> = {
     "list_rooms", "list_threads", "list_models", "list_team_setup", "list_team_library", "x_search", "research_search",
     "research_endpoint", "what_changed", "meeting_status", "check_app_hosting", "session_search", "trigger_info",
     "list_waits", "board_list", "skills_list", "list_unread_notifications", "data_describe", ...EMAIL_READ_TOOL_NAMES, ...KNOWN_READ_SLUGS, "COMPOSIO_SEARCH_TOOLS", "COMPOSIO_GET_TOOL_SCHEMAS",
+    "mcp_gmail_search_threads", "mcp_gmail_get_thread", "mcp_gmail_get_message", "mcp_gmail_list_labels", "mcp_gmail_list_drafts",
     "agent_browser_status", "agent_browser_snapshot", "agent_browser_read", "agent_browser_screenshot", "agent_browser_wait",
   ],
   draft: [
     "AskUserQuestion", "ask_user", "create_options_card", "show_widget", "show_draft", "show_html",
     "propose_team_setup", "propose_bot_deletion", "propose_profile", "propose_model", "propose_team_memory",
-    "request_credential", "request_sign_in", "EMAIL_SAVE_DRAFT", "GMAIL_CREATE_EMAIL_DRAFT", "GMAIL_UPDATE_DRAFT", "decide", "extract",
+    "request_credential", "request_sign_in", "EMAIL_SAVE_DRAFT", "GMAIL_CREATE_EMAIL_DRAFT", "mcp_gmail_create_draft", "GMAIL_UPDATE_DRAFT", "decide", "extract",
   ],
   internal_write: [
     "Bash", "Write", "Edit", "write", "edit", "powershell", "shell", "apply_patch", "shell_command",
@@ -33,7 +34,7 @@ const classes: Record<ToolClass, readonly string[]> = {
     "research_call", "edit_image", "generate_image", "generate_video", "generate_speech", "leave_meeting",
     "post_meeting_notes", "send_voice_note", "memory_update", "retry_thread", "memory_log", "trigger", "delete_trigger", "wait_until",
     "cancel_wait", "check_back", "board_add", "board_update", "skill_manage", "mcp_server", "app_settings",
-    "mark_notifications_read", "data_load", "data_sql", "data_show", "data_export", "EMAIL_MOVE_MESSAGES",
+    "mark_notifications_read", "mcp_gmail_label_message", "mcp_gmail_label_thread", "mcp_gmail_unlabel_message", "mcp_gmail_unlabel_thread", "data_load", "data_sql", "data_show", "data_export", "EMAIL_MOVE_MESSAGES",
     "ask_for_computer", "agent_browser_open", "agent_browser_navigate", "agent_browser_click", "agent_browser_fill",
     "agent_browser_type", "agent_browser_press", "agent_browser_select", "agent_browser_check", "agent_browser_hover",
     "agent_browser_drag", "agent_browser_scroll", "agent_browser_upload", "agent_browser_eval", "agent_browser_dialog",

@@ -1,6 +1,6 @@
 import type { Decision, Limit, Policy, ToolClass } from "./policy.ts";
 
-export type GateAuditEvent = {
+export type GateAuditBody = {
   sequence: number;
   principal: string;
   at: number;
@@ -9,8 +9,9 @@ export type GateAuditEvent = {
   tool?: string;
   toolClass: ToolClass | null;
   reason?: string;
-  hash: string;
 };
+
+export type GateAuditEvent = GateAuditBody & { hash: string };
 
 export type GateStatus = {
   policy: Policy;

@@ -145,6 +145,11 @@ export function GateDashboard({ onClose }: { onClose: () => void }) {
                   {Object.entries(presetKeys).map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}
                 </Select>
               </label>
+              {policy.preset === "balanced" && <label className="flex items-center gap-2 text-[13px]">
+                <input type="checkbox" checked={policy.allowUnattendedInternalWrites === true} disabled={locked}
+                  onChange={(event) => setDraft({ ...policy, allowUnattendedInternalWrites: event.target.checked })} />
+                {t("gate.allowUnattendedWrites")}
+              </label>}
               <div className="grid max-h-64 gap-2 overflow-auto">
                 {policy.preset !== "off" && toolClasses.map((name) => {
                   const level = policy.levels[name] ?? 0;
