@@ -19,7 +19,8 @@
     "release/**",
     "third_party/**",
     "packages/phone-protocol/src/open-bot-avatar/**",
-    "electron/resources/**"
+    "electron/resources/**",
+    "site/**"
   ],
   "overrides": [
     {
