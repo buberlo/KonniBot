@@ -7322,5 +7322,22 @@
   "provider.target": "App",
   "provider.files": "Files",
   "provider.tools": "Tools",
-  "provider.connectElsewhere": "Connect this tool in the other app. KonniBot does not connect it."
+  "provider.connectElsewhere": "Connect this tool in the other app. KonniBot does not connect it.",
+  "product.standalone": "A standalone, local-first workspace for autonomous AI agents.",
+  "product.pillars": "Desktop and multi-channel agents, Template Gallery for multiple harnesses, and AAF Gate for tool policies.",
+  "edition.title": "Edición",
+  "edition.core": "Core (gratis)",
+  "edition.pro": "Pro",
+  "edition.team": "Team",
+  "edition.current": "Disponible",
+  "edition.coreDetail": "Full local app, core templates and local AAF Gate.",
+  "edition.proDetail": "Planned: premium template packs, sync and priority updates.",
+  "edition.teamDetail": "Planned: shared template libraries, signed audit anchors and compliance exports.",
+  "edition.key": "Clave de licencia",
+  "edition.hint": "Preview activation checks the format offline and leaves Core fully available.",
+  "edition.activate": "Activar vista previa",
+  "edition.clear": "Borrar vista previa",
+  "edition.invalid": "Use the format KONNI-PRO-XXXX-XXXX-XXXX or KONNI-TEAM-XXXX-XXXX-XXXX.",
+  "edition.saved": "{edition} preview saved on this device.",
+  "edition.storageError": "Could not save your edition preference on this device. Try again."
 }

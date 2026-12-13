@@ -80,7 +80,7 @@ export function FirstAiScreen({ onConnected, onLater, usageData, onUsageData }: 
         </h1>
         <p className="mt-2 max-w-[420px] text-[14px] leading-5 text-ink-secondary">{t("onboarding.welcome.connect")}</p>
         <p className="mt-2 max-w-[460px] text-[13px] leading-5 text-ink-secondary">{t("onboarding.welcome.signInHint")}</p>
-        <p className="mt-2 max-w-[460px] text-[13px] leading-5 text-ink-tertiary">{t("provider.standalone")}</p>
+        <p className="mt-2 max-w-[460px] text-[13px] leading-5 text-ink-tertiary">{t("product.pillars")}</p>
         <div className="mt-4 w-full max-w-[520px] text-left"><ProviderChoice onChosen={onLater} /></div>
         <div data-first-ais="" className="mt-8 flex w-[320px] max-w-full flex-col items-center gap-2">
           {shown.map(({ kind, instance }, index) => (

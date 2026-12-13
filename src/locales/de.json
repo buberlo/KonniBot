@@ -5227,5 +5227,22 @@
   "gate.verify": "Kette prüfen",
   "gate.integrityOk": "Kette für {count} Ereignisse geprüft.",
   "gate.integrityFailed": "Kettenprüfung bei Ereignis {sequence} fehlgeschlagen.",
-  "gate.noEvents": "Keine passenden Ereignisse."
+  "gate.noEvents": "Keine passenden Ereignisse.",
+  "product.standalone": "Ein eigenständiger, lokal ausgerichteter Arbeitsbereich für autonome KI-Agenten.",
+  "product.pillars": "Desktop- und Mehrkanal-Agenten, eine Vorlagengalerie für mehrere Agenten-Tools und AAF Gate für Werkzeugregeln.",
+  "edition.title": "Edition",
+  "edition.core": "Core (kostenlos)",
+  "edition.pro": "Pro",
+  "edition.team": "Team",
+  "edition.current": "Verfügbar",
+  "edition.coreDetail": "Vollständige lokale App, Core-Vorlagen und lokales AAF Gate.",
+  "edition.proDetail": "Geplant: Premium-Vorlagenpakete, Synchronisierung und priorisierte Updates.",
+  "edition.teamDetail": "Geplant: gemeinsame Vorlagenbibliotheken, signierte Audit-Anker und Compliance-Exporte.",
+  "edition.key": "Lizenzschlüssel",
+  "edition.hint": "Die Vorschau prüft das Format offline. Core bleibt vollständig verfügbar.",
+  "edition.activate": "Vorschau aktivieren",
+  "edition.clear": "Vorschau löschen",
+  "edition.invalid": "Verwende das Format KONNI-PRO-XXXX-XXXX-XXXX oder KONNI-TEAM-XXXX-XXXX-XXXX.",
+  "edition.saved": "Die Vorschau für {edition} wurde auf diesem Gerät gespeichert.",
+  "edition.storageError": "Die Editionseinstellung konnte auf diesem Gerät nicht gespeichert werden. Versuche es erneut."
 }

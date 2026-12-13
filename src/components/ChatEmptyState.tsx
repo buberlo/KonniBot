@@ -47,6 +47,7 @@ export function EmptyChat({ bot }: { bot: Bot }) {
         {bot.description || t("chat.emptyPrompt")}
       </div>
       <div className="w-full max-w-[520px] text-left">
+        {bot.defaultBot && <p className="mb-2 text-[13px] text-ink-secondary">{t("product.pillars")}</p>}
         {!asked && <ProviderChoice onChosen={() => setAsked(true)} />}
         <IntentAsk onUse={(id) => setGallery({ id, plan: true })} onOpen={(id) => setGallery({ id, plan: false })} />
         <GalleryStart />
