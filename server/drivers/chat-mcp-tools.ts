@@ -1,3 +1,4 @@
+import { driverGate, gateConnection, gateManagedByProxy } from "./aaf-gate-client.ts";
 // Per-turn MCP transport for the Chat Completions runtime: approval is the caller's, and only registered, schema-validated calls arrive here.
 import { createHash, randomBytes } from "node:crypto";
 import { lstat, mkdir, readdir, unlink, writeFile } from "node:fs/promises";
@@ -533,6 +534,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const agentsMs = options.startupMs ?? agentsStartupMs();
   const hostComputerMs = Math.max(startupMs, options.hostComputerMs ?? hostComputerStartupMs());
   let standIn: { definition: ChatToolDefinition; origin: ToolOrigin; ready?: Promise<unknown[]>; reason?: string } | undefined;
+  const gate = driverGate(gateConnection(integrations?.agents?.env));
+  const governedByProxy = new Set(servers.filter(([name, descriptor]) => gateManagedByProxy(name, descriptor.env)).map(([name]) => name));
   const builtIns = servers.length;
   const besideBrowser = servers.some(([, descriptor]) => descriptor === integrations?.browser);
   const merged: MergedChatMcpServers[] = [];
@@ -834,6 +837,10 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     try {
       const failure = tool.ready && await hostComputerFailure(tool.ready, AbortSignal.any([signal, callSignal]));
       if (failure !== undefined) return { ok: false, text: hostComputerDidNotStart(failure) };
+      if (!governedByProxy.has(tool.server)) {
+        const denied = await gate(`mcp__${tool.server}__${tool.name}`, args, callSignal);
+        if (denied) return { ok: false, text: denied };
+      }
       const result = await tool.client.call("tools/call", { name: tool.name, arguments: args }, AbortSignal.any([signal, callSignal]), callTimeoutMs, true, undefined, tool.readOnly === true);
       if (signal.aborted || callSignal.aborted) throw aborted();
       if (!object(result) || !Array.isArray(result.content) || (result.isError !== undefined && typeof result.isError !== "boolean")) throw new Error("MCP tool returned an invalid result; execution outcome may be uncertain");
@@ -914,11 +921,17 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     async execute(name, args, callSignal) {
       validate(name, args);
       if (callSignal.aborted) { await close(); throw aborted(); }
-      if (name === standIn?.definition.function.name) return awaitHostComputer(callSignal);
+      if (name === standIn?.definition.function.name) {
+        const denied = await gate("computer_tools_status", args, callSignal);
+        return denied ? { ok: false, text: denied } : awaitHostComputer(callSignal);
+      }
       const listedAs = directoryNames.get(name);
       if (!listedAs) return run(registered.get(name)!, args, callSignal);
-      if (listedAs === SEARCH_TOOL) return answer(await directory!.search(args));
-      if (listedAs === DESCRIBE_TOOL) return answer(directory!.describe(args));
+      if (listedAs === SEARCH_TOOL || listedAs === DESCRIBE_TOOL) {
+        const denied = await gate(listedAs, args, callSignal);
+        if (denied) return { ok: false, text: denied };
+        return listedAs === SEARCH_TOOL ? answer(await directory!.search(args)) : answer(directory!.describe(args));
+      }
       const call = directory!.call(args);
       return "answer" in call ? answer(call.answer) : run(catalog.get(call.name)!, call.arguments, callSignal);
     },

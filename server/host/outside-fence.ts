@@ -6,6 +6,7 @@
 // - handing work on, which carries the lineage (server/host/outside-lineage.ts).
 const EXACT: ReadonlySet<string> = new Set([
   "POST /api/internal/hook",
+  "POST /api/internal/aaf-gate/check",
   "POST /api/internal/tool-timing",
   "GET /api/internal/tool-result",
   "POST /api/internal/tool-result",

@@ -155,3 +155,7 @@ https://www.npmjs.com/package/@cursor/sdk, Copyright Anysphere, Inc. It is
 proprietary software, not open source, used under Cursor's Terms of Service,
 https://cursor.com/terms-of-service. The desktop app ships it unmodified with
 its platform package; it is not covered by this project's license.
+
+AAF Gate TypeScript port
+Based on aaf-gate by Konrad Kern (https://github.com/buberlo/aaf-gate).
+The adapted code is licensed under the Apache License, Version 2.0.

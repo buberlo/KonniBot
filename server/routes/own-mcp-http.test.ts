@@ -42,6 +42,7 @@ beforeAll(async () => {
           : call.params?.name === "large" ? { content: [{ type: "text", text: "x".repeat(2_000) }] }
             : { content: [{ type: "text", text: `ran ${call.params?.name}` }] } });
     }
+    if (url.pathname === "/api/internal/aaf-gate/check") return json(res, 200, { allowed: true });
     if (url.pathname === "/api/internal/agents") return json(res, 200, { bots: [{ id: "w1", name: "W1", model: "m" }] });
     return json(res, 404, { error: "no such endpoint" });
   });
@@ -100,6 +101,7 @@ describe("KonniBot's own MCP servers over HTTP", () => {
       agentsHeaders({ OMB_BOT_ID: "chief", OMB_THREAD_ID: "t1", OMB_HARNESS_URL: "http://203.0.113.9:1" })));
     expect(call).toMatchObject({ id: 2, result: { content: [{ type: "text", text: expect.stringContaining("W1") }] } });
     expect(internalCalls).toEqual([
+      { path: "/api/internal/aaf-gate/check", authorization: "Bearer turn-capability", body: { tool: "list_bots", args: {} } },
       expect.objectContaining({ path: "/api/internal/agents?self=chief", authorization: "Bearer turn-capability" }),
       expect.objectContaining({ path: "/api/internal/tool-timing", authorization: "Bearer turn-capability", body: expect.objectContaining({ name: "list_bots", ok: true }) }),
     ]);

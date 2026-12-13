@@ -18,10 +18,10 @@ afterAll(async () => {
   await removeTempDir(dir);
 });
 
-function run(stdin: string, env: Record<string, string>): Promise<{ code: number | null; stdout: string; stderr: string; ms: number }> {
+function run(stdin: string, env: Record<string, string>, args: string[] = []): Promise<{ code: number | null; stdout: string; stderr: string; ms: number }> {
   return new Promise((resolve) => {
     const started = Date.now();
-    const child = spawn(process.execPath, [HELPER], { env: { ...process.env, ...env }, stdio: ["pipe", "pipe", "pipe"] });
+    const child = spawn(process.execPath, [HELPER, ...args], { env: { ...process.env, ...env }, stdio: ["pipe", "pipe", "pipe"] });
     child.stdout.setEncoding("utf8");
     child.stderr.setEncoding("utf8");
     let stdout = "";
@@ -55,6 +55,24 @@ describe("omb-hook helper", () => {
     expect(result.code).toBe(0);
     expect(result.stdout).toBe(field === "context" ? context : JSON.stringify(body));
     expect(result.stderr).toBe("");
+  });
+
+  it.each([
+    { status: 200, body: { allowed: true }, expected: "" },
+    { status: 403, body: { error: "AAF Gate: Tool calls are stopped for this bot." }, expected: "AAF Gate: Tool calls are stopped for this bot." },
+    { status: 200, body: {}, expected: "AAF Gate could not verify this tool call." },
+  ])("turns a PreToolUse status $status into a Claude verdict", async ({ status, body, expected }) => {
+    const url = await listen((_req, res) => {
+      res.writeHead(status, { "content-type": "application/json" });
+      res.end(JSON.stringify(body));
+    });
+    const input = JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "draft.txt" } });
+    const result = await run(input, { OMB_HOOK_URL: url, OMB_HOOK_TOKEN_FILE: tokenFile }, ["pre-tool"]);
+    expect(result.code).toBe(0);
+    if (!expected) expect(result.stdout).toBe("");
+    else expect(JSON.parse(result.stdout)).toMatchObject({
+      hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: expected },
+    });
   });
 
   it("does not forward oversized hook input", async () => {
