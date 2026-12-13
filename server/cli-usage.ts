@@ -44,7 +44,7 @@ export function usage(prefix = "openmausbot"): string {
   return USAGE.split("\n").map((line) => line.replace(/^(\s+)openmausbot(?= )/, `$1${prefix}`)).join("\n");
 }
 
-export const USAGE = `openmausbot — your team of AI bots, ready in a few steps
+export const USAGE = `KonniBot — your team of AI bots, ready in a few steps
 
   openmausbot                         set up once, then open your workspace
   openmausbot setup [--data-dir DIR]
@@ -76,7 +76,7 @@ pair    a new pairing code for the running server, with its link and QR
         (--phone: chat and approvals only; --ttl keeps it open up to 24h,
         still single use)
 devices lists paired devices; "devices revoke ID" signs one out
-account login signs this machine in to an KonniBot account (an emailed
+account login signs this machine in to a KonniBot account (an emailed
         code) and reserves its public address for --tunnel; with --relay it
         reserves none, for serve --relay. account logout releases that
         address and signs out. account status: the running server, the

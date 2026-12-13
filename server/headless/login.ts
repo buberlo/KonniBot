@@ -56,7 +56,7 @@ async function serverToSignInTo(ctx: VerbContext): Promise<string> {
     return await mcp.probeBaseUrls(DISCOVERY_PORTS.map((port) => `http://127.0.0.1:${port}`));
   } catch {
     throw new HeadlessError("KonniBot is not running on this computer", EXIT.unreachable,
-      "open the KonniBot app, or name a server: openmausbot login https://maus.example.com (an KonniBot account for --tunnel is openmausbot account login)");
+      "open the KonniBot app, or name a server: openmausbot login https://maus.example.com (a KonniBot account for --tunnel is openmausbot account login)");
   }
 }
 

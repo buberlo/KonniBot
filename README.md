@@ -51,7 +51,9 @@ Talk to them like contacts. Watch them work. Approve what matters.
 - **Template Gallery and Cross-Harness Provider.** Find reusable agent setups by task and adapt them to the coding assistant or harness you already use.
 - **AAF Gate.** Apply deterministic allow, ask and deny policy to covered calls. Use call limits, a kill switch and a tamper-evident audit log to control unattended work.
 
-Core includes the full local app, core templates and the local AAF Gate. See [Third-party notices](THIRD_PARTY_NOTICES.md) for attribution and [compatibility identifiers](docs/konnibot-compat-identifiers.md) for inherited technical names.
+Core includes the full local app, core templates and the local AAF Gate. **Settings → This app → Edition** shows the planned Pro and Team tiers. Preview keys are checked offline and the app saves the result locally.
+
+See [Third-party notices](THIRD_PARTY_NOTICES.md) for attribution and [compatibility identifiers](docs/konnibot-compat-identifiers.md) for inherited technical names.
 
 ## Features
 
@@ -448,10 +450,10 @@ The web UI can also be installed from Safari or Chrome as a standalone phone
 app. See [Install the phone web app](docs/phone-web-app.md) for Home Screen
 installation and pairing.
 
-Run `openmausbot setup` to reconfigure without resetting bots or conversations;
+Run `pnpm konnibot setup` to reconfigure without resetting bots or conversations;
 the saved model default applies only to new bots. Native setup confirms provider
 sign-in; API setup asks before a potentially billable test message. API keys
-from `openmausbot setup` and the server are saved as plaintext, not encrypted,
+from `pnpm konnibot setup` and the server are saved as plaintext, not encrypted,
 in private `config.json` (`0600` on Unix). The packaged desktop app keeps your
 AI provider and service keys encrypted through the operating system instead;
 its `config.json` still holds OpenCode provider keys, keys given to one engine,

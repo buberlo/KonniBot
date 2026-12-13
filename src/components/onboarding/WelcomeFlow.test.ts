@@ -163,7 +163,7 @@ describe("the usage-data box", () => {
     f.state = { ...f.state, instances: [signIn()] };
     await show();
     expect(box()?.checked).toBe(true);
-    expect(box()!.closest("label")!.querySelector("a")?.getAttribute("href")).toBe("https://docs.openmausbot.com/docs/security/analytics");
+    expect(box()!.closest("label")!.querySelector("a")?.getAttribute("href")).toBe("https://github.com/buberlo/KonniBot/blob/main/docs/analytics.md");
     await press("Set up later");
     expect(f.usageData).toHaveBeenCalledExactlyOnceWith(true);
     expect(privacy()).toEqual([{ usageData: true }]);

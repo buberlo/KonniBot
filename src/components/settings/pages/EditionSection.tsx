@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { offlineEditionLicense, readEditionActivation, saveEditionActivation } from "@/lib/edition-license";
 import { t } from "@/lib/i18n";
-import { SettingRow, SettingsField, SettingsGroup, SettingsRows, SettingsTag } from "../../SettingsPrimitives";
+import { SETTINGS_INPUT, SettingRow, SettingsField, SettingsGroup, SettingsRows, SettingsTag } from "../../SettingsPrimitives";
 
 export function EditionSection() {
   const [activation, setActivation] = useState(() => {
@@ -51,7 +51,7 @@ export function EditionSection() {
       </SettingsRows>
       <form className="space-y-2 px-3 py-3" onSubmit={(event) => void activate(event)}>
         <SettingsField label={t("edition.key")} hint={t("edition.hint")}>
-          <input className="ui-input w-full" type="password" dir="ltr" autoComplete="off" spellCheck={false}
+          <input className={SETTINGS_INPUT} type="password" dir="ltr" autoComplete="off" spellCheck={false}
             value={key} maxLength={64} onChange={(event) => { setKey(event.currentTarget.value); setError(null); }} />
         </SettingsField>
         <div className="flex flex-wrap gap-2">

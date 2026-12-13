@@ -3,8 +3,9 @@ import { existsSync } from "node:fs";
 import { join, sep } from "node:path";
 
 export const LATEST_RELEASE_URL = "https://api.github.com/repos/milind-soni/OpenMausBot/releases/latest";
-/** Written by .github/workflows/promote-stable.yml: the released version our own Clouds have run for 48 hours. */
 export const STABLE_CHANNEL_URL = "https://raw.githubusercontent.com/milind-soni/OpenMausBot/channels/stable.json";
+const KONNIBOT_RELEASE_URL = "https://api.github.com/repos/buberlo/KonniBot/releases/latest";
+const KONNIBOT_STABLE_URL = "https://raw.githubusercontent.com/buberlo/KonniBot/channels/stable.json";
 const CACHE_MS = 60 * 60_000;
 /** A press of Check for updates looks again unless the last lookup is younger than this. Any session may press it, and
  * GitHub allows a server 60 lookups an hour without a token: presses keep to 12 of them. */
@@ -121,6 +122,7 @@ export function createUpdateChecker(options: {
   const fetchJson = options.fetch ?? fetch;
   const now = options.now ?? Date.now;
   const channel = options.channel ?? "stable";
+  const konnibotRelease = options.install === "git";
   let cached: { at: number; result: UpdateCheck } | undefined;
   /** The last answer that was read, kept past the hour for a channel that cannot be read for a while. */
   let lastGood: { at: number; result: UpdateCheck } | undefined;
@@ -134,13 +136,13 @@ export function createUpdateChecker(options: {
     ...updateCommand(options.install),
   });
   const ask = (url: string) => fetchJson(url, {
-    headers: { accept: "application/vnd.github+json", "user-agent": "openmausbot-update-check" },
+    headers: { accept: "application/vnd.github+json", "user-agent": "konnibot-update-check" },
     signal: AbortSignal.timeout(8_000),
   });
 
   /** Null until a first version has been promoted: the record does not exist yet. */
   async function stable(): Promise<Found | null> {
-    const response = await ask(STABLE_CHANNEL_URL);
+    const response = await ask(konnibotRelease ? KONNIBOT_STABLE_URL : STABLE_CHANNEL_URL);
     if (response.status === 404) return null;
     if (!response.ok) throw new Error(`The stable channel answered ${response.status}`);
     const record = await response.json() as { version?: unknown; releaseUrl?: unknown };
@@ -149,7 +151,7 @@ export function createUpdateChecker(options: {
   }
 
   async function newest(): Promise<Found> {
-    const response = await ask(LATEST_RELEASE_URL);
+    const response = await ask(konnibotRelease ? KONNIBOT_RELEASE_URL : LATEST_RELEASE_URL);
     if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
     const release = await response.json() as { tag_name?: unknown; html_url?: unknown };
     if (typeof release.tag_name !== "string") throw new Error("GitHub sent no release tag");

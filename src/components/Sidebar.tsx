@@ -1,3 +1,4 @@
+import { SidebarProductActions } from "./SidebarProductActions";
 import { groupDisplayName } from "@/lib/group-name";
 import { OrganizationIdentity } from "./OrganizationIdentity";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch } from "react";
@@ -1304,12 +1305,8 @@ export const Sidebar = memo(function Sidebar({ open, onClose, collapseToIcons = 
         </div>
       </div>}
       {!q && <TeamSideSwitch compact={density === "icons"} listOnly={phone} />}{!q && <SidebarInboxRow icons={density === "icons"} large={!advanced} running={showAttention ? attentionHasRunningWork(attention) : hasCrossBotRunningWork(state.bots, state.pendingQueued, state.groups)} onOpened={phone ? onClose : undefined} />}
-      {!q && !remoteClient && (teamSettingsAllowed !== false || state.config?.team) && <button type="button" className={cn("ui-button ui-button-ghost mx-2", density === "icons" ? "justify-center" : "justify-start")} onClick={() => setTemplateGalleryOpen(true)} aria-label={t("sidebar.templateGallery")} title={t("sidebar.templateGallery")}>
-        <Library size={16} aria-hidden />{density !== "icons" && t("sidebar.templateGallery")}
-      </button>}
-      {!q && !remoteClient && teamSettingsAllowed !== false && <button type="button" className={cn("ui-button ui-button-ghost mx-2", density === "icons" ? "justify-center" : "justify-start")} onClick={() => setGateOpen(true)} aria-label={t("gate.title")} title={t("gate.title")}>
-        <Shield size={16} aria-hidden />{density !== "icons" && t("gate.title")}
-      </button>}
+      {!q && !remoteClient && <SidebarProductActions icons={density === "icons"} openGallery={teamSettingsAllowed !== false || state.config?.team ? () => setTemplateGalleryOpen(true) : undefined}
+        openGate={teamSettingsAllowed !== false ? () => setGateOpen(true) : undefined} />}
       {universalPins && pinnedBots.length > 0 && !simpleDesk && (
         <SidebarPinnedArea resizable={pinnedCircles && density !== "icons" && !phone}>
           {density !== "icons" && !pinnedCircles && (

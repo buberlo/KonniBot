@@ -14,6 +14,12 @@ const github = (newest: string, stable: string | null) => vi.fn(async (url: stri
   String(url) === STABLE_CHANNEL_URL ? (stable ? promoted(stable) : missing) : release(newest));
 
 describe("server update check", () => {
+  it("uses KonniBot releases for source checkouts", async () => {
+    const fetch = vi.fn(async () => release("v0.1.95"));
+    await createUpdateChecker({ current: "0.1.92", install: "git", channel: "newest", fetch })();
+    expect(fetch).toHaveBeenCalledWith("https://api.github.com/repos/buberlo/KonniBot/releases/latest", expect.any(Object));
+  });
+
   it("tells how this server was installed", () => {
     const none = () => false;
     const root = ["", "srv", "KonniBot", "server"].join(sep);

@@ -125,6 +125,13 @@ describe("one name per thing", () => {
     expect([...new Set(offending)]).toEqual([]);
   });
 
+  it("localized display copy uses the KonniBot name", () => {
+    const retiredBrand = /(?:Open)?MausBot/;
+    const offending = Object.entries(locales).flatMap(([code, pack]) =>
+      Object.entries(pack).filter(([, value]) => retiredBrand.test(value!)).map(([key]) => `${code}: ${key}`));
+    expect(offending).toEqual([]);
+  });
+
   it("hard-coded strings in src, server, electron and shared use the same words", () => {
     const findings = hardcodedFindings();
     const offending = findings

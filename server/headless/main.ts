@@ -1,4 +1,5 @@
 import { HEADLESS_USAGE } from "../cli-usage.ts";
+import { cliPrefix } from "../cli-invocation.ts";
 import { EXIT, HeadlessError, MUTATING_VERBS, parseCommand } from "./args.ts";
 import { inBotShell } from "./bot-shell.ts";
 import { explain, loadMcp, openClient, type ClientDeps, type HeadlessClient } from "./client.ts";
@@ -183,7 +184,7 @@ async function execute(argv: readonly string[], options: HeadlessOptions, io: He
   const parsed = helpFor !== undefined ? { verb: helpFor, flags: { help: true }, positionals: [] } : parseCommand(argv);
   const output = new Output(io, { json: parsed.flags.json === true, quiet: parsed.flags.quiet === true });
   if (parsed.flags.help) {
-    const text = VERB_HELP[parsed.verb] ?? HEADLESS_USAGE;
+    const text = (VERB_HELP[parsed.verb] ?? HEADLESS_USAGE).replace(/\bopenmausbot(?= )/g, () => cliPrefix());
     return { outcome: { result: { help: text }, exitCode: EXIT.done, human: [text] }, output };
   }
   if (parsed.verb === "mcp") {
