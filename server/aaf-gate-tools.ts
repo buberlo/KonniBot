@@ -7,7 +7,10 @@ import { parseToolCall } from "./browser/tools.ts";
 
 const classes: Record<ToolClass, readonly string[]> = {
   read: [
-    "Read", "screenshot", "Glob", "Grep", "LS", "WebSearch", "WebFetch", "ToolSearch", "ListMcpResourcesTool", "ReadMcpResourceTool",
+    "Read", "read", "ls", "find", "grep", "screenshot", "Glob", "Grep", "LS", "WebSearch", "WebFetch", "ToolSearch", "ListMcpResourcesTool", "ReadMcpResourceTool",
+    "TaskList", "TaskGet", "list_files", "read_file", "get_screen_size", "exec_status", "get_window_state", "list_windows", "read_screen", "list_apps", "get_app_state", "get_desktop_state",
+    "get_cursor_position", "status", "app_info", "browser_read", "browser_get_page",
+    "search_tools", "mcp_search_tools", "mcp_describe_tool", "computer_tools_status", "find_tool", "describe_tool", "session_read",
     "tool_result_read", "list_shared_computers", "list_room_targets", "assignment_status", "list_bots", "usage_limits",
     "list_rooms", "list_threads", "list_models", "list_team_setup", "list_team_library", "x_search", "research_search",
     "research_endpoint", "what_changed", "meeting_status", "check_app_hosting", "session_search", "trigger_info",
@@ -20,12 +23,15 @@ const classes: Record<ToolClass, readonly string[]> = {
     "request_credential", "request_sign_in", "EMAIL_SAVE_DRAFT", "GMAIL_CREATE_EMAIL_DRAFT", "GMAIL_UPDATE_DRAFT", "decide", "extract",
   ],
   internal_write: [
-    "Bash", "Write", "Edit", "MultiEdit", "NotebookEdit", "TodoWrite", "Task", "Agent", "TaskCreate", "TaskUpdate",
+    "Bash", "Write", "Edit", "write", "edit", "powershell", "shell", "apply_patch", "shell_command",
+    "click", "move", "drag", "type_text", "key_press", "scroll", "open_url", "exec", "copy_from_computer",
+    "copy_to_computer", "launch_app", "set_value", "focus_window", "clipboard_write", "clipboard_read", "perform_secondary_action",
+    "run_applescript", "run_powershell", "run_command", "write_file", "make_folder", "open_app", "tap_text", "tap", "swipe", "press", "MultiEdit", "NotebookEdit", "TodoWrite", "Task", "Agent", "TaskCreate", "TaskUpdate",
     "EnterPlanMode", "ExitPlanMode", "Skill", "shared_computer", "coordinate_bots", "select_computer", "reset_cloud_computer",
     "close_thread", "rename_thread", "set_main_thread", "chat_folders", "run_workflow", "workflow_edit", "start_thread",
     "burst", "vm_exec", "attach_file", "post_to_room", "post_to_thread", "create_bot", "manage_room", "fill_login",
     "research_call", "edit_image", "generate_image", "generate_video", "generate_speech", "leave_meeting",
-    "post_meeting_notes", "memory_update", "retry_thread", "memory_log", "trigger", "delete_trigger", "wait_until",
+    "post_meeting_notes", "send_voice_note", "memory_update", "retry_thread", "memory_log", "trigger", "delete_trigger", "wait_until",
     "cancel_wait", "check_back", "board_add", "board_update", "skill_manage", "mcp_server", "app_settings",
     "mark_notifications_read", "data_load", "data_sql", "data_show", "data_export", "EMAIL_MOVE_MESSAGES",
     "ask_for_computer", "agent_browser_open", "agent_browser_navigate", "agent_browser_click", "agent_browser_fill",
@@ -33,7 +39,7 @@ const classes: Record<ToolClass, readonly string[]> = {
     "agent_browser_drag", "agent_browser_scroll", "agent_browser_upload", "agent_browser_eval", "agent_browser_dialog",
     "agent_browser_tabs", "agent_browser_close", "computer", "computer_use", "bash",
   ],
-  send: ["EMAIL_SEND_MESSAGE", "GMAIL_SEND_EMAIL", "GMAIL_SEND_DRAFT", "OUTLOOK_SEND_EMAIL", "OUTLOOK_SEND_DRAFT", "send_voice_note", "post_in_meeting_chat", "join_meeting", "message_person", "report_bug", "share"],
+  send: ["EMAIL_SEND_MESSAGE", "GMAIL_SEND_EMAIL", "GMAIL_SEND_DRAFT", "OUTLOOK_SEND_EMAIL", "OUTLOOK_SEND_DRAFT", "post_in_meeting_chat", "join_meeting", "message_person", "report_bug", "share"],
   publish: ["publish_page", "unpublish_page", "publish_app"],
   status_transition: [],
   review_solicitation: [],
@@ -56,6 +62,7 @@ for (const name of PHONE_TOOL_NAMES) {
 for (const name of ["chat_folders", "agent_browser_tabs", "app_settings", "manage_room"]) {
   mapping[`${name}:list`] = "read";
 }
+for (const action of ["list_files", "read_file", "computer_tools"]) mapping[`shared_computer:${action}`] = "read";
 mapping["computer:screenshot"] = "read";
 mapping["computer_use:screenshot"] = "read";
 mapping["select_computer:"] = "read";

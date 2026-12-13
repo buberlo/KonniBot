@@ -71,3 +71,34 @@ export function externalRuntimeIsActive(file: string, grant: ExternalRuntimeGran
   const current = resolveRegistration(file, grant.tokenHash, botForId);
   return current?.botId === grant.botId && current.threadId === grant.threadId;
 }
+
+
+export const EXTERNAL_RUNTIME_GENERATION = "external-runtime";
+
+export function externalRuntimeMayCall(method: string, path: string): boolean {
+  if (method === "GET") return path === "/api/internal/agents" || path === "/api/internal/assignment-status";
+  return method === "POST" && (path === "/api/internal/coordinate-bots" || path === "/api/internal/aaf-gate/check");
+}
+
+export function externalRunId(grant: ExternalRuntimeGrant): string {
+  return `external-runtime:${grant.botId}:${grant.threadId}`;
+}
+
+export function externalRuntimeCapabilityFor(file: string, botForId: BotLookup) {
+  return (header: string | string[] | undefined) => {
+    const grant = authorizeExternalRuntime(file, header, botForId);
+    if (!grant) return null;
+    return {
+      botId: grant.botId,
+      threadId: grant.threadId,
+      externalRuntime: grant,
+      generation: EXTERNAL_RUNTIME_GENERATION,
+      depth: 0,
+      kind: "agents" as const,
+      skillAuthoring: false,
+      createdBots: 0,
+      openedThreads: 0,
+      orphanExpiresAt: Number.MAX_SAFE_INTEGER,
+    };
+  };
+}

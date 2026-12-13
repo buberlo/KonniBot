@@ -1,4 +1,4 @@
-import { launchRecord } from "./launch-record-main.mjs"; import { app, autoUpdater as nativeAutoUpdater, BrowserWindow, Tray, WebContentsView, clipboard, desktopCapturer, dialog, globalShortcut, ipcMain, Menu, nativeImage, Notification, net, powerMonitor, powerSaveBlocker, safeStorage, screen, session, shell, systemPreferences, utilityProcess, nativeTheme } from "electron"; import { createBrowserPanes, fromAppWindow } from "./browser-pane-main.mjs";
+import { registerAafGate } from "./aaf-gate-main.mjs"; import { launchRecord } from "./launch-record-main.mjs"; import { app, autoUpdater as nativeAutoUpdater, BrowserWindow, Tray, WebContentsView, clipboard, desktopCapturer, dialog, globalShortcut, ipcMain, Menu, nativeImage, Notification, net, powerMonitor, powerSaveBlocker, safeStorage, screen, session, shell, systemPreferences, utilityProcess, nativeTheme } from "electron"; import { createBrowserPanes, fromAppWindow } from "./browser-pane-main.mjs";
 import { createRequire } from "node:module";
 import { randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs";
@@ -2173,18 +2173,6 @@ function createWindow({ deferNavigation = false } = {}) {
 }
 
 // From main so macOS attributes the Screen Recording prompt to the app, not the server.
-ipcMain.handle("aaf-gate:request", localOnly("aaf-gate:request", async (event, principal, command) => {
-  fromAppWindow(event, mainWindow);
-  if (desktopRemoteAccess || typeof principal !== "string" || !/^(?:\*|[\w-]{1,128})$/.test(principal)) {
-    throw new Error("AAF Gate requires a local workspace and a valid bot.");
-  }
-  const route = `/api/aaf-gate?bot=${encodeURIComponent(principal)}`;
-  const method = command === undefined ? "GET" : "POST";
-  const body = command === undefined ? undefined : JSON.stringify(command);
-  const response = await localServerRequest(route, { method, body, headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(8000) });
-  if (!response.ok) throw new Error("AAF Gate could not complete the request.");
-  return response.json();
-}));
 ipcMain.handle("screen:frame", localOnly("screen:frame", async () => {
   if (process.platform !== "darwin" && process.platform !== "win32") return null;
   const sources = await desktopCapturer.getSources({
@@ -2928,7 +2916,7 @@ app.whenReady().then(async () => { launchRecord.mark("ready");
       { useSystemPicker: false },
     );
   }
-  registerCuaIpc();
+  registerCuaIpc(); registerAafGate(ipcMain, localOnly, (event) => fromAppWindow(event, mainWindow), () => !desktopRemoteAccess, localServerRequest);
   androidDevice.registerIpc(ipcMain);
   registerUpdaterIpc({ pageAllowed: updaterPageAllowed, serverPage: event => activePageOrigin(event), confirmRestart: async (version, server) => Boolean(mainWindow && !mainWindow.isDestroyed()) && (await dialog.showMessageBox(mainWindow, { type: "question", message: nativeT("native.update.forServer", { version, server }), detail: nativeT("native.update.forServerDetail"), buttons: [nativeT("native.update.restartNow"), nativeT("native.update.notNow")], defaultId: 0, cancelId: 1, noLink: true })).response === 0 });
   desktopPrefs = nativeText.prefs;

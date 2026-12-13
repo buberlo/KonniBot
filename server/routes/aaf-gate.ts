@@ -1,9 +1,15 @@
 import { maximumLevels, validPolicy } from "../../shared/aaf-gate/policy.ts";
 import type { ToolClass } from "../../shared/aaf-gate/policy.ts";
-import type { GateStore } from "../../shared/aaf-gate/store.ts";
+import { join } from "node:path";
+import { GateStore } from "../../shared/aaf-gate/store.ts";
 import { classifyGateTool } from "../aaf-gate-tools.ts";
 import { ownerOrAdmin } from "../request-auth.ts";
 import { PASS, type RouteHandler } from "./pass.ts";
+
+export function workspaceGate(dataDir: string) {
+  let gate: GateStore | undefined;
+  return () => (gate ??= new GateStore(join(dataDir, "aaf-gate.sqlite")));
+}
 
 export function createGateRoutes(gate: () => GateStore, bots: () => { id: string; name: string }[]): RouteHandler {
   return async ({ method, path, url, req, res, auth, json, readBody }) => {

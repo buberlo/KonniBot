@@ -10,6 +10,7 @@ import { DEFER_TOOLS_ENV, withDeferMarks } from "./agents-claude-defer.ts";
 import { callTool, capResult, toolCallContextFromEnv } from "./agents-call.ts";
 import { sendToolReceipt } from "./agents-timing.ts";
 import type { Json } from "./agents-client.ts";
+import { checkDriverTool } from "./aaf-gate-client.ts";
 import { capToolListResult, toolLimitFromEnv } from "../tool-count-limit.ts";
 import { fitToolListForBudget, toolSchemaProfileFromEnv } from "../tool-schema-profile.ts";
 
@@ -63,19 +64,9 @@ export function agentsMcp(env: NodeJS.ProcessEnv): (msg: Json) => Promise<Json |
           const unknown = `Unknown tool: ${name}`;
           return bridged ? textResult(id, unknown, true) : rpcErr(id, -32602, unknown);
         }
-        if (env.OMB_COMMS_TOKEN) {
-          try {
-            const verdict = await context.client.apiResponse("/api/internal/aaf-gate/check", {
-              method: "POST",
-              body: JSON.stringify({ tool: name, args }),
-              signal: AbortSignal.timeout(6000),
-            });
-            if (!verdict.ok || verdict.body.allowed !== true) {
-              return textResult(id, String(verdict.body.error ?? "AAF Gate could not verify this tool call."), true);
-            }
-          } catch {
-            return textResult(id, "AAF Gate could not verify this tool call.", true);
-          }
+        if (env.OMB_AAF_GATE === "1") {
+          const refusal = await checkDriverTool(context.client, name, args);
+          if (refusal) return textResult(id, refusal, true);
         }
         const startedAt = Date.now();
         try {

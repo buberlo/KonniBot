@@ -2,6 +2,8 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { StringDecoder } from "node:string_decoder";
 
 import { CONTROL_ACT_WITHIN_MS, CONTROL_CALL_LATE, CONTROL_UNCONFIRMED, controlRefusal, createControlClient, type ControlState } from "./control-client.ts";
+import { createHarnessClient } from "./drivers/agents-client.ts";
+import { checkDriverTool } from "./drivers/aaf-gate-client.ts";
 import { augmentedPath, resolveCliSpawn } from "./env-path.ts";
 import { textOnlyErrorResultLine } from "./mcp-error-result.ts";
 import { createToolListNormalizer } from "./mcp-tool-schema.ts";
@@ -343,6 +345,18 @@ export function spawnBridgeChild(
   return proc;
 }
 
+function computerPolicyGate(gate: BridgeOptions["gate"]) {
+  if (!gate) return undefined;
+  const url = new URL(gate.url);
+  if (url.searchParams.get("aaf") !== "1") return undefined;
+  const client = createHarnessClient(url.origin, gate.token);
+  return (frame: unknown) => {
+    const params = (frame as { params?: { name?: unknown; arguments?: unknown } })?.params;
+    const tool = typeof params?.name === "string" ? params.name : "";
+    return checkDriverTool(client, tool, params?.arguments, undefined, url.pathname + url.search);
+  };
+}
+
 export function runMcpBridge(options: BridgeOptions): void {
   const env = options.env ?? { ...process.env, PATH: augmentedPath() };
   const { command, args } = resolveCliSpawn(options.command, options.args, env);
@@ -477,10 +491,16 @@ export function runMcpBridge(options: BridgeOptions): void {
     sending = sending.then(() => send(line)).catch(() => {});
     return sending;
   };
+  const policyGate = computerPolicyGate(options.gate);
   const intercept = createMcpBridgeInterceptor({
     answer,
     forward,
-    ...(client ? { gate: { check: (frame: unknown) => client.state(true, options.gate?.describe?.(frame)) } } : {}),
+    ...(client ? { gate: { async check(frame: unknown): Promise<ControlState> {
+      const state = await client.state(true, options.gate?.describe?.(frame));
+      if (state.held || !policyGate) return state;
+      const blockedReason = await policyGate(frame);
+      return blockedReason ? { held: true, helpOpen: state.helpOpen, blockedReason } : state;
+    } } } : {}),
   });
   let pendingInput = Promise.resolve();
   const inbound = createLineSplitter((line) => {
