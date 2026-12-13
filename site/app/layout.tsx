@@ -8,16 +8,16 @@ import "./globals.css";
 
 const outfit = Outfit({ subsets: ["latin"], display: "swap", variable: "--font-outfit" });
 
-const description = "KonniBot is its own desktop AI agent for macOS and Windows, not an add-on for Grok Bot or another bot service. Templates are the feature: describe a job and it ranks the right ones on your machine. Coming soon.";
+const description = "KonniBot is a standalone desktop workspace for autonomous AI agents, with a cross-harness Template Gallery and AAF Gate tool policy.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: "KonniBot — Tell it what you want done", template: "%s · KonniBot" },
+  title: { default: "KonniBot — Autonomous desktop agents", template: "%s · KonniBot" },
   description,
   applicationName: "KonniBot",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "KonniBot — Tell it what you want done",
+    title: "KonniBot — Autonomous desktop agents",
     description,
     siteName: "KonniBot",
     type: "website",

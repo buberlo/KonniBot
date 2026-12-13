@@ -34,6 +34,6 @@ Create the project from this repository and set:
 
 The Root Directory has to stay `site` while the Git checkout stays the whole KonniBot repo. The build reads `../template-gallery/pin.json` and `../public/template-gallery`.
 
-There is no download URL. The desktop apps are not released.
+The desktop download links open the KonniBot GitHub releases page.
 
 The trailer is `public/trailer.mp4`. Replacing that file is the whole swap. `public/poster.jpg` is the poster and stays until it is replaced on its own. The only code reference is `lib/trailer.ts`.

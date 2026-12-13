@@ -1,4 +1,4 @@
-import { Comparison, Faq, Features, Hero, HowItWorks, PackGrid, Picks, ProviderMode, Trailer, WhyTemplates } from "@/components/home";
+import { Comparison, Faq, Features, Hero, HowItWorks, PackGrid, Picks, Pricing, ProductPillars, ProviderMode, Trailer, WhyTemplates } from "@/components/home";
 import { getCatalog } from "@/lib/catalog";
 import { boostedTemplateIds, DEMO_QUERY, rankMatches, taskMatch } from "@/lib/rank";
 
@@ -10,6 +10,7 @@ export default function HomePage() {
   return (
     <>
       <Hero counts={catalog.counts} />
+      <ProductPillars />
       <WhyTemplates />
       <ProviderMode />
       <Trailer />
@@ -35,6 +36,7 @@ export default function HomePage() {
         latestIds={catalog.latestIds}
       />
       <PackGrid packs={catalog.packs.map((pack) => ({ slug: pack.slug, templateIds: pack.templateIds }))} />
+      <Pricing />
       <Comparison />
       <Faq />
     </>

@@ -13,7 +13,7 @@ const LINKS = [
   ["/gallery", "gallery"],
   ["/packs", "packs"],
   ["/mcp", "mcp"],
-  ["/#why", "why"],
+  ["/#pricing", "pricing"],
 ] as const;
 
 export function Header() {
@@ -32,7 +32,7 @@ export function Header() {
     gallery: t.nav.gallery,
     packs: t.nav.packs,
     mcp: t.nav.mcp,
-    why: t.nav.why,
+    pricing: t.product.pricing,
   };
   const dark = mounted && resolvedTheme === "dark";
 

@@ -7,6 +7,7 @@ import { boostedTemplateIds, rankMatches, taskMatch } from "@/lib/rank";
 import { loadSearchIndex } from "@/lib/search-client";
 import type { CatalogCounts, RankEntry } from "@/lib/types";
 import { TRAILER } from "@/lib/trailer";
+import { REPOS } from "@/lib/site";
 import { Avatar, TeamFaces } from "./avatar";
 import { Mascot } from "./mascot";
 import { HeroSearch } from "./hero-search";
@@ -40,7 +41,8 @@ export function Hero({ counts }: { counts: CatalogCounts }) {
         <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{t.hero.sub}</p>
         <HeroSearch />
         <div className="mt-8 flex flex-wrap gap-3">
-          <a className="btn btn-primary" href="#trailer">{t.hero.trailer}</a>
+          <a className="btn btn-primary" href={`${REPOS.app}/releases`}>{t.product.download}</a>
+          <Link className="btn" href="/gallery">{t.product.gallery}</Link>
           <NotifyButton />
         </div>
         <dl className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
@@ -362,6 +364,48 @@ export function PackGrid({ packs }: { packs: { slug: string; templateIds: string
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+export function ProductPillars() {
+  const { t } = useI18n();
+  const features = [
+    { ...t.product.agent, href: `${REPOS.app}/releases`, label: t.product.download },
+    { title: t.product.gallery, body: t.provider.intro, href: "#provider", label: t.provider.title },
+    { ...t.product.gate, href: `${REPOS.app}/blob/feat/konnibot-unified-product/docs/aaf-gate.md`, label: t.product.gate.title },
+  ];
+  return (
+    <div className="shell grid gap-4 py-8 md:grid-cols-3">
+      {features.map(({ title, body, href, label }) => (
+        <section key={title} className="rounded-2xl border border-line bg-card p-6">
+          <h2 className="text-xl font-semibold">{title}</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted">{body}</p>
+          <a className="mt-4 inline-block text-sm font-semibold text-accent hover:underline" href={href}>{label}</a>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export function Pricing() {
+  const { t } = useI18n();
+  return (
+    <section id="pricing" className="shell scroll-mt-20 py-16">
+      <h2 className="text-4xl font-semibold tracking-tight">{t.product.pricing}</h2>
+      <div className="mt-8 grid gap-4 md:grid-cols-3">
+        {t.product.editions.map(({ name, features }, index) => (
+          <section key={name} className="rounded-2xl border border-line bg-card p-6">
+            <h3 className="text-xl font-semibold">{name}</h3>
+            <ul className="mt-4 list-disc space-y-2 ps-5 text-sm text-muted">
+              {features.map((feature) => <li key={feature}>{feature}</li>)}
+            </ul>
+            {index === 0
+              ? <a className="btn btn-primary mt-6" href={`${REPOS.app}/releases`}>{t.product.download}</a>
+              : <p className="mt-6 text-sm font-semibold text-muted">{t.product.soon}</p>}
+          </section>
+        ))}
+      </div>
     </section>
   );
 }
